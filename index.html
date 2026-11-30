@@ -5446,7 +5446,7 @@ function costMapWarningBanner(isEditor=false){
  if(state.mode==='demo')return '';
  const mapCount=Object.keys(state.data?.lists?.machineCostCenters||{}).length;
  const ver=state.data?.apiVersion||'';
- const verOk=['V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL'].includes(ver);
+ const verOk=['V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD'].includes(ver)||/^V8\.(8\.[2-9]|8\.\d{2,}|9|\d{2,})/.test(ver);
  if(verOk&&mapCount>0)return '';
  const isOp=state.user?.role==='OP';
  const macCount=(state.data?.lists?.machines||[]).length;
@@ -5454,7 +5454,7 @@ function costMapWarningBanner(isEditor=false){
  const meta=state.data?.lists?._meta;
  const diag=verOk
   ?`Bağlı sürüm: <b>${esc(ver)}</b> · Makine: <b>${macCount}</b> · Maliyet merkezi: <b>${ccCount}</b> · Eşleşme: <b>0</b>${meta?.headers?.length?` · VERİ başlıkları: <span class="mono">${esc(meta.headers.filter(Boolean).join(', '))}</span>`:''}`
-  :`Bağlı canlı <code>Kod.gs</code> sürümü: <b>${esc(ver||'Eski / V8.7')}</b> (beklenen: <b>V8.8.8-KKD-MAIL</b>). Apps Script’te yeni kodu yapıştırıp <b>Ctrl+S (Kaydet)</b> yaptıktan sonra <b>Dağıt → Dağıtımları yönet → Kalem → Yeni sürüm → Dağıt</b> yapın${isOp?'':' veya Bağlantı sekmesindeki <code>/exec</code> adresinin güncel dağıtımla aynı olduğunu kontrol edin'}.`;
+  :`Bağlı canlı <code>Kod.gs</code> sürümü: <b>${esc(ver||'Eski / V8.7')}</b> (beklenen: <b>V8.8.9-DOLAP-KOD</b>). Apps Script’te yeni kodu yapıştırıp <b>Ctrl+S (Kaydet)</b> yaptıktan sonra <b>Dağıt → Dağıtımları yönet → Kalem → Yeni sürüm → Dağıt</b> yapın${isOp?'':' veya Bağlantı sekmesindeki <code>/exec</code> adresinin güncel dağıtımla aynı olduğunu kontrol edin'}.`;
  return`<div class="notice" style="margin-bottom:${isEditor?12:14}px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
   <div style="flex:1;min-width:260px"><b>${verOk?'VERİ M Sütunu Eşleşmesi Bulunamadı':'Maliyet Merkezi Eşleşmesi Hazır Değil'}:</b> ${diag}</div>
   <div class="button-row" style="gap:8px;flex:none">
