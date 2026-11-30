@@ -60,13 +60,13 @@
 html{
   margin:0;padding:0;width:100%;max-width:100%;
   overflow-x:clip;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  overscroll-behavior-x:none;touch-action:pan-y;
+  overscroll-behavior:none;overscroll-behavior-y:none;touch-action:pan-y;
   background:var(--bg);color:var(--ink);
 }
 body{
   margin:0;padding:0;width:100%;max-width:100%;min-height:100dvh;
   overflow-x:clip;overflow-y:visible;
-  overscroll-behavior-x:none;touch-action:pan-y;
+  overscroll-behavior:none;overscroll-behavior-y:none;touch-action:pan-y;
   background:var(--bg);color:var(--ink);
   font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;
   -webkit-text-size-adjust:100%;
@@ -1880,6 +1880,7 @@ function exitTerminal() {
   state.receipt = null;
   state.showPin = false;
   state.step = 'closed';
+  clearActiveQrSession();
   if (location.search) {
     try { history.replaceState(null, '', location.pathname); } catch {}
   }
@@ -2064,6 +2065,7 @@ function resetToScan() {
   state.cabinetQuery = '';
   state.cabinetShowAll = false;
   state.step = 'scan';
+  clearActiveQrSession();
   if (location.search) {
     try { history.replaceState(null, '', location.pathname); } catch {}
   }
@@ -2095,6 +2097,7 @@ function resolveScannedItem() {
 
 // Render Views
 function render() {
+  saveActiveQrSession();
   updateConnBadge();
   updateInstallUI();
   updateOnlineUI();
@@ -4213,9 +4216,99 @@ window.addEventListener('pageshow', () => {
   if (state.tab === 'scan' && state.step === 'scan' && !state.camActive && !state.camError && !state.camStoppedByUser) startCamera(true);
 });
 
+const QR_ACTIVE_SESS_KEY = 'depo.qr.activeSession';
+function saveActiveQrSession() {
+  try {
+    if (!state.user || !state.session || ['scan', 'pin', 'closed', 'receipt'].includes(state.step)) {
+      sessionStorage.removeItem(QR_ACTIVE_SESS_KEY);
+      return;
+    }
+    sessionStorage.setItem(QR_ACTIVE_SESS_KEY, JSON.stringify({
+      user: state.user,
+      session: state.session,
+      mode: state.mode,
+      directUrl: state.directUrl || '',
+      tab: state.tab,
+      intent: state.intent,
+      step: state.step,
+      scannedQr: state.scannedQr || '',
+      item: state.item || null,
+      orderDraft: state.orderDraft || null,
+      orderViewMode: state.orderViewMode,
+      ts: Date.now()
+    }));
+  } catch {}
+}
+function clearActiveQrSession() {
+  try { sessionStorage.removeItem(QR_ACTIVE_SESS_KEY); } catch {}
+}
+function restoreActiveQrSession() {
+  try {
+    const raw = sessionStorage.getItem(QR_ACTIVE_SESS_KEY);
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    if (!s?.user || !s?.session) return false;
+    if (s.mode !== state.mode || (s.mode === 'direct' && (s.directUrl || '') !== (state.directUrl || ''))) return false;
+    if (Date.now() - (Number(s.ts) || 0) > 12 * 3600 * 1000) { clearActiveQrSession(); return false; }
+    state.user = s.user;
+    state.session = s.session;
+    state.tab = s.tab || 'scan';
+    state.intent = s.intent || 'scan';
+    state.step = s.step || 'scan';
+    state.scannedQr = s.scannedQr || '';
+    state.item = s.item || null;
+    state.orderDraft = s.orderDraft || null;
+    if (s.orderViewMode) state.orderViewMode = s.orderViewMode;
+    const cached = loadStockCache();
+    if (cached) {
+      state.stock = stockVisibleForRole(cached.stock, state.user.role);
+      state.machines = cached.machines?.length ? cached.machines : DEMO.machines;
+      state.costCenters = cached.costCenters?.length ? cached.costCenters : (state.mode === 'demo' ? DEMO.costCenters : []);
+      state.machineCostCenters = (cached.machineCostCenters && Object.keys(cached.machineCostCenters).length) ? cached.machineCostCenters : (state.mode === 'demo' ? DEMO.machineCostCenters : {});
+      state.companies = cached.companies || [];
+      state.units = cached.units || [];
+      state.apiVersion = cached.apiVersion || '';
+    }
+    return true;
+  } catch { return false; }
+}
+(function preventPullToRefresh() {
+  let startY = 0, startX = 0, canPull = false;
+  function hasScrolledParent(el) {
+    while (el && el !== document.body && el !== document.documentElement) {
+      const st = getComputedStyle(el);
+      if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && el.scrollHeight > el.clientHeight && el.scrollTop > 0) return true;
+      el = el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { canPull = false; return; }
+    startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+    const top = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    canPull = top <= 0 && !hasScrolledParent(e.target);
+  }, {passive: true});
+  document.addEventListener('touchmove', e => {
+    if (!canPull || e.touches.length !== 1) return;
+    const dy = e.touches[0].clientY - startY;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    const top = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    if (top <= 0 && dy > 6 && dy > dx) e.preventDefault();
+    else if (dy < 0) canPull = false;
+  }, {passive: false});
+})();
+
+window.addEventListener('pagehide', () => {
+  if (state.step === 'order' && state.orderDraft) syncOrderDraftFromDom();
+  saveActiveQrSession();
+  stopCamera();
+});
+
 warmupGas();
 if (autoConfiguredNow) toast('Canlı depo bağlantısı otomatik kuruldu. Üstten "Kur" diyerek ana ekrana ekleyin.');
-if (state.scannedQr) state.step = 'pin';
+const restored = !state.scannedQr && restoreActiveQrSession();
+if (!restored && state.scannedQr) state.step = 'pin';
 render();
 })();
 </script>
