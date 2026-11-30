@@ -1084,9 +1084,22 @@ function isIsgCabinetCode(code) {
 }
 function isIsgItem(x) {
   if (!x) return false;
-  if (norm(x.depot) === 'ISG') return true;
-  const hay = norm([x.depot, x.id, x.type, x.category, x.usage, x.shelf].join(' '));
-  return /(^|_)(ISG|KKD)($|_)|IS_GUVENLIG|KISISEL_KORUYUCU/.test(hay) || /^ISG/.test(norm(x.id)) || /^ISG/.test(norm(x.code));
+  if (/ISG|KKD/.test(norm(x.depot))) return true;
+  const hay = norm([x.depot, x.id, x.code, x.type, x.category, x.usage, x.shelf, x.machine].join(' '));
+  return /(^|_)(ISG|KKD)($|_)|IS_GUVENLIG|KISISEL_KORUYUCU|ELDIVEN|GOZLUK|MASKE|BARET|KULAKLIK|KULAK_TIKAC|IS_AYAKKAB|SIPERLIK|EMNIYET_KEMER/.test(hay) || /^(ISG|KKD)/.test(norm(x.id)) || /^(ISG|KKD)/.test(norm(x.code));
+}
+function isLikelyPpeByName(x) {
+  if (!x) return false;
+  const hay = norm([x.name, x.category, x.type, x.shelf].join(' '));
+  return /(^|_)(ISG|KKD)($|_)|ELDIVEN|GOZLUK|MASKE|BARET|KULAKLIK|KULAK_TIKAC|AYAKKAB|CIZME|YELEK|SIPERLIK|ONLUK|TULUM|EMNIYET_KEMER|TOZLUK/.test(hay);
+}
+function mergeBootStock(boot) {
+  const seen = new Set();
+  const out = [];
+  [...(boot?.stock || []), ...(boot?.isgStock || [])].forEach(x => {
+    if (x && x.id && !seen.has(x.id)) { seen.add(x.id); out.push(x); }
+  });
+  return out;
 }
 const num = v => new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(Number(v)||0);
 const uid = p => p + '-' + Math.random().toString(36).slice(2,8).toUpperCase();
@@ -1623,10 +1636,11 @@ async function demoApi(action, p = {}) {
   if (action === 'bootstrap') {
     const stock = DEMO.stock.filter(x =>
       state.user.role === 'YONETICI' || state.user.role === 'OP' ||
-      (state.user.role === 'MEK_ADMIN' && x.depot === 'MEKANIK') ||
-      (state.user.role === 'ISG_ADMIN' && x.depot === 'ISG')
+      x.depot === 'ISG' ||
+      (state.user.role === 'MEK_ADMIN' && x.depot === 'MEKANIK')
     );
-    return {user:state.user, stock, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}};
+    const isgStock = DEMO.stock.filter(x => x.depot === 'ISG');
+    return {user:state.user, stock, isgStock, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}};
   }
   if (action === 'checkout') {
     const item = DEMO.stock.find(x => x.id === p.itemId || norm(x.code) === norm(p.code));
@@ -2460,7 +2474,9 @@ function renderPart() {
 function getCabinetItems() {
   const all = Array.isArray(state.stock) ? state.stock : [];
   if (state.cabinetShowAll) return all;
-  return all.filter(isIsgItem);
+  const strict = all.filter(isIsgItem);
+  if (strict.length) return strict;
+  return all.filter(isLikelyPpeByName);
 }
 
 function renderCabinetRows(items, query = '') {
@@ -2518,10 +2534,10 @@ function renderCabinet() {
           <button class="btn ghost wide" type="button" data-action="reset-scan">Vazgeç</button>
         </div>
       </form>` : `
-      <div class="callout red">${ic('alert','ic-sm')}<div><b>İSG Ekipmanı Bulunamadı</b>${isMekOnly ? 'Mekanik Depo Sorumlusu hesabı İSG deposunu göremez. Operatör (OP) veya İSG Sorumlusu PIN’i ile giriş yapın.' : `Yüklenen ${state.stock.length} stok kartı içinde İSG/KKD olarak işaretli ürün bulunamadı.`}</div></div>
+      <div class="callout red">${ic('alert','ic-sm')}<div><b>İSG Ekipmanı Bulunamadı</b>${isMekOnly ? 'Mekanik Depo Sorumlusu hesabında canlı sunucu henüz İSG stoklarını göndermedi. Güncel Kod.gs sürümünü dağıtabilir veya Operatör (OP) / İSG Sorumlusu PIN’i ile giriş yapabilirsiniz.' : `Yüklenen ${state.stock.length} stok kartı içinde İSG/KKD olarak işaretli ürün bulunamadı.`}</div></div>
       <div class="btn-stack">
-        ${!isMekOnly ? `<button class="btn primary wide" type="button" data-action="refresh-cabinet">${ic('refresh','ic-sm')} Canlı Stoku Yenile</button>` : ''}
-        ${!isMekOnly && state.stock.length ? `<button class="btn blue wide" type="button" data-action="cabinet-show-all">${ic('search','ic-sm')} Tüm Stok Kartlarını Göster (${state.stock.length})</button>` : ''}
+        <button class="btn primary wide" type="button" data-action="refresh-cabinet">${ic('refresh','ic-sm')} Canlı Stoku Yenile</button>
+        ${state.stock.length ? `<button class="btn blue wide" type="button" data-action="cabinet-show-all">${ic('search','ic-sm')} Tüm Stok Kartlarını Göster (${state.stock.length})</button>` : ''}
         <button class="btn ghost wide" type="button" data-action="reset-scan">Yeni QR Okut</button>
       </div>`}
     </div>
@@ -3244,14 +3260,12 @@ function renderNotFound() {
 // Actions
 function stockVisibleForRole(list, role) {
   if (!Array.isArray(list)) return [];
-  if (role === 'YONETICI' || role === 'OP') return list;
-  if (role === 'MEK_ADMIN') return list.filter(x => !isIsgItem(x));
-  if (role === 'ISG_ADMIN') return list.filter(isIsgItem);
+  if (role === 'ISG_ADMIN') return list.filter(x => isIsgItem(x) || isLikelyPpeByName(x));
   return list;
 }
 function hasQrInStock(list, qr) {
   if (!qr) return false;
-  if (isIsgCabinetCode(qr)) return list.some(isIsgItem);
+  if (isIsgCabinetCode(qr)) return list.some(x => isIsgItem(x) || isLikelyPpeByName(x));
   const q = norm(qr);
   if (!q) return false;
   return list.some(x => norm(x.id) === q || norm(x.code) === q);
@@ -3295,17 +3309,18 @@ async function submitOpPin(pinRaw) {
       }
       // Silently refresh live stock & cost center maps in background
       api('bootstrap', {}, reqSession).then(boot => {
-        if (!boot?.stock) return;
+        if (!boot?.stock && !boot?.isgStock) return;
+        const freshStock = mergeBootStock(boot);
         const freshMac = boot.lists?.machines || state.machines;
         const freshCc = boot.lists?.costCenters || state.costCenters;
         const freshMap = boot.lists?.machineCostCenters || state.machineCostCenters;
         const freshComp = boot.lists?.companies || state.companies;
         const freshUnits = boot.lists?.units || state.units;
         const freshVer = boot.apiVersion || '';
-        saveStockCache(boot.stock, freshMac, freshCc, freshMap, freshVer, freshComp, freshUnits);
+        saveStockCache(freshStock, freshMac, freshCc, freshMap, freshVer, freshComp, freshUnits);
         if (state.session === reqSession) {
           const hadMap = Object.keys(state.machineCostCenters || {}).length;
-          state.stock = boot.stock;
+          state.stock = freshStock;
           state.machines = freshMac;
           state.costCenters = freshCc;
           state.machineCostCenters = freshMap;
@@ -3313,7 +3328,7 @@ async function submitOpPin(pinRaw) {
           state.units = freshUnits;
           state.apiVersion = freshVer;
           if (state.step === 'part' && state.item) {
-            const fresh = boot.stock.find(x => x.id === state.item.id);
+            const fresh = freshStock.find(x => x.id === state.item.id);
             if (fresh && fresh.stock !== state.item.stock) {
               state.item = fresh;
               render();
@@ -3337,7 +3352,7 @@ async function submitOpPin(pinRaw) {
 
     showSaveBar('saving', 'Stok bilgisi alınıyor...');
     const boot = await api('bootstrap', {}, reqSession);
-    state.stock = boot.stock || [];
+    state.stock = mergeBootStock(boot);
     state.machines = boot.lists?.machines || DEMO.machines;
     state.costCenters = boot.lists?.costCenters || (state.mode === 'demo' ? DEMO.costCenters : []);
     state.machineCostCenters = boot.lists?.machineCostCenters || (state.mode === 'demo' ? DEMO.machineCostCenters : {});
@@ -3977,7 +3992,7 @@ document.addEventListener('click', async e => {
     beginSave('Canlı stok yenileniyor...');
     try {
       const boot = await api('bootstrap', {}, state.session);
-      state.stock = boot.stock || [];
+      state.stock = mergeBootStock(boot);
       saveStockCache(state.stock, boot.lists?.machines || state.machines, boot.lists?.costCenters || state.costCenters, boot.lists?.machineCostCenters || state.machineCostCenters, boot.apiVersion || '', boot.lists?.companies || state.companies, boot.lists?.units || state.units);
       endSave(true, 'Stok güncellendi ✓');
       render();
