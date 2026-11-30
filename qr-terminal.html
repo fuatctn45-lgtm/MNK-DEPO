@@ -1222,8 +1222,9 @@ function loadStockCache() {
     return c;
   } catch { return null; }
 }
-function saveStockCache(stock, machines, costCenters, machineCostCenters, apiVersion = '', companies = [], units = []) {
+function saveStockCache(stock, machines, costCenters, machineCostCenters, apiVersion = '', companies = [], units = [], opCabinet = null) {
   try {
+    const prev = loadStockCache();
     localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify({
       sig: cacheKeySig(),
       ts: Date.now(),
@@ -1233,7 +1234,8 @@ function saveStockCache(stock, machines, costCenters, machineCostCenters, apiVer
       machineCostCenters: machineCostCenters || {},
       apiVersion: apiVersion || '',
       companies: companies || [],
-      units: units || []
+      units: units || [],
+      opCabinet: opCabinet !== null ? opCabinet : (prev?.opCabinet || null)
     }));
   } catch {}
 }
@@ -1245,7 +1247,36 @@ function patchCachedStock(itemId, deltaOrRemaining, isAbsolute = false) {
   };
   apply(state.stock);
   const c = loadStockCache();
-  if (c) { apply(c.stock); saveStockCache(c.stock, c.machines, c.costCenters, c.machineCostCenters, c.apiVersion, c.companies, c.units); }
+  if (c) { apply(c.stock); saveStockCache(c.stock, c.machines, c.costCenters, c.machineCostCenters, c.apiVersion, c.companies, c.units, c.opCabinet || null); }
+}
+function getMyCabinetQty(itemId) {
+  const op = state.user?.name || '';
+  if (!op || !state.opCabinet || !Array.isArray(state.opCabinet.stock)) return 0;
+  const row = state.opCabinet.stock.find(x => norm(x.operator) === norm(op) && norm(x.itemId) === norm(itemId));
+  return row ? Math.max(0, Number(row.qty) || 0) : 0;
+}
+function getMyCabinetMin(itemId) {
+  const mins = state.opCabinet?.mins || {};
+  return Math.max(0, Number(mins[itemId]) || 0);
+}
+function hasAnyMyCabinetStock() {
+  const op = state.user?.name || '';
+  if (!op || !state.opCabinet || !Array.isArray(state.opCabinet.stock)) return false;
+  return state.opCabinet.stock.some(x => norm(x.operator) === norm(op) && Number(x.qty) > 0);
+}
+function patchCachedOpCabinet(operator, itemId, newQty) {
+  const q = Math.max(0, Math.round((Number(newQty) || 0) * 100) / 100);
+  const apply = cab => {
+    if (!cab || !Array.isArray(cab.stock)) return;
+    const row = cab.stock.find(x => norm(x.operator) === norm(operator) && norm(x.itemId) === norm(itemId));
+    if (row) row.qty = q;
+  };
+  apply(state.opCabinet);
+  const c = loadStockCache();
+  if (c && c.opCabinet) {
+    apply(c.opCabinet);
+    saveStockCache(c.stock, c.machines, c.costCenters, c.machineCostCenters, c.apiVersion, c.companies, c.units, c.opCabinet);
+  }
 }
 const vibrate = ms => { try { if (state.prefs.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch {} };
 
@@ -1331,7 +1362,21 @@ const DEMO = {
     'DEPO ISITMA SİSTEMİ':'03-350600-Satinalma ve Lojistik',
     '16-351110-Blok Dizme (Alu)':'16-351110-Blok Dizme (Alu)'
   },
-  approvals: []
+  approvals: [],
+  opCabinet: {
+    mins: {'ISG-0001':5, 'ISG-0002':2, 'ISG-0003':10, 'ISG-0004':2},
+    stock: [
+      {operator:'Bakım Operatörü', itemId:'ISG-0001', code:'ELD-NIT-L', name:'Nitril Eldiven L', unit:'ÇİFT', qty:2},
+      {operator:'Bakım Operatörü', itemId:'ISG-0002', code:'GOZ-SEF', name:'Şeffaf Koruyucu Gözlük', unit:'AD', qty:2},
+      {operator:'Bakım Operatörü', itemId:'ISG-0003', code:'MAS-FFP2', name:'FFP2 Toz Maskesi', unit:'AD', qty:6},
+      {operator:'Bakım Operatörü', itemId:'ISG-0004', code:'KUL-SNR32', name:'Kulak Koruyucu SNR 32', unit:'AD', qty:2},
+      {operator:'Engin Vardar', itemId:'ISG-0001', code:'ELD-NIT-L', name:'Nitril Eldiven L', unit:'ÇİFT', qty:3},
+      {operator:'Engin Vardar', itemId:'ISG-0002', code:'GOZ-SEF', name:'Şeffaf Koruyucu Gözlük', unit:'AD', qty:1},
+      {operator:'Engin Vardar', itemId:'ISG-0003', code:'MAS-FFP2', name:'FFP2 Toz Maskesi', unit:'AD', qty:10},
+      {operator:'Engin Vardar', itemId:'ISG-0004', code:'KUL-SNR32', name:'Kulak Koruyucu SNR 32', unit:'AD', qty:2}
+    ],
+    history: []
+  }
 };
 
 function readInitialQr() {
@@ -1385,6 +1430,7 @@ const state = {
   user: null,
   session: '',
   stock: [],
+  opCabinet: null,
   machines: [],
   costCenters: [],
   machineCostCenters: {},
@@ -1640,13 +1686,28 @@ async function demoApi(action, p = {}) {
       (state.user.role === 'MEK_ADMIN' && x.depot === 'MEKANIK')
     );
     const isgStock = DEMO.stock.filter(x => x.depot === 'ISG');
-    return {user:state.user, stock, isgStock, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}};
+    const isOp = state.user.role === 'OP';
+    const opCabinet = {
+      mins: {...(DEMO.opCabinet?.mins || {})},
+      stock: (DEMO.opCabinet?.stock || []).filter(x => !isOp || norm(x.operator) === norm(state.user.name)).map(x => ({...x})),
+      history: []
+    };
+    return {user:state.user, stock, isgStock, opCabinet, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}, apiVersion:'V8.8.5-OP-DOLAP'};
   }
   if (action === 'checkout') {
     const item = DEMO.stock.find(x => x.id === p.itemId || norm(x.code) === norm(p.code));
     if (!item) throw new Error('Stok kartı bulunamadı.');
     const qty = Number(p.qty);
     if (!qty || qty <= 0) throw new Error('Miktar 0’dan büyük olmalıdır.');
+    if (item.depot === 'ISG') {
+      const cabRow = (DEMO.opCabinet?.stock || []).find(c => norm(c.operator) === norm(state.user.name) && c.itemId === item.id);
+      const cabQty = cabRow ? Math.max(0, Number(cabRow.qty) || 0) : 0;
+      if (p.fromCabinet || (state.user.role === 'OP' && cabQty >= qty && cabQty > 0)) {
+        if (cabQty < qty) throw new Error('Dolabınızda yeterli stok yok. Dolap mevcut: ' + cabQty + ' ' + item.unit);
+        cabRow.qty = Number((cabQty - qty).toFixed(2));
+        return {completed:true, fromCabinet:true, id:uid('DKL'), remaining:cabRow.qty, autoLogout:state.user.role==='OP'};
+      }
+    }
     if (qty > item.stock) throw new Error('Yetersiz stok. Mevcut: ' + item.stock + ' ' + item.unit);
     const machine = item.depot === 'ISG' ? (p.machine || 'PERSONEL KKD') : (isConsumable(item) ? String(p.machine || '').trim() : item.machine);
     if (item.depot !== 'ISG' && !machine) throw new Error('Kullanılacak makine / bölüm seçin.');
@@ -2057,6 +2118,7 @@ function resetToScan() {
   state.user = null;
   state.session = '';
   state.stock = [];
+  state.opCabinet = null;
   state.item = null;
   state.orderDraft = null;
   state.pendingCheckout = null;
@@ -2488,33 +2550,47 @@ function renderCabinetRows(items, query = '') {
   if (!filtered.length) {
     return `<div class="callout amber" style="margin:0">${ic('alert','ic-sm')}<div>Aramaya uygun İSG ekipmanı bulunamadı.</div></div>`;
   }
-  const firstAvailIdx = filtered.findIndex(x => Number(x.stock) > 0);
+  const hasCab = hasAnyMyCabinetStock();
+  const availQty = x => {
+    const cq = getMyCabinetQty(x.id);
+    return cq > 0 ? cq : Math.max(0, Number(x.stock) || 0);
+  };
+  const firstAvailIdx = filtered.findIndex(x => availQty(x) > 0);
   const checkIdx = firstAvailIdx >= 0 ? firstAvailIdx : 0;
-  return filtered.map((x, i) => `
+  return filtered.map((x, i) => {
+    const cabQty = getMyCabinetQty(x.id);
+    const cabMin = getMyCabinetMin(x.id);
+    const fromCab = cabQty > 0;
+    const lowCab = cabMin > 0 && cabQty < cabMin;
+    const effQty = availQty(x);
+    return `
     <label class="cab-item">
-      <input type="radio" name="cabItem" value="${esc(x.id)}" ${i === checkIdx ? 'checked' : ''} ${Number(x.stock) <= 0 ? 'disabled' : ''}>
+      <input type="radio" name="cabItem" value="${esc(x.id)}" ${i === checkIdx ? 'checked' : ''} ${effQty <= 0 ? 'disabled' : ''}>
       <div>
         <b>${esc(x.name)}</b>
-        <small class="mono">${esc(x.code || x.id)}${x.shelf ? ' · Raf ' + esc(x.shelf) : ''}${needsDepotApproval(x) ? ' · Depo Onayı' : ''}</small>
+        <small class="mono">${esc(x.code || x.id)}${fromCab ? ` · Dolabın${cabMin > 0 ? ' (Min ' + num(cabMin) + ')' : ''}` : (hasCab && cabMin > 0 ? ` · Dolabın: 0 (Min ${num(cabMin)}) · Ana Depo` : (x.shelf ? ' · Raf ' + esc(x.shelf) : ''))}${needsDepotApproval(x) && !fromCab ? ' · Depo Onayı' : ''}</small>
       </div>
-      <strong class="num">${num(x.stock)} ${esc(x.unit || 'AD')}</strong>
-    </label>`).join('');
+      <strong class="num" style="color:${fromCab ? (lowCab ? 'var(--red)' : 'var(--green)') : 'var(--ink)'}">${num(effQty)} ${esc(x.unit || 'AD')}</strong>
+    </label>`;
+  }).join('');
 }
 
 function renderCabinet() {
   const isgItems = getCabinetItems();
   const isMekOnly = state.user?.role === 'MEK_ADMIN';
+  const hasCab = hasAnyMyCabinetStock();
   return `
   <section class="card">
     ${renderOpStrip()}
     <div class="card-head">
       <div>
         <h2>İSG Dolabı · ISG-DOLAP</h2>
-        <p>${state.cabinetShowAll ? 'Tüm stok kartları listeleniyor' : 'Alacağınız KKD ekipmanını seçin; doğrudan düşer'}</p>
+        <p>${state.cabinetShowAll ? 'Tüm stok kartları listeleniyor' : (hasCab ? 'Kendi dolabınızdaki KKD stoklarından doğrudan düşer' : 'Alacağınız KKD ekipmanını seçin; doğrudan düşer')}</p>
       </div>
       <span class="tag blue">${isgItems.length}</span>
     </div>
     <div class="card-body">
+      ${hasCab ? `<div class="callout green" style="margin-bottom:10px">${ic('shield','ic-sm')}<div><b>OP Dolabınız Aktif</b>Kendi dolabınızda bulunan malzemeler yalnız dolabınızdan düşülür; ana İSG deposu tekrar eksiltilmez.</div></div>` : ''}
       ${isgItems.length ? `
       <form id="cabinetForm">
         ${isgItems.length > 5 ? `
@@ -2533,7 +2609,7 @@ function renderCabinet() {
           </div>
         </label>
         <div class="btn-stack">
-          <button class="btn success wide" type="submit">${ic('check','ic-sm')} Üzerime Direkt Düş</button>
+          <button class="btn success wide" type="submit">${ic('check','ic-sm')} ${hasCab ? 'Dolabımdan Düş' : 'Üzerime Direkt Düş'}</button>
           <button class="btn ghost wide" type="button" data-action="reset-scan">Vazgeç</button>
         </div>
       </form>` : `
@@ -2957,7 +3033,7 @@ function renderOrder() {
   <section class="card">
     ${renderOpStrip()}
     <div class="card-body">
-      ${missingCostMap ? `<div class="callout amber">${ic('alert','ic-sm')}<div><b>Maliyet Merkezi Eşleşmesi Hazır Değil</b>Ana paneldeki Bağlantı sekmesinden güncel <b>Kod.gs (V8.8.4-OP-LOCK)</b> sürümünü dağıttığınızda VERİ M sütunu maliyet merkezi otomatik gelir.</div></div>` : ''}
+      ${missingCostMap ? `<div class="callout amber">${ic('alert','ic-sm')}<div><b>Maliyet Merkezi Eşleşmesi Hazır Değil</b>Ana paneldeki Bağlantı sekmesinden güncel <b>Kod.gs (V8.8.5-OP-DOLAP)</b> sürümünü dağıttığınızda VERİ M sütunu maliyet merkezi otomatik gelir.</div></div>` : ''}
       <datalist id="poSupplierList">${suppliers.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
       <datalist id="poUnitList">${units.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>
 
@@ -3164,7 +3240,7 @@ function openOrderEmailModal(order, sessionOverride = null) {
         <textarea class="input" id="ordMailMsg" rows="4" style="min-height:92px">${esc(defaultMsg)}</textarea>
       </label>
     </form>
-    ${state.mode !== 'demo' && state.apiVersion && !['V8.8.3-MAIL','V8.8.4-OP-LOCK'].includes(state.apiVersion) ? `<div class="callout amber" style="margin-top:8px;margin-bottom:0">${ic('alert','ic-sm')}<div><b>Not</b>Canlı PDF mail gönderimi için ana paneldeki Bağlantı sekmesinden güncel <b>Kod.gs (V8.8.4-OP-LOCK)</b> sürümünü dağıtmanız gerekir.</div></div>` : ''}`,
+    ${state.mode !== 'demo' && state.apiVersion && !['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP'].includes(state.apiVersion) ? `<div class="callout amber" style="margin-top:8px;margin-bottom:0">${ic('alert','ic-sm')}<div><b>Not</b>Canlı PDF mail gönderimi için ana paneldeki Bağlantı sekmesinden güncel <b>Kod.gs (V8.8.5-OP-DOLAP)</b> sürümünü dağıtmanız gerekir.</div></div>` : ''}`,
     `<button type="button" class="btn ghost" data-action="close-qr-modal">Vazgeç</button>
      <button type="button" class="btn ghost" data-action="ord-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
      <button type="button" class="btn primary" data-action="ord-email-send">${ic('mail','ic-sm')} PDF Olarak Gönder</button>`
@@ -3229,7 +3305,7 @@ function renderReceipt() {
         ${r.refId ? `<div class="receipt-row"><span>${r.status === 'order' ? 'Form Numarası' : 'İşlem No'}</span><b class="mono">${esc(r.refId)}</b></div>` : ''}
         <div class="receipt-row"><span>${r.status === 'order' ? 'Kalemler' : 'Malzeme'}</span><b>${esc(r.itemName)}${r.itemCode ? ` <span class="mono" style="color:var(--muted);font-weight:600">(${esc(r.itemCode)})</span>` : ''}</b></div>
         <div class="receipt-row"><span>Miktar</span><b class="num">${num(r.qty)} ${esc(r.unit)}</b></div>
-        ${r.remaining !== undefined ? `<div class="receipt-row"><span>Kalan Stok</span><b class="num" style="font-size:17px;color:${r.status === 'deducted' ? 'var(--green)' : 'var(--ink)'}">${num(r.remaining)} ${esc(r.unit)}</b></div>` : ''}
+        ${r.remaining !== undefined ? `<div class="receipt-row"><span>${r.fromCabinet ? 'Kalan Dolap Stoğu' : 'Kalan Stok'}</span><b class="num" style="font-size:17px;color:${r.status === 'deducted' ? 'var(--green)' : 'var(--ink)'}">${num(r.remaining)} ${esc(r.unit)}</b></div>` : ''}
         <div class="receipt-row"><span>${r.status === 'order' ? 'Bölüm / Makine' : 'Makine'}</span><b>${esc(r.machine)}</b></div>
         <div class="receipt-row"><span>${r.status === 'order' ? 'Talep Eden OP' : 'Operatör'}</span><b>${esc(r.operator)}</b></div>
         <div class="receipt-row"><span>${r.status === 'order' ? 'Durum' : 'Onay'}</span><b>${esc(r.approvalLabel)}</b></div>
@@ -3289,6 +3365,7 @@ async function submitOpPin(pinRaw) {
     const isOrder = state.intent === 'order';
     if (cached && cachedVisible.length && (isOrder || hasQrInStock(cachedVisible, state.scannedQr))) {
       state.stock = cachedVisible;
+      state.opCabinet = cached.opCabinet || null;
       state.machines = cached.machines?.length ? cached.machines : DEMO.machines;
       state.costCenters = cached.costCenters?.length ? cached.costCenters : (state.mode === 'demo' ? DEMO.costCenters : []);
       state.machineCostCenters = (cached.machineCostCenters && Object.keys(cached.machineCostCenters).length) ? cached.machineCostCenters : (state.mode === 'demo' ? DEMO.machineCostCenters : {});
@@ -3320,10 +3397,12 @@ async function submitOpPin(pinRaw) {
         const freshComp = boot.lists?.companies || state.companies;
         const freshUnits = boot.lists?.units || state.units;
         const freshVer = boot.apiVersion || '';
-        saveStockCache(freshStock, freshMac, freshCc, freshMap, freshVer, freshComp, freshUnits);
+        const freshCab = boot.opCabinet || null;
+        saveStockCache(freshStock, freshMac, freshCc, freshMap, freshVer, freshComp, freshUnits, freshCab);
         if (state.session === reqSession) {
           const hadMap = Object.keys(state.machineCostCenters || {}).length;
           state.stock = freshStock;
+          state.opCabinet = freshCab;
           state.machines = freshMac;
           state.costCenters = freshCc;
           state.machineCostCenters = freshMap;
@@ -3356,13 +3435,14 @@ async function submitOpPin(pinRaw) {
     showSaveBar('saving', 'Stok bilgisi alınıyor...');
     const boot = await api('bootstrap', {}, reqSession);
     state.stock = mergeBootStock(boot);
+    state.opCabinet = boot.opCabinet || null;
     state.machines = boot.lists?.machines || DEMO.machines;
     state.costCenters = boot.lists?.costCenters || (state.mode === 'demo' ? DEMO.costCenters : []);
     state.machineCostCenters = boot.lists?.machineCostCenters || (state.mode === 'demo' ? DEMO.machineCostCenters : {});
     state.companies = boot.lists?.companies || [];
     state.units = boot.lists?.units || [];
     state.apiVersion = boot.apiVersion || '';
-    saveStockCache(state.stock, state.machines, state.costCenters, state.machineCostCenters, state.apiVersion, state.companies, state.units);
+    saveStockCache(state.stock, state.machines, state.costCenters, state.machineCostCenters, state.apiVersion, state.companies, state.units, state.opCabinet);
     endSave(true, isOrder ? 'Sipariş formu hazır' : 'Stok bilgisi alındı');
     vibrate(35);
     if (isOrder) {
@@ -3646,17 +3726,20 @@ async function executeCheckout({item, qty, machine, extra = {}}) {
     ...extra
   };
 
-  // Safe for instant optimistic receipt + background save bar:
-  // (1) sendApproval to pool, OR (2) direct checkout of ISG / consumable that cannot trigger Kural A or PIN mismatch
+  const isFromCab = !!extra.fromCabinet;
   const canOptimistic =
+    isFromCab ||
     !!extra.sendApproval ||
     (!extra.depotApproverPin && !extra.managerPin && (item.depot === 'ISG' || isConsumable(item)) && (!needsDepotApproval(item) || isUserDepotApprover(opUser, item.depot)));
 
   if (canOptimistic) {
     const localId = uid('LOC');
-    const prevStock = Number(item.stock) || 0;
+    const prevStock = isFromCab ? getMyCabinetQty(item.id) : (Number(item.stock) || 0);
     const estRemaining = extra.sendApproval ? prevStock : Math.max(0, prevStock - qty);
-    if (!extra.sendApproval) patchCachedStock(item.id, estRemaining, true);
+    if (!extra.sendApproval) {
+      if (isFromCab) patchCachedOpCabinet(opName, item.id, estRemaining);
+      else patchCachedStock(item.id, estRemaining, true);
+    }
 
     const optimisticReceipt = extra.sendApproval ? {
       _localId: localId,
@@ -3676,7 +3759,8 @@ async function executeCheckout({item, qty, machine, extra = {}}) {
     } : {
       _localId: localId,
       status: 'deducted',
-      title: 'Stoktan Düşüldü',
+      fromCabinet: isFromCab,
+      title: isFromCab ? 'OP Dolabından Düşüldü' : 'Stoktan Düşüldü',
       subtitle: 'Kayıt Google Sheets’e aktarılıyor...',
       refId: 'Kaydediliyor...',
       itemName: item.name,
@@ -3686,7 +3770,7 @@ async function executeCheckout({item, qty, machine, extra = {}}) {
       remaining: estRemaining,
       machine,
       operator: opName,
-      approvalLabel: isUserDepotApprover(opUser, item.depot) && needsDepotApproval(item) ? 'Yetkili Onaylı (' + opName + ')' : 'Direkt Çıkış',
+      approvalLabel: isFromCab ? 'OP Dolabı (Ana Depo Değişmedi)' : (isUserDepotApprover(opUser, item.depot) && needsDepotApproval(item) ? 'Yetkili Onaylı (' + opName + ')' : 'Direkt Çıkış'),
       time: nowStr()
     };
 
@@ -3702,20 +3786,29 @@ async function executeCheckout({item, qty, machine, extra = {}}) {
     beginSave(extra.sendApproval ? 'Onay talebi kaydediliyor...' : `${item.name} çıkışı kaydediliyor...`);
     api('checkout', payload, reqSession).then(r => {
       if (r.depotApprovalRequired || r.approvalRequired) {
-        if (!extra.sendApproval) patchCachedStock(item.id, prevStock, true);
+        if (!extra.sendApproval) {
+          if (isFromCab) patchCachedOpCabinet(opName, item.id, prevStock);
+          else patchCachedStock(item.id, prevStock, true);
+        }
         removeHistoryEntry(localId);
         endSave(false, r.message || 'Ek onay gerekli.');
         toast(r.message || 'Ek onay gerekli.', 'warn');
         return;
       }
       const finalRemaining = r.remaining !== undefined ? r.remaining : estRemaining;
-      if (!r.pending) patchCachedStock(item.id, finalRemaining, true);
+      const doneFromCab = isFromCab || !!r.fromCabinet;
+      if (!r.pending) {
+        if (doneFromCab) patchCachedOpCabinet(opName, item.id, finalRemaining);
+        else patchCachedStock(item.id, finalRemaining, true);
+      }
       const patch = r.pending ? {
         title: 'Depocu Onayına Gönderildi',
         subtitle: 'Depocu onayladığında stoktan düşülecektir.',
         refId: r.id || ''
       } : {
-        subtitle: 'Parça başarıyla stoktan düşüldü.',
+        fromCabinet: doneFromCab,
+        title: doneFromCab ? 'OP Dolabından Düşüldü' : 'Stoktan Düşüldü',
+        subtitle: doneFromCab ? 'Kendi dolabınızdan düşüldü (Ana Depo tekrar düşülmedi).' : 'Parça başarıyla stoktan düşüldü.',
         refId: r.id || '',
         remaining: finalRemaining
       };
@@ -3726,7 +3819,10 @@ async function executeCheckout({item, qty, machine, extra = {}}) {
       }
       endSave(true, extra.sendApproval ? 'Onay talebi kaydedildi ✓' : `Çıkış kaydedildi (${num(qty)} ${item.unit}) ✓`);
     }).catch(err => {
-      if (!extra.sendApproval) patchCachedStock(item.id, prevStock, true);
+      if (!extra.sendApproval) {
+        if (isFromCab) patchCachedOpCabinet(opName, item.id, prevStock);
+        else patchCachedStock(item.id, prevStock, true);
+      }
       removeHistoryEntry(localId);
       endSave(false, 'Kayıt başarısız: ' + err.message);
       vibrate([50, 40, 50]);
@@ -3996,7 +4092,8 @@ document.addEventListener('click', async e => {
     try {
       const boot = await api('bootstrap', {}, state.session);
       state.stock = mergeBootStock(boot);
-      saveStockCache(state.stock, boot.lists?.machines || state.machines, boot.lists?.costCenters || state.costCenters, boot.lists?.machineCostCenters || state.machineCostCenters, boot.apiVersion || '', boot.lists?.companies || state.companies, boot.lists?.units || state.units);
+      state.opCabinet = boot.opCabinet || null;
+      saveStockCache(state.stock, boot.lists?.machines || state.machines, boot.lists?.costCenters || state.costCenters, boot.lists?.machineCostCenters || state.machineCostCenters, boot.apiVersion || '', boot.lists?.companies || state.companies, boot.lists?.units || state.units, state.opCabinet);
       endSave(true, 'Stok güncellendi ✓');
       render();
     } catch (err) {
@@ -4126,7 +4223,14 @@ document.addEventListener('submit', async e => {
     const fd = new FormData(e.target);
     const item = state.stock.find(x => x.id === fd.get('cabItem'));
     if (!item) return toast('Bir İSG ekipmanı seçin.', 'err');
-    return initiatePartCheckout(item, Number(fd.get('qty')), 'PERSONEL KKD');
+    const qty = Number(fd.get('qty'));
+    if (!qty || qty <= 0) return toast('Geçerli bir miktar girin.', 'err');
+    const cabQty = getMyCabinetQty(item.id);
+    if (cabQty > 0) {
+      if (qty > cabQty) return toast('Dolabınızda yeterli stok yok. Dolap mevcut: ' + num(cabQty) + ' ' + item.unit, 'err');
+      return executeCheckout({item, qty, machine: 'PERSONEL KKD', extra: {fromCabinet: true}});
+    }
+    return initiatePartCheckout(item, qty, 'PERSONEL KKD');
   }
   if (id === 'depotApproveForm') {
     const pc = state.pendingCheckout;
@@ -4262,6 +4366,7 @@ function restoreActiveQrSession() {
     const cached = loadStockCache();
     if (cached) {
       state.stock = stockVisibleForRole(cached.stock, state.user.role);
+      state.opCabinet = cached.opCabinet || null;
       state.machines = cached.machines?.length ? cached.machines : DEMO.machines;
       state.costCenters = cached.costCenters?.length ? cached.costCenters : (state.mode === 'demo' ? DEMO.costCenters : []);
       state.machineCostCenters = (cached.machineCostCenters && Object.keys(cached.machineCostCenters).length) ? cached.machineCostCenters : (state.mode === 'demo' ? DEMO.machineCostCenters : {});
