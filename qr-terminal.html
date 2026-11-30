@@ -581,12 +581,24 @@ textarea.input{height:auto;min-height:76px;padding:11px 14px;resize:vertical;lin
   display:flex;align-items:center;gap:10px;padding:12px;
   border:1.5px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;min-width:0;
 }
+.cab-item.is-empty{opacity:.64;background:var(--surface-2);cursor:not-allowed}
 .cab-item:has(input:checked){border-color:var(--blue);background:var(--blue-soft)}
 .cab-item input{width:20px;height:20px;accent-color:var(--blue);flex:none}
 .cab-item > div{flex:1;min-width:0}
 .cab-item b{display:block;font-size:14.5px;line-height:1.25}
 .cab-item small{display:block;font-size:12px;color:var(--muted)}
 .cab-item strong{font-size:14.5px;font-weight:800;white-space:nowrap}
+.cab-metrics{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;text-align:right}
+.cab-metrics strong{font-size:14.5px;font-weight:800;line-height:1.15;white-space:nowrap}
+.cab-metrics .cab-min{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.cab-status{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;margin-top:1px}
+.cab-status.ok{background:var(--green-soft);color:var(--green)}
+.cab-status.low{background:var(--red-soft);color:var(--red)}
+.cab-status.empty{background:var(--border);color:var(--muted)}
+.cab-summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.cab-summary-box{padding:8px 6px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);text-align:center}
+.cab-summary-box b{display:block;font-size:16px;font-weight:800;line-height:1.15}
+.cab-summary-box small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
 
 /* Approval Mode Tabs */
 .seg-tabs{
@@ -1252,12 +1264,16 @@ function patchCachedStock(itemId, deltaOrRemaining, isAbsolute = false) {
 function getMyCabinetQty(itemId) {
   const op = state.user?.name || '';
   if (!op || !state.opCabinet || !Array.isArray(state.opCabinet.stock)) return 0;
-  const row = state.opCabinet.stock.find(x => norm(x.operator) === norm(op) && norm(x.itemId) === norm(itemId));
+  const row = state.opCabinet.stock.find(x => norm(x.operator) === norm(op) && (norm(x.itemId) === norm(itemId) || (x.code && norm(x.code) === norm(itemId))));
   return row ? Math.max(0, Number(row.qty) || 0) : 0;
 }
 function getMyCabinetMin(itemId) {
   const mins = state.opCabinet?.mins || {};
-  return Math.max(0, Number(mins[itemId]) || 0);
+  if (mins[itemId] !== undefined) return Math.max(0, Number(mins[itemId]) || 0);
+  const k = Object.keys(mins).find(x => norm(x) === norm(itemId));
+  if (k) return Math.max(0, Number(mins[k]) || 0);
+  const ci = (state.opCabinet?.items || []).find(x => x && (norm(x.itemId) === norm(itemId) || (x.code && norm(x.code) === norm(itemId))));
+  return ci ? Math.max(0, Number(ci.min) || 0) : 0;
 }
 function hasAnyMyCabinetStock() {
   const op = state.user?.name || '';
@@ -1365,6 +1381,12 @@ const DEMO = {
   approvals: [],
   opCabinet: {
     mins: {'ISG-0001':5, 'ISG-0002':2, 'ISG-0003':10, 'ISG-0004':2},
+    items: [
+      {itemId:'ISG-0001', code:'ELD-NIT-L', name:'Nitril Eldiven L', unit:'ÇİFT', min:5},
+      {itemId:'ISG-0002', code:'GOZ-SEF', name:'Şeffaf Koruyucu Gözlük', unit:'AD', min:2},
+      {itemId:'ISG-0003', code:'MAS-FFP2', name:'FFP2 Toz Maskesi', unit:'AD', min:10},
+      {itemId:'ISG-0004', code:'KUL-SNR32', name:'Kulak Koruyucu SNR 32', unit:'AD', min:2}
+    ],
     stock: [
       {operator:'Bakım Operatörü', itemId:'ISG-0001', code:'ELD-NIT-L', name:'Nitril Eldiven L', unit:'ÇİFT', qty:2},
       {operator:'Bakım Operatörü', itemId:'ISG-0002', code:'GOZ-SEF', name:'Şeffaf Koruyucu Gözlük', unit:'AD', qty:2},
@@ -1697,21 +1719,28 @@ async function demoApi(action, p = {}) {
     const isOp = state.user.role === 'OP';
     const opCabinet = {
       mins: {...(DEMO.opCabinet?.mins || {})},
+      items: (DEMO.opCabinet?.items || []).map(x => ({...x})),
       stock: (DEMO.opCabinet?.stock || []).filter(x => !isOp || norm(x.operator) === norm(state.user.name)).map(x => ({...x})),
       history: []
     };
     return {user:state.user, stock, isgStock, opCabinet, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}, apiVersion:'V8.8.9-DOLAP-KOD'};
   }
   if (action === 'checkout') {
-    const item = DEMO.stock.find(x => x.id === p.itemId || norm(x.code) === norm(p.code));
+    let item = DEMO.stock.find(x => x.id === p.itemId || norm(x.code) === norm(p.code));
+    if (!item && p.fromCabinet) {
+      const ci = (DEMO.opCabinet?.items || []).find(x => norm(x.itemId) === norm(p.itemId) || (p.code && norm(x.code) === norm(p.code)));
+      const cr = (DEMO.opCabinet?.stock || []).find(c => norm(c.operator) === norm(state.user.name) && (norm(c.itemId) === norm(p.itemId) || (p.code && norm(c.code) === norm(p.code))));
+      const src = cr || ci;
+      if (src) item = {id: src.itemId || p.itemId, code: src.code || p.code || src.itemId, name: src.name || src.code || src.itemId, unit: src.unit || 'AD', depot: 'ISG', stock: 0, machine: '', type: 'İSG MALZEME', usage: 'İSG / KKD'};
+    }
     if (!item) throw new Error('Stok kartı bulunamadı.');
     const qty = Number(p.qty);
     if (!qty || qty <= 0) throw new Error('Miktar 0’dan büyük olmalıdır.');
-    const cabRow = (DEMO.opCabinet?.stock || []).find(c => norm(c.operator) === norm(state.user.name) && c.itemId === item.id);
+    const cabRow = (DEMO.opCabinet?.stock || []).find(c => norm(c.operator) === norm(state.user.name) && norm(c.itemId) === norm(item.id));
     const cabQty = cabRow ? Math.max(0, Number(cabRow.qty) || 0) : 0;
-    if (item.depot === 'ISG' || cabQty > 0) {
+    if (p.fromCabinet || item.depot === 'ISG' || cabQty > 0) {
       if (p.fromCabinet || (['OP','MEK_ADMIN','ISG_ADMIN'].includes(state.user.role) && cabQty >= qty && cabQty > 0)) {
-        if (cabQty < qty) throw new Error('Dolabınızda yeterli stok yok. Dolap mevcut: ' + cabQty + ' ' + item.unit);
+        if (cabQty < qty) throw new Error('Dolabınızda yeterli stok yok. Dolap mevcut: ' + cabQty + ' ' + (item.unit || 'AD'));
         cabRow.qty = Number((cabQty - qty).toFixed(2));
         return {completed:true, fromCabinet:true, id:uid('DKL'), remaining:cabRow.qty, autoLogout:state.user.role==='OP'};
       }
@@ -2545,86 +2574,144 @@ function renderPart() {
 }
 
 function getCabinetItems() {
+  const cab = state.opCabinet;
+  const op = state.user?.name || '';
+  if (!cab || !op) return [];
   const all = Array.isArray(state.stock) ? state.stock : [];
-  if (state.cabinetShowAll) return all;
-  const strict = all.filter(isIsgItem);
-  if (strict.length) return strict;
-  return all.filter(isLikelyPpeByName);
+  const stockById = new Map();
+  const stockByCode = new Map();
+  all.forEach(x => {
+    if (x && x.id) stockById.set(norm(x.id), x);
+    if (x && x.code) stockByCode.set(norm(x.code), x);
+  });
+  const mins = cab.mins || {};
+  const myRows = (Array.isArray(cab.stock) ? cab.stock : []).filter(r => norm(r.operator) === norm(op));
+  const map = new Map();
+  const upsert = (rawId, rawCode, rawName, rawUnit, minVal, qtyVal) => {
+    const st = (rawId ? stockById.get(norm(rawId)) : null) || (rawCode ? stockByCode.get(norm(rawCode)) : null);
+    const id = st ? st.id : String(rawId || rawCode || '').trim();
+    if (!id) return;
+    const key = norm(id);
+    const prev = map.get(key);
+    const cabQty = qtyVal !== null && qtyVal !== undefined ? Math.max(0, Number(qtyVal) || 0) : (prev ? prev.cabQty : getMyCabinetQty(id));
+    const cabMin = minVal !== null && minVal !== undefined ? Math.max(0, Number(minVal) || 0) : (prev ? prev.cabMin : getMyCabinetMin(id));
+    map.set(key, {
+      id,
+      code: (st && st.code) || String(rawCode || prev?.code || id).trim(),
+      name: (st && st.name) || String(rawName || prev?.name || rawCode || id).trim(),
+      unit: (st && st.unit) || String(rawUnit || prev?.unit || 'AD').trim() || 'AD',
+      depot: (st && st.depot) || 'ISG',
+      cabQty,
+      cabMin
+    });
+  };
+  if (Array.isArray(cab.items) && cab.items.length) {
+    cab.items.forEach(ci => {
+      if (!ci) return;
+      const mVal = ci.min !== undefined ? ci.min : mins[ci.itemId];
+      upsert(ci.itemId, ci.code, ci.name, ci.unit, mVal, null);
+    });
+  } else {
+    Object.keys(mins).forEach(id => {
+      upsert(id, '', '', '', mins[id], null);
+    });
+  }
+  myRows.forEach(r => {
+    upsert(r.itemId, r.code, r.name, r.unit, null, Math.max(0, Number(r.qty) || 0));
+  });
+  return [...map.values()].sort((a, b) => {
+    const aHas = a.cabQty > 0 ? 1 : 0;
+    const bHas = b.cabQty > 0 ? 1 : 0;
+    if (aHas !== bHas) return bHas - aHas;
+    return String(a.name || '').localeCompare(String(b.name || ''), 'tr');
+  });
 }
 
 function renderCabinetRows(items, query = '') {
   const q = norm(query);
-  const filtered = q ? items.filter(x => norm([x.name, x.code, x.id, x.shelf, x.category, x.company].join(' ')).includes(q)) : items;
+  const filtered = q ? items.filter(x => norm([x.name, x.code, x.id].join(' ')).includes(q)) : items;
   if (!filtered.length) {
-    return `<div class="callout amber" style="margin:0">${ic('alert','ic-sm')}<div>Aramaya uygun İSG ekipmanı bulunamadı.</div></div>`;
+    return `<div class="callout amber" style="margin:0">${ic('alert','ic-sm')}<div>Aramaya uygun dolap malzemesi bulunamadı.</div></div>`;
   }
-  const hasCab = hasAnyMyCabinetStock();
-  const availQty = x => {
-    const cq = getMyCabinetQty(x.id);
-    return cq > 0 ? cq : Math.max(0, Number(x.stock) || 0);
-  };
-  const firstAvailIdx = filtered.findIndex(x => availQty(x) > 0);
-  const checkIdx = firstAvailIdx >= 0 ? firstAvailIdx : 0;
+  const firstAvailIdx = filtered.findIndex(x => x.cabQty > 0);
   return filtered.map((x, i) => {
-    const cabQty = getMyCabinetQty(x.id);
-    const cabMin = getMyCabinetMin(x.id);
-    const fromCab = cabQty > 0;
-    const lowCab = cabMin > 0 && cabQty < cabMin;
-    const effQty = availQty(x);
+    const cabQty = Math.max(0, Number(x.cabQty) || 0);
+    const cabMin = Math.max(0, Number(x.cabMin) || 0);
+    const isEmpty = cabQty <= 0;
+    const isLow = cabMin > 0 && cabQty < cabMin;
+    const statusCls = isEmpty ? 'empty' : (isLow ? 'low' : 'ok');
+    const statusTxt = isEmpty ? 'Dolapta Yok' : (isLow ? 'Min Altında' : 'Yeterli');
+    const qtyColor = isEmpty ? 'var(--muted)' : (isLow ? 'var(--red)' : 'var(--green)');
+    const unit = esc(x.unit || 'AD');
     return `
-    <label class="cab-item">
-      <input type="radio" name="cabItem" value="${esc(x.id)}" ${i === checkIdx ? 'checked' : ''} ${effQty <= 0 ? 'disabled' : ''}>
+    <label class="cab-item ${isEmpty ? 'is-empty' : ''}">
+      <input type="radio" name="cabItem" value="${esc(x.id)}" data-cab-max="${cabQty}" ${!isEmpty && i === firstAvailIdx ? 'checked' : ''} ${isEmpty ? 'disabled' : ''}>
       <div>
         <b>${esc(x.name)}</b>
-        <small class="mono">${esc(x.code || x.id)}${fromCab ? ` · Dolabın${cabMin > 0 ? ' (Min ' + num(cabMin) + ')' : ''}` : (hasCab && cabMin > 0 ? ` · Dolabın: 0 (Min ${num(cabMin)}) · Ana Depo` : (x.shelf ? ' · Raf ' + esc(x.shelf) : ''))}${needsDepotApproval(x) && !fromCab ? ' · Depo Onayı' : ''}</small>
+        <small class="mono">${esc(x.code || x.id)}</small>
       </div>
-      <strong class="num" style="color:${fromCab ? (lowCab ? 'var(--red)' : 'var(--green)') : 'var(--ink)'}">${num(effQty)} ${esc(x.unit || 'AD')}</strong>
+      <div class="cab-metrics">
+        <strong class="num" style="color:${qtyColor}">Anlık: ${num(cabQty)} ${unit}</strong>
+        <span class="cab-min">Min: ${cabMin > 0 ? num(cabMin) + ' ' + unit : '—'}</span>
+        <span class="cab-status ${statusCls}">${statusTxt}</span>
+      </div>
     </label>`;
   }).join('');
 }
 
 function renderCabinet() {
-  const isgItems = getCabinetItems();
-  const isMekOnly = state.user?.role === 'MEK_ADMIN';
-  const hasCab = hasAnyMyCabinetStock();
+  const cabItems = getCabinetItems();
+  const usable = cabItems.filter(x => x.cabQty > 0);
+  const totalQty = cabItems.reduce((s, x) => s + (Number(x.cabQty) || 0), 0);
+  const lowCount = cabItems.filter(x => x.cabMin > 0 && x.cabQty < x.cabMin).length;
+  const firstUsable = usable[0] || null;
   return `
   <section class="card">
     ${renderOpStrip()}
     <div class="card-head">
       <div>
-        <h2>İSG Dolabı · ISG-DOLAP</h2>
-        <p>${state.cabinetShowAll ? 'Tüm stok kartları listeleniyor' : (hasCab ? 'Kendi dolabınızdaki KKD stoklarından doğrudan düşer' : 'Alacağınız KKD ekipmanını seçin; doğrudan düşer')}</p>
+        <h2>İSG Dolabım · ISG-DOLAP</h2>
+        <p>${esc(state.user?.name || '')} · Sadece kendi dolabınızdaki anlık ve minimum stoklar</p>
       </div>
-      <span class="tag blue">${isgItems.length}</span>
+      <span class="tag blue">${cabItems.length}</span>
     </div>
     <div class="card-body">
-      ${hasCab ? `<div class="callout green" style="margin-bottom:10px">${ic('shield','ic-sm')}<div><b>Kişisel Dolabınız Aktif</b>Kendi dolabınızda bulunan malzemeler yalnız dolabınızdan düşülür; ana İSG deposu tekrar eksiltilmez.</div></div>` : ''}
-      ${isgItems.length ? `
+      ${cabItems.length ? `
+      <div class="cab-summary-strip">
+        <div class="cab-summary-box"><b>${cabItems.length}</b><small>Dolap Kalemi</small></div>
+        <div class="cab-summary-box"><b style="color:${totalQty > 0 ? 'var(--green)' : 'var(--muted)'}">${num(totalQty)}</b><small>Anlık Toplam</small></div>
+        <div class="cab-summary-box"><b style="color:${lowCount > 0 ? 'var(--red)' : 'var(--green)'}">${lowCount}</b><small>Min Altında</small></div>
+      </div>
       <form id="cabinetForm">
-        ${isgItems.length > 5 ? `
+        ${cabItems.length > 5 ? `
         <label class="field" style="margin-bottom:10px">
-          <input id="cabSearch" class="input" type="search" value="${esc(state.cabinetQuery)}" placeholder="İSG ekipmanı ara (eldiven, gözlük, maske...)" autocomplete="off">
+          <input id="cabSearch" class="input" type="search" value="${esc(state.cabinetQuery)}" placeholder="Dolabında ara (eldiven, gözlük, maske...)" autocomplete="off">
         </label>` : ''}
         <div class="cab-list" id="cabList">
-          ${renderCabinetRows(isgItems, state.cabinetQuery)}
+          ${renderCabinetRows(cabItems, state.cabinetQuery)}
         </div>
+        ${usable.length ? `
         <label class="field">
-          <span>Adet</span>
+          <span>Kullanılacak Adet</span>
           <div class="qty-wrap">
             <button type="button" data-qty="-1">−</button>
-            <input id="qtyInput" name="qty" type="number" inputmode="numeric" min="1" step="1" value="1" required>
+            <input id="qtyInput" name="qty" type="number" inputmode="numeric" min="1" max="${firstUsable ? firstUsable.cabQty : 1}" step="1" value="1" required>
             <button type="button" data-qty="1">＋</button>
           </div>
         </label>
         <div class="btn-stack">
-          <button class="btn success wide" type="submit">${ic('check','ic-sm')} ${hasCab ? 'Dolabımdan Düş' : 'Üzerime Direkt Düş'}</button>
+          <button class="btn success wide" type="submit">${ic('check','ic-sm')} Dolabımdan Düş</button>
           <button class="btn ghost wide" type="button" data-action="reset-scan">Vazgeç</button>
-        </div>
+        </div>` : `
+        <div class="callout amber">${ic('alert','ic-sm')}<div><b>Dolabınızda Mevcut Stok Yok</b>Tüm malzemeleriniz şu an 0 adet. Kullanım yapabilmek için İSG depo sorumlusundan dolabınıza malzeme transferi isteyin.</div></div>
+        <div class="btn-stack">
+          <button class="btn primary wide" type="button" data-action="refresh-cabinet">${ic('refresh','ic-sm')} Dolabımı Yenile</button>
+          <button class="btn ghost wide" type="button" data-action="reset-scan">Yeni QR Okut</button>
+        </div>`}
       </form>` : `
-      <div class="callout red">${ic('alert','ic-sm')}<div><b>İSG Ekipmanı Bulunamadı</b>${isMekOnly ? 'Mekanik Depo Sorumlusu hesabında canlı sunucu henüz İSG stoklarını göndermedi. Güncel Kod.gs sürümünü dağıtabilir veya Operatör (OP) / İSG Sorumlusu PIN’i ile giriş yapabilirsiniz.' : `Yüklenen ${state.stock.length} stok kartı içinde İSG/KKD olarak işaretli ürün bulunamadı.`}</div></div>
+      <div class="callout amber">${ic('alert','ic-sm')}<div><b>Dolabınızda Tanımlı Malzeme Yok</b>Kişisel İSG dolabınızda henüz kayıtlı veya transfer edilmiş malzeme bulunmuyor. İSG depo sorumlusundan dolabınıza malzeme transferi talep edin.</div></div>
       <div class="btn-stack">
-        <button class="btn primary wide" type="button" data-action="refresh-cabinet">${ic('refresh','ic-sm')} Canlı Stoku Yenile</button>
-        ${state.stock.length ? `<button class="btn blue wide" type="button" data-action="cabinet-show-all">${ic('search','ic-sm')} Tüm Stok Kartlarını Göster (${state.stock.length})</button>` : ''}
+        <button class="btn primary wide" type="button" data-action="refresh-cabinet">${ic('refresh','ic-sm')} Dolabımı Yenile</button>
         <button class="btn ghost wide" type="button" data-action="reset-scan">Yeni QR Okut</button>
       </div>`}
     </div>
@@ -3371,7 +3458,8 @@ async function submitOpPin(pinRaw) {
     const cachedVisible = cached ? stockVisibleForRole(cached.stock, auth.user.role) : [];
 
     const isOrder = state.intent === 'order';
-    if (cached && cachedVisible.length && (isOrder || hasQrInStock(cachedVisible, state.scannedQr))) {
+    const isCabinetScan = !isOrder && isIsgCabinetCode(state.scannedQr);
+    if (!isCabinetScan && cached && cachedVisible.length && (isOrder || hasQrInStock(cachedVisible, state.scannedQr))) {
       state.stock = cachedVisible;
       state.opCabinet = cached.opCabinet || null;
       state.machines = cached.machines?.length ? cached.machines : DEMO.machines;
@@ -4229,16 +4317,15 @@ document.addEventListener('submit', async e => {
   }
   if (id === 'cabinetForm') {
     const fd = new FormData(e.target);
-    const item = state.stock.find(x => x.id === fd.get('cabItem'));
-    if (!item) return toast('Bir İSG ekipmanı seçin.', 'err');
+    const selId = String(fd.get('cabItem') || '').trim();
+    const item = getCabinetItems().find(x => norm(x.id) === norm(selId));
+    if (!item) return toast('Dolabınızdan bir malzeme seçin.', 'err');
     const qty = Number(fd.get('qty'));
     if (!qty || qty <= 0) return toast('Geçerli bir miktar girin.', 'err');
     const cabQty = getMyCabinetQty(item.id);
-    if (cabQty > 0) {
-      if (qty > cabQty) return toast('Dolabınızda yeterli stok yok. Dolap mevcut: ' + num(cabQty) + ' ' + item.unit, 'err');
-      return executeCheckout({item, qty, machine: 'PERSONEL KKD', extra: {fromCabinet: true}});
-    }
-    return initiatePartCheckout(item, qty, 'PERSONEL KKD');
+    if (cabQty <= 0) return toast('Bu malzeme dolabınızda bulunmuyor. İSG depocusundan transfer isteyin.', 'err');
+    if (qty > cabQty) return toast('Dolabınızda yeterli stok yok. Anlık dolap stoğunuz: ' + num(cabQty) + ' ' + (item.unit || 'AD'), 'err');
+    return executeCheckout({item, qty, machine: 'PERSONEL KKD', extra: {fromCabinet: true}});
   }
   if (id === 'depotApproveForm') {
     const pc = state.pendingCheckout;
@@ -4291,6 +4378,15 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('change', e => {
+  if (e.target.name === 'cabItem') {
+    const maxVal = Math.max(1, Number(e.target.dataset.cabMax) || 1);
+    const qi = $('#qtyInput');
+    if (qi) {
+      qi.max = String(maxVal);
+      if (Number(qi.value) > maxVal) qi.value = String(maxVal);
+    }
+    return;
+  }
   if (e.target.id === 'poDepartment' && state.orderDraft) {
     e.target.classList.remove('po-field-err');
     const dep = e.target.value.trim();

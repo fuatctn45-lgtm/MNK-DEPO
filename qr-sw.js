@@ -1,4 +1,4 @@
-const CACHE_NAME = 'depo-qr-app-v88-mobile-14';
+const CACHE_NAME = 'depo-qr-app-v88-mobile-15';
 const CORE_ASSETS = [
   './qr-terminal.html',
   './qr-manifest.json',
