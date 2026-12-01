@@ -2578,6 +2578,8 @@ function getCabinetItems() {
   const op = state.user?.name || '';
   if (!cab || !op) return [];
   const all = Array.isArray(state.stock) ? state.stock : [];
+  const hasStock = all.length > 0;
+  const isCustomCabId = id => /^CAB-/i.test(String(id || '').trim());
   const stockById = new Map();
   const stockByCode = new Map();
   all.forEach(x => {
@@ -2587,8 +2589,9 @@ function getCabinetItems() {
   const mins = cab.mins || {};
   const myRows = (Array.isArray(cab.stock) ? cab.stock : []).filter(r => norm(r.operator) === norm(op));
   const map = new Map();
-  const upsert = (rawId, rawCode, rawName, rawUnit, minVal, qtyVal) => {
+  const upsert = (rawId, rawCode, rawName, rawUnit, minVal, qtyVal, allowCustom = false) => {
     const st = (rawId ? stockById.get(norm(rawId)) : null) || (rawCode ? stockByCode.get(norm(rawCode)) : null);
+    if (hasStock && !st && !(allowCustom && isCustomCabId(rawId))) return;
     const id = st ? st.id : String(rawId || rawCode || '').trim();
     if (!id) return;
     const key = norm(id);
@@ -2609,15 +2612,17 @@ function getCabinetItems() {
     cab.items.forEach(ci => {
       if (!ci) return;
       const mVal = ci.min !== undefined ? ci.min : mins[ci.itemId];
-      upsert(ci.itemId, ci.code, ci.name, ci.unit, mVal, null);
+      upsert(ci.itemId, ci.code, ci.name, ci.unit, mVal, null, true);
     });
   } else {
     Object.keys(mins).forEach(id => {
-      upsert(id, '', '', '', mins[id], null);
+      upsert(id, '', '', '', mins[id], null, true);
     });
   }
   myRows.forEach(r => {
-    upsert(r.itemId, r.code, r.name, r.unit, null, Math.max(0, Number(r.qty) || 0));
+    const st = (r.itemId ? stockById.get(norm(r.itemId)) : null) || (r.code ? stockByCode.get(norm(r.code)) : null);
+    if (hasStock && !st && !map.has(norm(r.itemId))) return;
+    upsert(r.itemId, r.code, r.name, r.unit, null, Math.max(0, Number(r.qty) || 0), map.has(norm(r.itemId)));
   });
   return [...map.values()].sort((a, b) => {
     const aHas = a.cabQty > 0 ? 1 : 0;
