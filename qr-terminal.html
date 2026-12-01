@@ -18,6 +18,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s)"></script>
 <style>
@@ -1230,13 +1232,14 @@ function loadStockCache() {
   try {
     const c = JSON.parse(localStorage.getItem(STOCK_CACHE_KEY) || 'null');
     if (!c || c.sig !== cacheKeySig() || !Array.isArray(c.stock)) return null;
-    if (Date.now() - (c.ts || 0) > 30 * 60 * 1000) return null;
+    if (Date.now() - (c.ts || 0) > 4 * 60 * 60 * 1000) return null;
     return c;
   } catch { return null; }
 }
-function saveStockCache(stock, machines, costCenters, machineCostCenters, apiVersion = '', companies = [], units = [], opCabinet = null) {
+function saveStockCache(stock, machines, costCenters, machineCostCenters, apiVersion = '', companies = [], units = [], opCabinet = null, opCabinetUser = '') {
   try {
     const prev = loadStockCache();
+    const hasNewCab = opCabinet !== null;
     localStorage.setItem(STOCK_CACHE_KEY, JSON.stringify({
       sig: cacheKeySig(),
       ts: Date.now(),
@@ -1247,7 +1250,9 @@ function saveStockCache(stock, machines, costCenters, machineCostCenters, apiVer
       apiVersion: apiVersion || '',
       companies: companies || [],
       units: units || [],
-      opCabinet: opCabinet !== null ? opCabinet : (prev?.opCabinet || null)
+      opCabinet: hasNewCab ? opCabinet : (prev?.opCabinet || null),
+      opCabinetUser: hasNewCab ? (opCabinetUser || state.user?.name || '') : (prev?.opCabinetUser || ''),
+      opCabinetTs: hasNewCab ? Date.now() : (prev?.opCabinetTs || 0)
     }));
   } catch {}
 }
@@ -1259,7 +1264,7 @@ function patchCachedStock(itemId, deltaOrRemaining, isAbsolute = false) {
   };
   apply(state.stock);
   const c = loadStockCache();
-  if (c) { apply(c.stock); saveStockCache(c.stock, c.machines, c.costCenters, c.machineCostCenters, c.apiVersion, c.companies, c.units, c.opCabinet || null); }
+  if (c) { apply(c.stock); saveStockCache(c.stock, c.machines, c.costCenters, c.machineCostCenters, c.apiVersion, c.companies, c.units, c.opCabinet || null, c.opCabinetUser || ''); }
 }
 function getMyCabinetQty(itemId) {
   const op = state.user?.name || '';
@@ -1674,24 +1679,34 @@ function updateStepper() {
 }
 
 // API Client
+const inFlightReads = new Map();
 async function api(action, payload = {}, sessionOverride = null) {
   if (state.mode === 'demo') return demoApi(action, payload);
   const endpoint = state.mode === 'direct' ? state.directUrl : '/api/gas';
   if (!endpoint) throw new Error('Apps Script /exec adresi tanımlı değil. Ayarlar sekmesinden bağlantıyı kaydedin.');
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {'Content-Type': state.mode === 'direct' ? 'text/plain;charset=utf-8' : 'application/json'},
-    body: JSON.stringify({action, payload, session: sessionOverride !== null ? sessionOverride : state.session})
-  });
-  const out = await res.json().catch(() => ({ok:false, error:'Sunucu geçerli JSON döndürmedi.'}));
-  if (!res.ok || !out.ok) {
-    const msg = out.error || ('HTTP ' + res.status);
-    if (action === 'purchaseOrderEmail' && /Bilinmeyen işlem/i.test(msg)) {
-      throw new Error('Canlı Apps Script sürümü PDF mail desteklemiyor. Ana paneldeki Bağlantı sekmesinden güncel Kod.gs (V8.8.3-MAIL) sürümünü dağıtın.');
+  const sess = sessionOverride !== null ? sessionOverride : state.session;
+  const dedupable = action === 'bootstrap' || action === 'health';
+  const reqKey = dedupable ? (endpoint + '|' + action + '|' + sess + '|' + JSON.stringify(payload || {})) : '';
+  if (dedupable && inFlightReads.has(reqKey)) return inFlightReads.get(reqKey);
+  const run = (async () => {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': state.mode === 'direct' ? 'text/plain;charset=utf-8' : 'application/json'},
+      body: JSON.stringify({action, payload, session: sess})
+    });
+    const out = await res.json().catch(() => ({ok:false, error:'Sunucu geçerli JSON döndürmedi.'}));
+    if (!res.ok || !out.ok) {
+      const msg = out.error || ('HTTP ' + res.status);
+      if (action === 'purchaseOrderEmail' && /Bilinmeyen işlem/i.test(msg)) {
+        throw new Error('Canlı Apps Script sürümü PDF mail desteklemiyor. Ana paneldeki Bağlantı sekmesinden güncel Kod.gs (V8.9.4-HIZ-OPT) sürümünü dağıtın.');
+      }
+      throw new Error(msg);
     }
-    throw new Error(msg);
-  }
-  return out.data;
+    return out.data;
+  })();
+  if (!dedupable) return run;
+  inFlightReads.set(reqKey, run);
+  try { return await run; } finally { inFlightReads.delete(reqKey); }
 }
 function warmupGas() {
   if (state.mode === 'demo') return;
@@ -1705,14 +1720,19 @@ function warmupGas() {
 }
 
 async function demoApi(action, p = {}) {
-  await new Promise(r => setTimeout(r, 90));
-  if (action === 'health') return {service:'DEMO', time: nowStr()};
-  if (action === 'auth') {
+  await new Promise(r => setTimeout(r, 15));
+  if (action === 'health') return {service:'DEMO', time: nowStr(), apiVersion:'V8.9.4-HIZ-OPT'};
+  if (action === 'auth' || action === 'authBootstrap') {
     const clean = String(p.pin || '').replace(/\s+/g, '').trim();
     if (!/^\d{4,8}$/.test(clean)) throw new Error('PIN 4-8 rakam olmalıdır.');
     const u = DEMO.users.find(x => x.pin === clean && x.active);
     if (!u) throw new Error('Geçersiz PIN. (Demo OP: 1111)');
-    return {user:{name:u.name, role:u.role}, session:'demo-' + u.role};
+    const res = {user:{name:u.name, role:u.role}, session:'demo-' + u.role};
+    if (action === 'auth') return res;
+    const prevUser = state.user;
+    state.user = res.user;
+    try { res.boot = await demoApi('bootstrap', p); } finally { state.user = prevUser; }
+    return res;
   }
   if (action === 'purchaseOrderEmail') {
     const to = String(p.to || '').trim();
@@ -1741,7 +1761,7 @@ async function demoApi(action, p = {}) {
       stock: (DEMO.opCabinet?.stock || []).filter(x => !isOp || norm(x.operator) === norm(state.user.name)).map(x => ({...x})),
       history: []
     };
-    return {user:state.user, stock, isgStock, opCabinet, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}, apiVersion:'V8.9.3-BIREYSEL-DOLAP'};
+    return {user:state.user, stock, isgStock, opCabinet, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}, apiVersion:'V8.9.4-HIZ-OPT'};
   }
   if (action === 'checkout') {
     let item = DEMO.stock.find(x => x.id === p.itemId || norm(x.code) === norm(p.code));
@@ -1867,11 +1887,13 @@ function scheduleScanLoop(video) {
   const canvas = $('#decodeCanvas');
   const ctx = canvas.getContext('2d', {willReadFrequently: true});
 
+  let scanFrame = 0;
   const tick = async (ts) => {
     if (!state.camActive || !cameraStream || state.step !== 'scan') return;
-    if (video.readyState >= 2 && video.videoWidth > 0 && !scanningBusy && (ts - lastScanAt > 180)) {
+    if (video.readyState >= 2 && video.videoWidth > 0 && !scanningBusy && (ts - lastScanAt > 110)) {
       lastScanAt = ts;
       scanningBusy = true;
+      scanFrame++;
       try {
         // Prefer direct native detection on video first (fastest on Android Chrome)
         let raw = '';
@@ -1882,14 +1904,14 @@ function scheduleScanLoop(video) {
           } catch {}
         }
         if (!raw && typeof window.jsQR === 'function') {
-          const maxDim = 640;
+          const maxDim = 520;
           const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
           const w = Math.max(1, Math.round(video.videoWidth * scale));
           const h = Math.max(1, Math.round(video.videoHeight * scale));
           if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
           ctx.drawImage(video, 0, 0, w, h);
           const img = ctx.getImageData(0, 0, w, h);
-          const res = window.jsQR(img.data, w, h, {inversionAttempts: 'attemptBoth'});
+          const res = window.jsQR(img.data, w, h, {inversionAttempts: scanFrame % 4 === 0 ? 'attemptBoth' : 'dontInvert'});
           if (res && res.data) raw = res.data;
         }
         if (raw) {
@@ -3368,7 +3390,7 @@ function openOrderEmailModal(order, sessionOverride = null) {
         <textarea class="input" id="ordMailMsg" rows="4" style="min-height:92px">${esc(defaultMsg)}</textarea>
       </label>
     </form>
-    ${state.mode !== 'demo' && state.apiVersion && !['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP'].includes(state.apiVersion) ? `<div class="callout amber" style="margin-top:8px;margin-bottom:0">${ic('alert','ic-sm')}<div><b>Not</b>Canlı PDF mail gönderimi için ana paneldeki Bağlantı sekmesinden güncel <b>Kod.gs (V8.9.3-BIREYSEL-DOLAP)</b> sürümünü dağıtmanız gerekir.</div></div>` : ''}`,
+    ${state.mode !== 'demo' && state.apiVersion && !['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT'].includes(state.apiVersion) ? `<div class="callout amber" style="margin-top:8px;margin-bottom:0">${ic('alert','ic-sm')}<div><b>Not</b>Canlı PDF mail gönderimi için ana paneldeki Bağlantı sekmesinden güncel <b>Kod.gs (V8.9.4-HIZ-OPT)</b> sürümünü dağıtmanız gerekir.</div></div>` : ''}`,
     `<button type="button" class="btn ghost" data-action="close-qr-modal">Vazgeç</button>
      <button type="button" class="btn ghost" data-action="ord-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
      <button type="button" class="btn primary" data-action="ord-email-send">${ic('mail','ic-sm')} PDF Olarak Gönder</button>`
@@ -3481,27 +3503,45 @@ function hasQrInStock(list, qr) {
 async function submitOpPin(pinRaw) {
   const pin = String(pinRaw || '').replace(/\s+/g, '').trim();
   if (!pin) return toast('Lütfen operatör PIN’inizi tuşlayın.', 'err');
-  beginSave('PIN doğrulanıyor...');
+  const cached = loadStockCache();
+  const isOrder = state.intent === 'order';
+  const isCabinetScan = !isOrder && isIsgCabinetCode(state.scannedQr);
+  const canTryFastAuth = !!(cached && cached.stock?.length && (
+    isOrder
+    || (!isCabinetScan && hasQrInStock(cached.stock, state.scannedQr))
+    || (isCabinetScan && cached.opCabinet && (Date.now() - (cached.opCabinetTs || 0) < 5 * 60 * 1000))
+  ));
+  beginSave(canTryFastAuth ? 'PIN doğrulanıyor...' : 'Doğrulanıyor ve stok alınıyor...');
   try {
-    const auth = await api('auth', {pin, client: 'QR_TERMINAL'});
+    let auth = null, preloadedBoot = null;
+    if (canTryFastAuth) {
+      auth = await api('auth', {pin, client: 'QR_TERMINAL'});
+    } else {
+      try {
+        const ab = await api('authBootstrap', {pin, client: 'QR_TERMINAL', light: true});
+        auth = {user: ab.user, session: ab.session};
+        preloadedBoot = ab.boot || null;
+      } catch (abErr) {
+        if (/Bilinmeyen işlem:\s*authBootstrap/i.test(String(abErr?.message || ''))) {
+          auth = await api('auth', {pin, client: 'QR_TERMINAL'});
+        } else throw abErr;
+      }
+    }
     state.user = auth.user;
     state.session = auth.session;
     const reqSession = auth.session;
-    const cached = loadStockCache();
-    const cachedVisible = cached ? stockVisibleForRole(cached.stock, auth.user.role) : [];
 
-    const isOrder = state.intent === 'order';
-    const isCabinetScan = !isOrder && isIsgCabinetCode(state.scannedQr);
-    if (!isCabinetScan && cached && cachedVisible.length && (isOrder || hasQrInStock(cachedVisible, state.scannedQr))) {
-      state.stock = cachedVisible;
-      state.opCabinet = cached.opCabinet || null;
-      state.machines = cached.machines?.length ? cached.machines : DEMO.machines;
-      state.costCenters = cached.costCenters?.length ? cached.costCenters : (state.mode === 'demo' ? DEMO.costCenters : []);
-      state.machineCostCenters = (cached.machineCostCenters && Object.keys(cached.machineCostCenters).length) ? cached.machineCostCenters : (state.mode === 'demo' ? DEMO.machineCostCenters : {});
-      state.companies = cached.companies || [];
-      state.units = cached.units || [];
-      state.apiVersion = cached.apiVersion || '';
-      endSave(true, isOrder ? 'Doğrulandı · Sipariş formu hazır' : 'Doğrulandı · Stok hazır');
+    if (preloadedBoot) {
+      state.stock = mergeBootStock(preloadedBoot);
+      state.opCabinet = preloadedBoot.opCabinet || null;
+      state.machines = preloadedBoot.lists?.machines || DEMO.machines;
+      state.costCenters = preloadedBoot.lists?.costCenters || (state.mode === 'demo' ? DEMO.costCenters : []);
+      state.machineCostCenters = preloadedBoot.lists?.machineCostCenters || (state.mode === 'demo' ? DEMO.machineCostCenters : {});
+      state.companies = preloadedBoot.lists?.companies || [];
+      state.units = preloadedBoot.lists?.units || [];
+      state.apiVersion = preloadedBoot.apiVersion || '';
+      saveStockCache(state.stock, state.machines, state.costCenters, state.machineCostCenters, state.apiVersion, state.companies, state.units, state.opCabinet, auth.user.name);
+      endSave(true, isOrder ? 'Sipariş formu hazır' : 'Stok bilgisi alındı');
       vibrate(35);
       if (isOrder) {
         if (!state.orderDraft) state.orderDraft = createOrderDraft();
@@ -3516,8 +3556,37 @@ async function submitOpPin(pinRaw) {
       } else {
         resolveScannedItem();
       }
-      // Silently refresh live stock & cost center maps in background
-      api('bootstrap', {}, reqSession).then(boot => {
+      return;
+    }
+
+    const cachedVisible = cached ? stockVisibleForRole(cached.stock, auth.user.role) : [];
+    const cabCacheHit = isCabinetScan && cached?.opCabinet && norm(cached.opCabinetUser) === norm(auth.user.name) && (Date.now() - (cached.opCabinetTs || 0) < 5 * 60 * 1000);
+    if (cached && cachedVisible.length && (isOrder || cabCacheHit || (!isCabinetScan && hasQrInStock(cachedVisible, state.scannedQr)))) {
+      state.stock = cachedVisible;
+      state.opCabinet = cached.opCabinet || null;
+      state.machines = cached.machines?.length ? cached.machines : DEMO.machines;
+      state.costCenters = cached.costCenters?.length ? cached.costCenters : (state.mode === 'demo' ? DEMO.costCenters : []);
+      state.machineCostCenters = (cached.machineCostCenters && Object.keys(cached.machineCostCenters).length) ? cached.machineCostCenters : (state.mode === 'demo' ? DEMO.machineCostCenters : {});
+      state.companies = cached.companies || [];
+      state.units = cached.units || [];
+      state.apiVersion = cached.apiVersion || '';
+      endSave(true, isOrder ? 'Doğrulandı · Sipariş formu hazır' : (cabCacheHit ? 'Doğrulandı · Dolap hazır' : 'Doğrulandı · Stok hazır'));
+      vibrate(35);
+      if (isOrder) {
+        if (!state.orderDraft) state.orderDraft = createOrderDraft();
+        state.orderDraft.requestedBy = state.user.name || '';
+        if (!state.orderDraft.approvals) state.orderDraft.approvals = {};
+        state.orderDraft.approvals.requirer = state.user.name || '';
+        if (state.orderDraft.department && !state.orderDraft.costCenter) {
+          state.orderDraft.costCenter = resolveCostCenterForDepartment(state.orderDraft.department) || '';
+        }
+        state.step = 'order';
+        render();
+      } else {
+        resolveScannedItem();
+      }
+      // Silently refresh live stock & cabinet in lightweight mode
+      api('bootstrap', {light: true, client: 'QR_TERMINAL'}, reqSession).then(boot => {
         if (!boot?.stock && !boot?.isgStock) return;
         const freshStock = mergeBootStock(boot);
         const freshMac = boot.lists?.machines || state.machines;
@@ -3527,7 +3596,7 @@ async function submitOpPin(pinRaw) {
         const freshUnits = boot.lists?.units || state.units;
         const freshVer = boot.apiVersion || '';
         const freshCab = boot.opCabinet || null;
-        saveStockCache(freshStock, freshMac, freshCc, freshMap, freshVer, freshComp, freshUnits, freshCab);
+        saveStockCache(freshStock, freshMac, freshCc, freshMap, freshVer, freshComp, freshUnits, freshCab, auth.user.name);
         if (state.session === reqSession) {
           const hadMap = Object.keys(state.machineCostCenters || {}).length;
           state.stock = freshStock;
@@ -3562,7 +3631,7 @@ async function submitOpPin(pinRaw) {
     }
 
     showSaveBar('saving', 'Stok bilgisi alınıyor...');
-    const boot = await api('bootstrap', {}, reqSession);
+    const boot = await api('bootstrap', {light: true, client: 'QR_TERMINAL'}, reqSession);
     state.stock = mergeBootStock(boot);
     state.opCabinet = boot.opCabinet || null;
     state.machines = boot.lists?.machines || DEMO.machines;
@@ -3571,7 +3640,7 @@ async function submitOpPin(pinRaw) {
     state.companies = boot.lists?.companies || [];
     state.units = boot.lists?.units || [];
     state.apiVersion = boot.apiVersion || '';
-    saveStockCache(state.stock, state.machines, state.costCenters, state.machineCostCenters, state.apiVersion, state.companies, state.units, state.opCabinet);
+    saveStockCache(state.stock, state.machines, state.costCenters, state.machineCostCenters, state.apiVersion, state.companies, state.units, state.opCabinet, auth.user.name);
     endSave(true, isOrder ? 'Sipariş formu hazır' : 'Stok bilgisi alındı');
     vibrate(35);
     if (isOrder) {
@@ -4219,10 +4288,10 @@ document.addEventListener('click', async e => {
     if (!state.session) return resetToScan();
     beginSave('Canlı stok yenileniyor...');
     try {
-      const boot = await api('bootstrap', {}, state.session);
+      const boot = await api('bootstrap', {light: true, client: 'QR_TERMINAL'}, state.session);
       state.stock = mergeBootStock(boot);
       state.opCabinet = boot.opCabinet || null;
-      saveStockCache(state.stock, boot.lists?.machines || state.machines, boot.lists?.costCenters || state.costCenters, boot.lists?.machineCostCenters || state.machineCostCenters, boot.apiVersion || '', boot.lists?.companies || state.companies, boot.lists?.units || state.units, state.opCabinet);
+      saveStockCache(state.stock, boot.lists?.machines || state.machines, boot.lists?.costCenters || state.costCenters, boot.lists?.machineCostCenters || state.machineCostCenters, boot.apiVersion || '', boot.lists?.companies || state.companies, boot.lists?.units || state.units, state.opCabinet, state.user?.name || '');
       endSave(true, 'Stok güncellendi ✓');
       render();
     } catch (err) {
