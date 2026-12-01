@@ -1090,7 +1090,7 @@ const CFG = Object.freeze({
     log: 'LOG', faults: 'Açık Arizalar'
   },
   spreadsheetId: '1AtCrVmav8bIQno5aeP-sFtS3L90KwdipMpZtFeP1KT4',
-  apiVersion: 'V8.8.9-DOLAP-KOD',
+  apiVersion: 'V8.9.0-SIPARIS-SIL',
   sessionHours: 8,
   roles: ['OP', 'MEK_ADMIN', 'ISG_ADMIN', 'YONETICI'],
   periods: ['AYLIK', '3 AYLIK', '6 AYLIK', 'YILLIK']
@@ -1165,6 +1165,7 @@ function route_(action, p, token) {
     purchaseOrderCreate: () => purchaseOrderCreate_(user, p),
     purchaseOrderUpdate: () => purchaseOrderUpdate_(user, p),
     purchaseOrderStatus: () => purchaseOrderStatus_(user, p),
+    purchaseOrderDelete: () => purchaseOrderDelete_(user, p),
     purchaseOrderEmail: () => purchaseOrderEmail_(user, p)
   };
   if (!write[action]) throw new Error('Bilinmeyen işlem: ' + action);
@@ -2373,10 +2374,25 @@ function purchaseOrderCreate_(u, p) {
   log_(u, 'SIPARIS_OLUSTUR', order.formNo, { itemCount: items.length, totalAmount: totalAmount, source: order.source });
   return { formNo: order.formNo, order: order };
 }
+function ensureMissingOrderHeaders_(sh) {
+  const lastCol = sh.getLastColumn();
+  if (!lastCol) {
+    sh.getRange(1, 1, 1, HEADERS.orders.length).setValues([HEADERS.orders]).setFontWeight('bold').setBackground('#1f3a5f').setFontColor('#fff');
+    return HEADERS.orders.map(norm_);
+  }
+  const curNorm = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0].map(norm_);
+  const missing = HEADERS.orders.filter(h => curNorm.indexOf(norm_(h)) < 0);
+  if (missing.length) {
+    sh.getRange(1, lastCol + 1, 1, missing.length).setValues([missing]).setFontWeight('bold').setBackground('#1f3a5f').setFontColor('#fff');
+    missing.forEach(h => curNorm.push(norm_(h)));
+  }
+  return curNorm;
+}
 function purchaseOrderUpdate_(u, p) {
   if (['MEK_ADMIN','ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('Sipariş düzenleme yetkiniz yok.');
   ensureHeaders_(CFG.sheets.orders, HEADERS.orders);
   const sh = sh_(CFG.sheets.orders);
+  const headersNorm = ensureMissingOrderHeaders_(sh);
   const list = purchaseOrderList_(u);
   const cur = list.find(x => norm_(x.formNo) === norm_(p.formNo));
   if (!cur) throw new Error('Sipariş formu bulunamadı.');
@@ -2401,19 +2417,58 @@ function purchaseOrderUpdate_(u, p) {
     status: s_(p.status) || cur.status,
     stockSynced: p.stockSynced !== undefined ? !!p.stockSynced : cur.stockSynced
   });
-  const vals = [
-    next.formNo, next.docCode, next.requestDate, next.requestedBy, next.requestedByRole,
-    next.department, next.costCenter, next.attachmentQty, JSON.stringify(next.items),
-    next.totalAmount, next.currency, next.paymentTerm, next.paymentMaturity,
-    next.transport, next.deliveryPlace, next.details, JSON.stringify(next.approvals),
-    next.status, next.source, next.stockSynced ? 'EVET' : 'HAYIR', next.createdAt
-  ];
+  const existingRow = sh.getRange(cur.row, 1, 1, headersNorm.length).getValues()[0];
+  const rowObj = {
+    FORM_NO: next.formNo, DOKUMAN_KODU: next.docCode, TALEP_TARIHI: next.requestDate,
+    TALEP_EDEN: next.requestedBy, ROL: next.requestedByRole, BOLUM: next.department,
+    MALIYET_MERKEZI: next.costCenter, EKLI_DOKUMAN: next.attachmentQty,
+    KALEMLER_JSON: JSON.stringify(next.items), TOPLAM_TUTAR: next.totalAmount,
+    PARA_BIRIMI: next.currency, ODEME_SEKLI: next.paymentTerm, ODEME_VADESI: next.paymentMaturity,
+    NAKLIYE: next.transport, TESLIMAT_YERI: next.deliveryPlace, DETAYLAR: next.details,
+    ONAYLAR_JSON: JSON.stringify(next.approvals), DURUM: next.status,
+    KAYNAK: next.source, STOK_ISLENDI: next.stockSynced ? 'EVET' : 'HAYIR',
+    OLUSTURMA_TARIHI: next.createdAt
+  };
+  const vals = headersNorm.map((k, i) => rowObj[k] !== undefined ? rowObj[k] : existingRow[i]);
   setValuesSafe_(sh.getRange(cur.row, 1, 1, vals.length), [vals]);
+  SpreadsheetApp.flush();
   log_(u, 'SIPARIS_GUNCELLE', next.formNo, { status: next.status, totalAmount: next.totalAmount });
   return { formNo: next.formNo, order: next };
 }
 function purchaseOrderStatus_(u, p) {
-  return purchaseOrderUpdate_(u, { formNo: p.formNo, status: s_(p.status), stockSynced: p.stockSynced });
+  if (['MEK_ADMIN','ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('Sipariş durumu değiştirme yetkiniz yok.');
+  ensureHeaders_(CFG.sheets.orders, HEADERS.orders);
+  const sh = sh_(CFG.sheets.orders);
+  ensureMissingOrderHeaders_(sh);
+  const targetNo = norm_(p.formNo);
+  if (!targetNo) throw new Error('Sipariş form numarası belirtilmedi.');
+  const rawRows = objects_(CFG.sheets.orders).filter(o => norm_(o.FORM_NO) === targetNo);
+  if (!rawRows.length) throw new Error('Sipariş formu bulunamadı.');
+  const newStatus = s_(p.status) || 'TALEP_OLUSTURULDU';
+  const statusCol = headerCol_(CFG.sheets.orders, ['DURUM']);
+  const syncCol = headerCol_(CFG.sheets.orders, ['STOK İŞLENDİ', 'STOK_ISLENDI']);
+  rawRows.forEach(r => {
+    if (statusCol) setValueSafe_(sh.getRange(r._row, statusCol), newStatus);
+    if (syncCol && p.stockSynced !== undefined) setValueSafe_(sh.getRange(r._row, syncCol), p.stockSynced ? 'EVET' : 'HAYIR');
+  });
+  SpreadsheetApp.flush();
+  const updated = purchaseOrderList_(u).find(x => norm_(x.formNo) === targetNo) || { formNo: s_(p.formNo), status: newStatus };
+  log_(u, 'SIPARIS_DURUM', updated.formNo, { status: newStatus });
+  return { formNo: updated.formNo, order: updated };
+}
+function purchaseOrderDelete_(u, p) {
+  if (['MEK_ADMIN','ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('Sipariş silme yetkiniz yok.');
+  const sh = depotBook_().getSheetByName(CFG.sheets.orders);
+  if (!sh || sh.getLastRow() < 2) throw new Error('Sipariş formu bulunamadı.');
+  const targetNo = norm_(p.formNo);
+  if (!targetNo) throw new Error('Silinecek sipariş form numarası belirtilmedi.');
+  const matches = objects_(CFG.sheets.orders).filter(o => norm_(o.FORM_NO) === targetNo);
+  if (!matches.length) throw new Error('Sipariş formu bulunamadı.');
+  const formNo = s_(matches[0].FORM_NO) || s_(p.formNo);
+  matches.map(o => o._row).sort((a, b) => b - a).forEach(r => sh.deleteRow(r));
+  SpreadsheetApp.flush();
+  log_(u, 'SIPARIS_SIL', formNo, { deletedRows: matches.length });
+  return { deleted: true, formNo: formNo };
 }
 function escHtml_(v) {
   return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -3162,7 +3217,7 @@ function KURULUM_V8() {
   for (let r = 2; r <= stock.getLastRow(); r++) { if (stock.getRange(r, idCol).getValue()) setStockFormulas_(stock, r); }
   ['BİRİM FİYAT','TOPLAM FİYAT'].forEach(n => { const c = headerCol_(CFG.sheets.stock, [n]); if (c && stock.getMaxRows() > 1) stock.getRange(2, c, stock.getMaxRows() - 1, 1).setNumberFormat('#,##0.00'); });
   sessionSecret_();
-  return 'V8.8.9-DOLAP-KOD hazır.';
+  return 'V8.9.0-SIPARIS-SIL hazır.';
 }
 function KURULUM_V8_7() { return KURULUM_V8(); }
 function KURULUM_V7() { return KURULUM_V8(); }
@@ -3390,10 +3445,44 @@ function loadOrderEmailDefaults(){try{const raw=localStorage.getItem('depo.order
 function saveOrderEmailDefaults(d){try{localStorage.setItem('depo.orderEmailDefaults',JSON.stringify({to:String(d.to||'').trim(),cc:String(d.cc||'').trim()}));}catch{}}
 function loadLocalOrders(){try{const arr=JSON.parse(localStorage.getItem('depo.localOrders')||'[]');return Array.isArray(arr)?arr:[];}catch{return[];}}
 function saveLocalOrders(list){try{localStorage.setItem('depo.localOrders',JSON.stringify(list||[]));}catch{}}
-function mergeOrdersWithLocal(serverOrders){
+function loadOrderStatusOverrides(){try{const o=JSON.parse(localStorage.getItem('depo.orderStatusOverrides')||'{}');return o&&typeof o==='object'?o:{};}catch{return{};}}
+function saveOrderStatusOverride(formNo,status){const k=norm(formNo);if(!k||!status)return;const map=loadOrderStatusOverrides();map[k]={status:String(status),ts:Date.now()};try{localStorage.setItem('depo.orderStatusOverrides',JSON.stringify(map));}catch{}}
+function clearOrderStatusOverride(formNo){const k=norm(formNo);if(!k)return;const map=loadOrderStatusOverrides();if(k in map){delete map[k];try{localStorage.setItem('depo.orderStatusOverrides',JSON.stringify(map));}catch{}}}
+function loadDeletedOrders(){try{const arr=JSON.parse(localStorage.getItem('depo.deletedOrders')||'[]');return Array.isArray(arr)?arr:[];}catch{return[];}}
+function markOrderDeletedLocally(formNo){const k=norm(formNo);if(!k)return;const arr=loadDeletedOrders();if(!arr.includes(k)){arr.push(k);try{localStorage.setItem('depo.deletedOrders',JSON.stringify(arr.slice(-200)));}catch{}}}
+function unmarkOrderDeletedLocally(formNo){const k=norm(formNo);if(!k)return;const arr=loadDeletedOrders().filter(x=>x!==k);try{localStorage.setItem('depo.deletedOrders',JSON.stringify(arr));}catch{}}
+function mergeOrdersWithLocal(serverOrders,fromServer=false){
+ const deletedList=loadDeletedOrders();
+ const deletedSet=new Set(deletedList);
+ const overrides=loadOrderStatusOverrides();
+ let overridesDirty=false;
+ const serverKeys=new Set();
  const map=new Map();
- (serverOrders||[]).forEach(o=>{if(o&&o.formNo)map.set(norm(o.formNo),o);});
- loadLocalOrders().forEach(o=>{if(o&&o.formNo&&!map.has(norm(o.formNo)))map.set(norm(o.formNo),o);});
+ (serverOrders||[]).forEach(raw=>{
+  if(!raw||!raw.formNo)return;
+  const k=norm(raw.formNo);
+  serverKeys.add(k);
+  if(deletedSet.has(k))return;
+  let o=raw;
+  const ov=overrides[k];
+  if(ov&&ov.status){
+   if(fromServer&&o.status===ov.status){delete overrides[k];overridesDirty=true;}
+   else if(o.status!==ov.status){o={...o,status:ov.status};}
+  }
+  map.set(k,o);
+ });
+ if(fromServer&&deletedList.length){
+  const pruned=deletedList.filter(k=>serverKeys.has(k));
+  if(pruned.length!==deletedList.length){try{localStorage.setItem('depo.deletedOrders',JSON.stringify(pruned));}catch{}}
+ }
+ if(overridesDirty){try{localStorage.setItem('depo.orderStatusOverrides',JSON.stringify(overrides));}catch{}}
+ loadLocalOrders().forEach(raw=>{
+  if(!raw||!raw.formNo)return;
+  const k=norm(raw.formNo);
+  if(deletedSet.has(k)||map.has(k))return;
+  const ov=overrides[k];
+  map.set(k,ov&&ov.status&&raw.status!==ov.status?{...raw,status:ov.status}:raw);
+ });
  const list=[...map.values()];
  const filtered=state.user?.role==='OP'?list.filter(x=>norm(x.requestedBy)===norm(state.user.name)):list;
  return filtered.sort((a,b)=>+new Date(b.createdAt||0)-+new Date(a.createdAt||0));
@@ -3432,7 +3521,7 @@ async function api(action,payload={},sessionOverride=null){
   }
   throw Error(msg);
  }
- if(action==='bootstrap'&&out.data){out.data.orders=mergeOrdersWithLocal(out.data.orders||[]);out.data.opCabinet=mergeOpCabinetWithLocal(out.data.opCabinet);}
+ if(action==='bootstrap'&&out.data){out.data.orders=mergeOrdersWithLocal(out.data.orders||[],true);out.data.opCabinet=mergeOpCabinetWithLocal(out.data.opCabinet);}
  return out.data;
 }
 function localOpCabinetFallback(action,p={}){
@@ -3521,7 +3610,15 @@ function localOrderFallback(action,p={}){
   const next={...base,...p,items,totalAmount:Math.round(items.reduce((s,x)=>s+x.total,0)*100)/100,approvals:p.approvals?{...(base.approvals||{}),...p.approvals}:base.approvals,_localOnly:true};
   if(idx>=0)list[idx]=next;else list.unshift(next);
   saveLocalOrders(list);
+  if(next.status)saveOrderStatusOverride(next.formNo,next.status);
   return{formNo:next.formNo,order:next,_localOnly:true};
+ }
+ if(action==='purchaseOrderDelete'){
+  const target=norm(p.formNo);if(!target)throw Error('Sipariş form numarası belirtilmedi.');
+  saveLocalOrders(list.filter(x=>norm(x.formNo)!==target));
+  clearOrderStatusOverride(p.formNo);
+  markOrderDeletedLocally(p.formNo);
+  return{deleted:true,formNo:String(p.formNo||''),_localOnly:true};
  }
  throw Error('Bilinmeyen sipariş işlemi: '+action);
 }
@@ -3537,8 +3634,9 @@ function loadBootCache(role){
  try{
   const raw=JSON.parse(localStorage.getItem(bootCacheKey(role))||'null');
   if(!raw||raw.url!==(state.directUrl||'')||!raw.data||!Array.isArray(raw.data.stock))return null;
-  if(!['V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD'].includes(raw.data.apiVersion)||!Object.keys(raw.data.lists?.machineCostCenters||{}).length)return null;
+  if(!['V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(raw.data.apiVersion)||!Object.keys(raw.data.lists?.machineCostCenters||{}).length)return null;
   if(Date.now()-(raw.ts||0)>30*60*1000)return null;
+  if(Array.isArray(raw.data.orders))raw.data.orders=mergeOrdersWithLocal(raw.data.orders,false);
   return raw.data;
  }catch{return null;}
 }
@@ -3548,7 +3646,7 @@ function saveBootCache(role,data){
 }
 async function demoApi(action,p={}){
  await new Promise(r=>setTimeout(r,90));
- if(action==='health')return{service:'DEMO',time:today(),apiVersion:'V8.8.9-DOLAP-KOD'};
+ if(action==='health')return{service:'DEMO',time:today(),apiVersion:'V8.9.0-SIPARIS-SIL'};
  if(action==='auth'){
   const clean=String(p.pin||'').replace(/\s+/g,'').trim();
   const u=DEMO.users.find(x=>x.pin===clean&&x.active);if(!u)throw Error('Demo modunda geçersiz PIN (Depo Paneli Demo: 2222, 3333, 4444). Gerçek tablo PIN’iniz için aşağıdan Kurulum ve Ayarlar’ı seçin.');
@@ -3582,7 +3680,7 @@ async function demoApi(action,p={}){
   };
  };
  const isValidSig=s=>typeof s==='string'&&s.length>=12&&/^SIG1:[ML0-9.,\s-]+$/.test(s.trim());
- if(action==='bootstrap')return{user:state.user,stock:visibleStock(),isgStock:DEMO.stock.filter(x=>x.depot==='ISG'),opCabinet:visibleOpCabinet(),approvals:state.user.role==='OP'?[]:visibleApprovals(),recipes:recipes(),ppeForms:visiblePpeForms(),orders:visibleOrders(),movements:DEMO.movements,lists:DEMO.lists,serverTime:today(),apiVersion:'V8.8.9-DOLAP-KOD'};
+ if(action==='bootstrap')return{user:state.user,stock:visibleStock(),isgStock:DEMO.stock.filter(x=>x.depot==='ISG'),opCabinet:visibleOpCabinet(),approvals:state.user.role==='OP'?[]:visibleApprovals(),recipes:recipes(),ppeForms:visiblePpeForms(),orders:visibleOrders(),movements:DEMO.movements,lists:DEMO.lists,serverTime:today(),apiVersion:'V8.9.0-SIPARIS-SIL'};
  if(action==='opCabinetData')return visibleOpCabinet();
  if(action==='opCabinetMinSave'){
   if(!['ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('OP Dolap malzeme ve minimum ayarlama yetkiniz yok.');
@@ -3771,6 +3869,14 @@ async function demoApi(action,p={}){
   const items=p.items?(Array.isArray(p.items)?p.items:[]).map(it=>{const q=Math.max(0,Number(it.qty)||0),up=Math.max(0,Number(it.unitPrice)||0);return{itemId:String(it.itemId||''),name:String(it.name||'').trim(),code:String(it.code||'').trim(),supplier:String(it.supplier||'').trim(),qty:q,unit:String(it.unit||'AD').trim()||'AD',unitPrice:up,currency:String(it.currency||'TL').trim()||'TL',total:Math.round(q*up*100)/100,deliveryDate:String(it.deliveryDate||'').trim()};}).filter(it=>it.name||it.code):cur.items;
   Object.assign(cur,p,{items,totalAmount:Math.round(items.reduce((s,x)=>s+x.total,0)*100)/100,approvals:p.approvals?{...(cur.approvals||{}),...p.approvals}:cur.approvals});
   return{formNo:cur.formNo,order:cur};
+ }
+ if(action==='purchaseOrderDelete'){
+  if(state.user.role==='OP')throw Error('Sipariş silme yetkiniz yok.');
+  const idx=DEMO.orders.findIndex(x=>norm(x.formNo)===norm(p.formNo));
+  if(idx<0)throw Error('Sipariş formu bulunamadı.');
+  const formNo=DEMO.orders[idx].formNo;
+  DEMO.orders.splice(idx,1);
+  return{deleted:true,formNo};
  }
  if(action==='purchaseOrderEmail'){
   const toList=String(p.to||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
@@ -4917,7 +5023,7 @@ async function renderPpe(){
  const pendingForms=forms.filter(x=>x.status==='İMZA BEKLİYOR');
  const signedForms=forms.filter(x=>x.status==='İMZALANDI');
  const totalSignedQty=signedForms.reduce((s,x)=>s+(Number(x.totalQty)||0),0);
- const oldGas=state.mode!=='demo'&&!['V8.7-KKD','V8.8-SIPARIS','V8.8.1-MALIYET','V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.7-KKD','V8.8-SIPARIS','V8.8.1-MALIYET','V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion);
  if(isOp){
   const selfCard=buildPpeFromMovements(state.data?.movements||[],[state.user.name],'all',null,'','',state.data?.opCabinet?.history||[]).cards[0]||{name:state.user.name,count:0,total:0,summary:[],records:[]};
   $('#content').innerHTML=`
@@ -5520,11 +5626,12 @@ function renderOrders(){
         <td><b>${esc(firstItem?.name||'—')}${more}</b><small>${esc(firstItem?.supplier||'')} ${firstItem?.qty?`· ${fmtQty1(firstItem.qty)} ${esc(firstItem.unit||'AD')}`:''}</small></td>
         <td class="big num-col">${fmtCur2(o.totalAmount||0)} <small>${esc(o.currency||'TL')}</small></td>
         <td><span class="po-status ${esc(o.status)}">${esc(sm[0])}</span>${o.stockSynced?'<small style="color:var(--green);font-weight:700">Stok işlendi</small>':''}</td>
-        <td><div class="button-row" style="gap:6px;flex-wrap:nowrap">
+        <td><div class="button-row" style="gap:5px;flex-wrap:nowrap">
          ${!isOp&&!['SIPARIS_VERILDI','TESLIM_ALINDI','IPTAL'].includes(o.status)?`<button type="button" class="btn ordered sm" data-order-mark-ordered="${esc(o.formNo)}" title="Durumu Sipariş Verildi olarak işaretle">${ic('check','ic-sm')} Sipariş Verildi</button>`:''}
-         <button type="button" class="btn ghost sm" data-order-open="${esc(o.formNo)}">${isOp?'Görüntüle':'Aç / Düzenle'}</button>
+         <button type="button" class="btn ghost sm" data-order-open="${esc(o.formNo)}" title="${isOp?'Formu Görüntüle':'Aç / Düzenle'}">${isOp?'Gör':'Aç'}</button>
          <button type="button" class="btn ghost sm" data-order-email="${esc(o.formNo)}" title="PDF Olarak Mail Gönder">${ic('mail','ic-sm')}</button>
          <button type="button" class="btn ghost sm" data-order-print="${esc(o.formNo)}" title="AKG A4 Yazdır">${ic('print','ic-sm')}</button>
+         ${!isOp?`<button type="button" class="btn ghost sm" style="color:var(--red);border-color:rgba(220,38,38,.3)" data-order-delete="${esc(o.formNo)}" title="Sipariş Formunu Sil">${ic('trash','ic-sm')}</button>`:''}
         </div></td>
        </tr>`;
       }).join(''):`<tr><td colspan="8"><div class="empty">Henüz bu filtrede sipariş formu yok. Yeni bir AKG Satın Alma Talep Formu oluşturabilirsiniz.</div></td></tr>`}
@@ -5581,6 +5688,7 @@ function renderOrderEditor(){
     <button type="button" class="btn ghost sm" data-action="order-export-csv">${ic('download','ic-sm')} CSV / Excel</button>
     <button type="button" class="btn ghost sm" data-action="order-email-draft">${ic('mail','ic-sm')} PDF Mail Gönder</button>
     <button type="button" class="btn primary sm" data-action="order-print-draft">${ic('print','ic-sm')} A4 Yatay Yazdır (AKG)</button>
+    ${!d.isNew&&!isOp?`<button type="button" class="btn ghost sm" style="color:var(--red);border-color:rgba(220,38,38,.3)" data-action="order-delete-current" title="Sipariş Formunu Sil">${ic('trash','ic-sm')} Sil</button>`:''}
    </div>
   </div>
   <div class="akg-wrap">
@@ -5792,8 +5900,8 @@ function saveOrderFromEditor(){
  const isCreate=!!d.isNew;
  if(!state.data.orders)state.data.orders=[];
  const prevList=[...state.data.orders];
- if(isCreate){state.data.orders.unshift(payload);}
- else{const idx=state.data.orders.findIndex(x=>norm(x.formNo)===norm(payload.formNo));if(idx>=0)state.data.orders[idx]=payload;else state.data.orders.unshift(payload);}
+ if(isCreate){unmarkOrderDeletedLocally(payload.formNo);state.data.orders.unshift(payload);}
+ else{if(payload.status)saveOrderStatusOverride(payload.formNo,payload.status);const idx=state.data.orders.findIndex(x=>norm(x.formNo)===norm(payload.formNo));if(idx>=0)state.data.orders[idx]=payload;else state.data.orders.unshift(payload);}
  state.orderView='list';state.orderDraft=null;
  saveBootCache(state.user?.role,state.data);
  renderNav();showPage('orders',false);
@@ -5975,7 +6083,7 @@ function openOrderEmailModal(order){
    <div class="form-span-2">${field('Konu *',`<input id="ordMailSubj" type="text" value="${esc(defaultSubj)}" required>`)}</div>
    <div class="form-span-2">${field('Mesaj',`<textarea id="ordMailMsg" rows="4" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit">${esc(defaultMsg)}</textarea>`)}</div>
   </form>
-  ${state.mode!=='demo'&&!['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD'].includes(state.data?.apiVersion)?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.8.9-DOLAP-KOD)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
+  ${state.mode!=='demo'&&!['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion)?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.0-SIPARIS-SIL)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
  `,`
   <button type="button" class="btn ghost" data-close>Vazgeç</button>
   <button type="button" class="btn ghost" data-action="order-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
@@ -6061,7 +6169,7 @@ function openPpeEmailModal(ctx){
  const defs=loadPpeEmailDefaults();
  const initList=parseMailAddresses(defs.to).map(x=>x.toLowerCase());
  const allOn=PRESET_ORDER_EMAILS.every(em=>initList.includes(em.toLowerCase()));
- const oldGas=state.mode!=='demo'&&!['V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion);
  modal('KKD Tutanağını PDF Olarak Mail Gönder',`
   <div class="item-summary" style="margin-bottom:12px">
    <span class="choice-icon blue">${ic('shield')}</span>
@@ -6133,6 +6241,7 @@ function receiveOrderToStock(){
  if(!stockItems.length)return toast('Stok kartıyla eşleşen kalem bulunamadı.','error');
  if(stockItems.some(x=>!(Number(x.unitPrice)>0)))return toast('Stoğa aktarmak için eşleşen kalemlerin birim fiyatını (> 0) girin.','error');
  d.status='TESLIM_ALINDI';d.stockSynced=true;
+ saveOrderStatusOverride(d.formNo,'TESLIM_ALINDI');
  const filled=d.items.filter(x=>x.name||x.code);
  const payload={...d,items:filled,totalAmount:Math.round(filled.reduce((s,x)=>s+x.total,0)*100)/100};
  delete payload.isNew;
@@ -6155,27 +6264,32 @@ function receiveOrderToStock(){
  });
  toast(`${payload.formNo} teslim alındı ve ${stockItems.length} kalem stok girişi sıraya alındı.`);
 }
-function markOrderAsOrdered(formNo){
+function updateOrderStatus(formNo,newStatus){
  if(state.user?.role==='OP')return toast('Bu işlem için yetkiniz yok.','error');
  const targetNo=formNo||state.orderDraft?.formNo;
- if(!targetNo)return;
+ if(!targetNo||!newStatus)return;
  const order=(state.data?.orders||[]).find(x=>norm(x.formNo)===norm(targetNo));
  if(!order)return toast('Sipariş formu bulunamadı.','error');
- if(order.status==='SIPARIS_VERILDI')return toast(`${order.formNo} zaten Sipariş Verildi durumunda.`);
+ const lbl=(ORDER_STATUS_META[newStatus]||[newStatus])[0];
+ if(order.status===newStatus)return toast(`${order.formNo} zaten "${lbl}" durumunda.`);
  const prevStatus=order.status;
- order.status='SIPARIS_VERILDI';
- if(state.orderDraft&&norm(state.orderDraft.formNo)===norm(targetNo))state.orderDraft.status='SIPARIS_VERILDI';
+ order.status=newStatus;
+ if(state.orderDraft&&norm(state.orderDraft.formNo)===norm(targetNo))state.orderDraft.status=newStatus;
+ saveOrderStatusOverride(order.formNo,newStatus);
+ const loc=loadLocalOrders();
+ const lIdx=loc.findIndex(x=>norm(x.formNo)===norm(order.formNo));
+ if(lIdx>=0){loc[lIdx]={...loc[lIdx],status:newStatus};saveLocalOrders(loc);}
  saveBootCache(state.user?.role,state.data);
  renderNav();
  if(state.page==='orders')renderOrders();
  enqueueSave({
-  label:'Sipariş Verildi',
-  detail:`${order.formNo} → Sipariş Verildi`,
-  run:()=>api('purchaseOrderStatus',{formNo:order.formNo,status:'SIPARIS_VERILDI'}),
+  label:`Sipariş Durumu: ${lbl}`,
+  detail:`${order.formNo} → ${lbl}`,
+  run:()=>api('purchaseOrderStatus',{formNo:order.formNo,status:newStatus}),
   onSuccess:r=>{
    if(r?.order){
     const idx=(state.data.orders||[]).findIndex(x=>norm(x.formNo)===norm(order.formNo));
-    if(idx>=0)state.data.orders[idx]=r.order;
+    if(idx>=0)state.data.orders[idx]={...r.order,status:newStatus};
    }
    saveBootCache(state.user?.role,state.data);
    refreshViewQuietly();
@@ -6183,11 +6297,73 @@ function markOrderAsOrdered(formNo){
   onError:()=>{
    order.status=prevStatus;
    if(state.orderDraft&&norm(state.orderDraft.formNo)===norm(targetNo))state.orderDraft.status=prevStatus;
+   saveOrderStatusOverride(order.formNo,prevStatus);
    saveBootCache(state.user?.role,state.data);
    refreshViewQuietly();
   }
  });
- toast(`${order.formNo} "Sipariş Verildi" olarak işaretlendi.`);
+ toast(`${order.formNo} "${lbl}" olarak işaretlendi.`);
+}
+function markOrderAsOrdered(formNo){
+ return updateOrderStatus(formNo,'SIPARIS_VERILDI');
+}
+function confirmDeleteOrder(formNo){
+ if(state.user?.role==='OP')return toast('Sipariş silme yetkiniz yok.','error');
+ const targetNo=formNo||state.orderDraft?.formNo;
+ if(!targetNo)return;
+ const order=(state.data?.orders||[]).find(x=>norm(x.formNo)===norm(targetNo));
+ if(!order)return toast('Sipariş formu bulunamadı.','error');
+ const firstItem=order.items?.[0];
+ const more=(order.items?.length||0)>1?` (+${order.items.length-1} kalem)`:'';
+ const sm=ORDER_STATUS_META[order.status]||['Talep Oluşturuldu','orange'];
+ modal(`Sipariş Formunu Sil · ${order.formNo}`,`
+  <div class="item-summary" style="margin-bottom:12px">
+   <span class="choice-icon" style="background:rgba(220,38,38,.12);color:var(--red)">${ic('trash')}</span>
+   <div>
+    <b>${esc(order.formNo)} · ${esc(order.requestedBy||'—')}</b>
+    <small>${esc(order.department||'—')} · ${esc(firstItem?.name||'Malzeme yok')}${esc(more)} · ${fmtCur2(order.totalAmount||0)} ${esc(order.currency||'TL')}</small>
+    <div style="margin-top:4px"><span class="po-status ${esc(order.status)}">${esc(sm[0])}</span></div>
+   </div>
+  </div>
+  <div class="notice" style="border-color:rgba(220,38,38,.35);background:rgba(220,38,38,.06)"><b>Dikkat:</b> Bu sipariş formunu sildiğinizde talep listeden ve Google Sheets <code>SIPARIS_TALEPLERI</code> kaydından kalıcı olarak kaldırılır.</div>
+ `,`
+  <button type="button" class="btn ghost" data-close>Vazgeç</button>
+  <button type="button" class="btn danger" data-action="order-delete-confirm" data-form-no="${esc(order.formNo)}">${ic('trash','ic-sm')} Siparişi Sil</button>
+ `);
+}
+function submitDeleteOrder(formNo){
+ if(state.user?.role==='OP')return toast('Sipariş silme yetkiniz yok.','error');
+ if(!formNo)return;
+ const list=state.data?.orders||[];
+ const idx=list.findIndex(x=>norm(x.formNo)===norm(formNo));
+ if(idx<0){closeModal();return toast('Sipariş formu bulunamadı.','error');}
+ const removed=list[idx];
+ list.splice(idx,1);
+ clearOrderStatusOverride(removed.formNo);
+ markOrderDeletedLocally(removed.formNo);
+ saveLocalOrders(loadLocalOrders().filter(x=>norm(x.formNo)!==norm(removed.formNo)));
+ closeModal();
+ if(state.orderView==='edit'&&norm(state.orderDraft?.formNo)===norm(removed.formNo)){state.orderView='list';state.orderDraft=null;}
+ saveBootCache(state.user?.role,state.data);
+ renderNav();
+ if(state.page==='orders')renderOrders();
+ enqueueSave({
+  label:'Sipariş Silme',
+  detail:`${removed.formNo} silindi`,
+  run:()=>api('purchaseOrderDelete',{formNo:removed.formNo}),
+  onSuccess:r=>{
+   saveBootCache(state.user?.role,state.data);
+   if(r?._localOnly)toast(`${removed.formNo} listeden kaldırıldı (Google Sheets’ten kalıcı silmek için Bağlantı sekmesinden güncel Kod.gs’yi dağıtın).`);
+   refreshViewQuietly();
+  },
+  onError:()=>{
+   unmarkOrderDeletedLocally(removed.formNo);
+   if(!(state.data.orders||[]).some(x=>norm(x.formNo)===norm(removed.formNo)))state.data.orders.splice(Math.min(idx,state.data.orders.length),0,removed);
+   saveBootCache(state.user?.role,state.data);
+   refreshViewQuietly();
+  }
+ });
+ toast(`${removed.formNo} sipariş listesinden silindi.`);
 }
 
 function getAllStockUi(){
@@ -6306,7 +6482,7 @@ function getOpCabinetSummary(){
 }
 function renderOpCabinet(){
  $('#pageActions').innerHTML=pageActionHtml('opCabinet');
- const oldGas=state.mode!=='demo'&&state.data?.apiVersion!=='V8.8.9-DOLAP-KOD';
+ const oldGas=state.mode!=='demo'&&!['V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion);
  const gasWarn=oldGas?`<div class="notice" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>Bilgi:</b> Canlı <code>Kod.gs</code> henüz <b>V8.8.9-DOLAP-KOD</b> sürümüne güncellenmemiş. Dolaplara malzeme kodu ekleme/kaldırma değişikliklerinin Google Sheets’e canlı işlenmesi için <b>Bağlantı</b> sekmesinden güncel <code>Kod.gs</code>’yi dağıtın.</div><button class="btn ghost sm" data-page="connection">Bağlantı / Kod.gs</button></div>`:'';
  if(state.opCabinetSelected){return renderOpCabinetDetail(gasWarn);}
  const summaries=getOpCabinetSummary(), catalog=getOpCabinetCatalog();
@@ -6464,7 +6640,7 @@ function openOpCabinetMinModal(){
   itemId:it.id,code:it.code||it.id,name:it.name,unit:it.unit||'AD',
   min:Math.max(0,Number(it.min)||0),inMainStock:!!it.inMainStock,stock:Math.max(0,Number(it.stock)||0),depot:it.depot||'ISG'
  }));
- const oldGas=state.mode!=='demo'&&state.data?.apiVersion!=='V8.8.9-DOLAP-KOD';
+ const oldGas=state.mode!=='demo'&&!['V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion);
  modal('Dolap Malzemeleri & Ortak Min Limitleri',`
   <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Tüm personel dolaplarında takip edilecek <b>malzeme kodlarını ekleyin veya kaldırın</b> ve ortak minimum stoklarını belirleyin. Değişiklikler tüm OP ve depo sorumlusu dolaplarına uygulanır.</p>
   <div class="opcab-add-box">
@@ -6555,7 +6731,7 @@ async function submitOpCabinetTransfer(){
  }catch(err){endSave(false,err.message);toast(err.message,'error');}
 }
 
-function renderConnection(){const code=$('#gasCode').textContent.trim();const gasOk=state.mode==='demo'||state.data?.apiVersion==='V8.8.9-DOLAP-KOD';$('#content').innerHTML=`<section class="connection-grid"><article class="panel"><div class="panel-head"><div><h2>Bağlantı Modu</h2><p>GitHub Pages yayınında Doğrudan GAS (/exec), yerel sunucuda /api/gas önerilir</p></div><span class="connection ${state.mode}"><i></i>${state.mode.toUpperCase()}</span></div><div class="mode-cards">${[['proxy','Güvenli /api/gas','GAS adresi ve proxy anahtarı sunucuda gizli kalır; V8 kayıt akışı etkindir.'],['direct','Tek HTML / Doğrudan','GitHub Pages veya tek HTML için Apps Script ALLOW_DIRECT=true ile kullanın.'],['demo','Demo / Yerel','Gerçek tabloya yazmaz; tüm ekranlar test edilir.']].map(([m,t,d])=>`<label class="${state.mode===m?'selected':''}"><input type="radio" name="mode" value="${m}" ${state.mode===m?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>${field('Apps Script /exec adresi',`<input id="directUrl" value="${esc(state.directUrl)}" placeholder="https://script.google.com/macros/s/.../exec">`,'Doğrudan mod dışında tarayıcıya açılmaz.')}<div class="button-row"><button class="btn ghost" data-action="test-connection">Bağlantıyı Test Et</button><button class="btn primary" data-action="save-connection">Ayarları Kaydet</button></div></article><article class="panel"><div class="panel-head"><div><h2>Bağımsız Tek HTML Dosyaları</h2><p>Tam yönetim paneli ve sahaya özel bağımsız QR çıkış terminali</p></div><span class="ic" style="color:var(--orange)">${ic('download','ic-lg')}</span></div><div class="download-card"><b>1. Ana Yönetim Paneli (Tek HTML)</b><p>CSS, JavaScript ve QR üreticisi tek dosyada. Demo veya canlı Google Sheets bağlantısı ile çalışır.</p><button class="btn primary large" data-action="download-html">${ic('download','ic-sm')} Ana Panel HTML İndir</button></div><div class="download-card" style="margin-top:12px"><b>2. Bağımsız Depo QR & Sipariş Terminali (Tek HTML)</b><p>Operatörler (OP) depo sistemine girmeden yalnızca bu terminalden QR okutup stok düşer ve sipariş talebi oluşturur.</p><div class="button-row"><button class="btn primary" data-action="download-qr-terminal">${ic('download','ic-sm')} QR Terminali İndir</button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Terminali Dene</button></div></div><div class="security-list"><p><span>${ic('check','ic-sm')}</span> OP rolü hem arayüzde hem Kod.gs’de depo panelinden engellenir (yalnız QR ve Sipariş)</p><p><span>${ic('check','ic-sm')}</span> PIN yerine imzalı, süreli oturum belirteci kullanılır</p><p><span>${ic('check','ic-sm')}</span> Bağımsız QR terminali <span class="mono">./qr-terminal.html</span> ve <span class="mono">?qr=KOD</span> destekler</p></div></article></section><section class="panel code-panel"><div class="panel-head"><div><h2>Google Apps Script · Kod.gs ${gasOk?'<span class="badge success">Güncel (V8.8.9-DOLAP-KOD)</span>':'<span class="badge danger">Eski Sürüm Bağlı — Güncelleme Gerekli</span>'}</h2><p>Kodu kopyalayıp Apps Script’te kaydettikten sonra <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> yapın (PDF mail izni için bir kez <code>TEST_MAIL_IZNI</code> çalıştırın).</p></div><button class="btn ghost" data-action="copy-gas">${ic('copy','ic-sm')} Kodu Kopyala</button></div><pre><code>${esc(code)}</code></pre></section>`;}
+function renderConnection(){const code=$('#gasCode').textContent.trim();const gasOk=state.mode==='demo'||state.data?.apiVersion==='V8.9.0-SIPARIS-SIL';$('#content').innerHTML=`<section class="connection-grid"><article class="panel"><div class="panel-head"><div><h2>Bağlantı Modu</h2><p>GitHub Pages yayınında Doğrudan GAS (/exec), yerel sunucuda /api/gas önerilir</p></div><span class="connection ${state.mode}"><i></i>${state.mode.toUpperCase()}</span></div><div class="mode-cards">${[['proxy','Güvenli /api/gas','GAS adresi ve proxy anahtarı sunucuda gizli kalır; V8 kayıt akışı etkindir.'],['direct','Tek HTML / Doğrudan','GitHub Pages veya tek HTML için Apps Script ALLOW_DIRECT=true ile kullanın.'],['demo','Demo / Yerel','Gerçek tabloya yazmaz; tüm ekranlar test edilir.']].map(([m,t,d])=>`<label class="${state.mode===m?'selected':''}"><input type="radio" name="mode" value="${m}" ${state.mode===m?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>${field('Apps Script /exec adresi',`<input id="directUrl" value="${esc(state.directUrl)}" placeholder="https://script.google.com/macros/s/.../exec">`,'Doğrudan mod dışında tarayıcıya açılmaz.')}<div class="button-row"><button class="btn ghost" data-action="test-connection">Bağlantıyı Test Et</button><button class="btn primary" data-action="save-connection">Ayarları Kaydet</button></div></article><article class="panel"><div class="panel-head"><div><h2>Bağımsız Tek HTML Dosyaları</h2><p>Tam yönetim paneli ve sahaya özel bağımsız QR çıkış terminali</p></div><span class="ic" style="color:var(--orange)">${ic('download','ic-lg')}</span></div><div class="download-card"><b>1. Ana Yönetim Paneli (Tek HTML)</b><p>CSS, JavaScript ve QR üreticisi tek dosyada. Demo veya canlı Google Sheets bağlantısı ile çalışır.</p><button class="btn primary large" data-action="download-html">${ic('download','ic-sm')} Ana Panel HTML İndir</button></div><div class="download-card" style="margin-top:12px"><b>2. Bağımsız Depo QR & Sipariş Terminali (Tek HTML)</b><p>Operatörler (OP) depo sistemine girmeden yalnızca bu terminalden QR okutup stok düşer ve sipariş talebi oluşturur.</p><div class="button-row"><button class="btn primary" data-action="download-qr-terminal">${ic('download','ic-sm')} QR Terminali İndir</button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Terminali Dene</button></div></div><div class="security-list"><p><span>${ic('check','ic-sm')}</span> OP rolü hem arayüzde hem Kod.gs’de depo panelinden engellenir (yalnız QR ve Sipariş)</p><p><span>${ic('check','ic-sm')}</span> PIN yerine imzalı, süreli oturum belirteci kullanılır</p><p><span>${ic('check','ic-sm')}</span> Bağımsız QR terminali <span class="mono">./qr-terminal.html</span> ve <span class="mono">?qr=KOD</span> destekler</p></div></article></section><section class="panel code-panel"><div class="panel-head"><div><h2>Google Apps Script · Kod.gs ${gasOk?'<span class="badge success">Güncel (V8.9.0-SIPARIS-SIL)</span>':'<span class="badge danger">Eski Sürüm Bağlı — Güncelleme Gerekli</span>'}</h2><p>Kodu kopyalayıp Apps Script’te kaydettikten sonra <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> yapın (PDF mail izni için bir kez <code>TEST_MAIL_IZNI</code> çalıştırın).</p></div><button class="btn ghost" data-action="copy-gas">${ic('copy','ic-sm')} Kodu Kopyala</button></div><pre><code>${esc(code)}</code></pre></section>`;}
 
 let cameraStream=null,cameraTimer=null,cameraCanvas=null,cameraCtx=null;
 async function decodeScannerPhoto(file){
@@ -6935,6 +7111,8 @@ async function actionHandler(e){const page=e.target.closest('[data-page]')?.data
   if(a==='order-export-csv')return exportOrderCsv(syncDraftFromDom());
   if(a==='order-copy-text')return copyOrderSummary(syncDraftFromDom());
   if(a==='order-mark-ordered'){syncDraftFromDom();return markOrderAsOrdered(state.orderDraft?.formNo);}
+  if(a==='order-delete-current')return confirmDeleteOrder(state.orderDraft?.formNo);
+  if(a==='order-delete-confirm')return submitDeleteOrder(btn.dataset.formNo);
   if(a==='order-receive-stock')return receiveOrderToStock();
   if(a==='ppe-apply-range'){
    const s=$('#ppeStartDate')?.value||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||isoDateInput(new Date());
@@ -6977,6 +7155,7 @@ async function actionHandler(e){const page=e.target.closest('[data-page]')?.data
   const ordOpen=e.target.closest('[data-order-open]');if(ordOpen){const o=(state.data?.orders||[]).find(x=>norm(x.formNo)===norm(ordOpen.dataset.orderOpen));if(o)return openOrderEditor(o);}
   const ordEmail=e.target.closest('[data-order-email]');if(ordEmail){const o=(state.data?.orders||[]).find(x=>norm(x.formNo)===norm(ordEmail.dataset.orderEmail));if(o)return openOrderEmailModal(o);}
   const ordPrint=e.target.closest('[data-order-print]');if(ordPrint){const o=(state.data?.orders||[]).find(x=>norm(x.formNo)===norm(ordPrint.dataset.orderPrint));if(o)return printPurchaseOrder(o);}
+  const ordDel=e.target.closest('[data-order-delete]');if(ordDel)return confirmDeleteOrder(ordDel.dataset.orderDelete);
   const ordFromItem=e.target.closest('[data-order-from-item]');if(ordFromItem)return openOrderFromItem(ordFromItem.dataset.orderFromItem);
   const poPick=e.target.closest('[data-po-pick]');if(poPick){syncDraftFromDom();return openOrderStockPicker(Number(poPick.dataset.poPick));}
   const poPickItem=e.target.closest('[data-po-pick-item]');if(poPickItem){
@@ -7031,7 +7210,7 @@ async function actionHandler(e){const page=e.target.closest('[data-page]')?.data
  }
  const ai=e.target.closest('[data-analysis-item]');if(ai)return analysisDetail(ai.dataset.analysisItem);const cg=e.target.closest('[data-cost-group]');if(cg){state.costFilter.group=cg.dataset.costGroup;return renderCosts();}const ck=e.target.closest('[data-cost-key]');if(ck)return costDetailModal(ck.dataset.costKind,ck.dataset.costKey);const q=e.target.closest('[data-qty]');if(q){const i=$('[name=qty]');i.value=Math.max(.01,Number(i.value)+Number(q.dataset.qty));}
 }
-async function changeHandler(e){if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';state.orderDraft.costCenter=cc;if($('#poCostCenter'))$('#poCostCenter').value=cc;return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){state.orderDraft.status=e.target.value;return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;return renderStock();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;return renderStock();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;return renderStock();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;return renderStock();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
+async function changeHandler(e){if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';state.orderDraft.costCenter=cc;if($('#poCostCenter'))$('#poCostCenter').value=cc;return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;return renderStock();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;return renderStock();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;return renderStock();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;return renderStock();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
 async function clickStockOp(e){
  const b=e.target.closest('[data-stock-op]');if(!b)return;
  const form=$('#stockOpForm');if(form&&!form.reportValidity())return;
