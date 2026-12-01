@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#edf6fe">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Depo QR">
 <meta name="application-name" content="Depo QR">
 <meta name="description" content="Mekanik ve İSG depoları için rol bazlı QR stok yönetimi">
@@ -31,6 +31,7 @@
   --green:#15803d;--green-soft:#ecfdf5;--green-border:#bbf7d0;
   --red:#b91c1c;--red-soft:#fef2f2;--red-border:#fecaca;
   --blue:#1d4ed8;--blue-soft:#eff6ff;--blue-border:#bfdbfe;
+  --akg-blue:#0082e6;--akg-blue-hover:#006ac0;--akg-blue-soft:#edf6fe;--akg-blue-border:#c4e1fc;--akg-navy:#0b1f38;
   --yellow:#b45309;--yellow-soft:#fffbeb;--yellow-border:#fde68a;
   --shadow-sm:0 1px 2px rgba(15,23,42,.04);--shadow:0 10px 28px rgba(15,23,42,.08);--shadow-lg:0 24px 64px rgba(15,23,42,.24);
   --radius:12px;--radius-sm:8px;--radius-lg:16px;
@@ -66,45 +67,62 @@ code,pre,.mono{font-family:var(--font-mono)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* Login */
-.login{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(480px,1.15fr) minmax(400px,.85fr);background:var(--surface)}
-.login-art{position:relative;overflow:hidden;padding:48px 56px;color:#f8fafc;background:radial-gradient(circle at 82% 18%,rgba(234,88,12,.22),transparent 46%),linear-gradient(160deg,#0b1220 0%,#0f172a 58%,#162133 100%);display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid rgba(255,255,255,.06)}
-.art-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,black 30%,transparent 100%);pointer-events:none}
-.login-brand,.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+/* Login — AKG Brand Opening Screen (Desktop, Android & iOS) */
+.login{min-height:100vh;min-height:100svh;min-height:100dvh;display:grid;grid-template-columns:minmax(460px,1.12fr) minmax(420px,.88fr);background:#ffffff}
+.login-art{position:relative;overflow:hidden;padding:48px 56px;color:var(--akg-navy);background:radial-gradient(circle at 86% 84%,rgba(0,130,230,.12),transparent 46%),radial-gradient(circle at 12% 10%,rgba(0,130,230,.08),transparent 42%),linear-gradient(155deg,#ffffff 0%,#f2f8fe 56%,#e5f0fb 100%);display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid #dbe7f3}
+.art-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,130,230,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,130,230,.055) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 88% 78% at 50% 44%,black 30%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 88% 78% at 50% 44%,black 30%,transparent 100%);pointer-events:none}
+.login-brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;position:relative;z-index:1}
+.akg-login-logo{display:block;height:52px;width:auto;max-width:260px;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.login-brand-sub{font-size:13.5px;font-weight:600;color:#475569;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
 .brand-mark{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--orange);color:#fff;font-size:19px;font-weight:800;letter-spacing:-.04em;flex-shrink:0}
-.login-brand div,.brand div{display:flex;flex-direction:column}
-.login-brand b{font-size:16px;font-weight:700;letter-spacing:-.01em;color:#fff}
-.login-brand small{color:#94a3b8;font-size:12px;margin-top:2px}
-.login-copy{position:relative;z-index:1;max-width:560px}
-.login-kicker{font-size:13px;font-weight:600;color:#fb923c;letter-spacing:.01em}
-.login-copy h1{font-size:clamp(40px,4.6vw,62px);line-height:1.06;letter-spacing:-.04em;font-weight:800;margin:14px 0 18px;color:#fff}
-.login-copy p{font-size:16.5px;line-height:1.65;max-width:480px;color:#cbd5e1}
-.login-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;position:relative;z-index:1;padding-top:28px;border-top:1px solid rgba(148,163,184,.18);max-width:520px}
-.login-stats div{display:flex;flex-direction:column;gap:4px}
-.login-stats b{font-size:30px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.login-stats span{font-size:13px;color:#94a3b8}
-.login-form{display:grid;place-items:center;padding:calc(40px + var(--safe-top)) calc(32px + var(--safe-right)) calc(64px + var(--safe-bottom)) calc(32px + var(--safe-left));position:relative;background:var(--surface)}
-.login-form form{width:min(410px,100%)}
-.login-form .kicker{font-size:13px;font-weight:600;color:var(--orange)}
-.login-form h2{font-size:30px;font-weight:800;margin:8px 0 10px;color:var(--ink)}
-.login-form form>p{color:var(--muted);font-size:14.5px;line-height:1.55;margin-bottom:24px}
-.login-form>footer{position:absolute;bottom:calc(16px + var(--safe-bottom));color:var(--muted2);font-size:12.5px}
+.brand div{display:flex;flex-direction:column}
+.login-copy{position:relative;z-index:1;max-width:540px;margin:28px 0}
+.login-kicker{display:block;font-size:13.5px;font-weight:700;color:var(--akg-blue);letter-spacing:-.005em}
+.login-copy h1{font-size:clamp(36px,4.1vw,54px);line-height:1.08;letter-spacing:-.035em;font-weight:800;margin:12px 0 16px;color:var(--akg-navy);text-wrap:balance}
+.login-copy p{font-size:16px;line-height:1.65;max-width:470px;color:#475569}
+.login-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;position:relative;z-index:1;padding-top:24px;border-top:1px solid rgba(11,31,56,.11);max-width:520px}
+.login-stats div{display:flex;flex-direction:column;gap:3px}
+.login-stats b{font-size:20px;font-weight:800;color:var(--akg-navy);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.login-stats span{font-size:13px;color:#52657a}
+.login-form{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(36px + var(--safe-top)) calc(32px + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(32px + var(--safe-left));position:relative;background:#ffffff;min-height:100%}
+.login-mobile-hero{display:none;width:100%;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:calc(22px + var(--safe-top)) calc(20px + var(--safe-right)) 20px calc(20px + var(--safe-left));background:linear-gradient(180deg,#edf6fe 0%,#f7fbff 64%,#ffffff 100%);border-bottom:1px solid #e5eef7}
+.login-mobile-hero .akg-login-logo{height:clamp(44px,11.5vw,56px);max-width:78%;margin:0 auto}
+.login-mobile-hero span{font-size:13.5px;font-weight:600;color:#475569}
+.login-form-wrap{width:min(410px,100%);margin:auto 0;display:flex;flex-direction:column}
+.login-form form{width:100%}
+.login-form .kicker{display:block;font-size:13.5px;font-weight:700;color:var(--akg-blue)}
+.login-form h2{font-size:clamp(24px,2.5vw,30px);font-weight:800;margin:6px 0 8px;color:var(--akg-navy);line-height:1.18}
+.login-form form>p{color:var(--muted);font-size:14.5px;line-height:1.55;margin-bottom:22px}
+.login-form footer{margin-top:24px;padding-top:14px;width:100%;text-align:center;color:var(--muted2);font-size:12.5px}
 .pin-wrap{position:relative}
-.pin-wrap input{font-family:var(--font-mono);font-size:22px;letter-spacing:.26em;padding-right:48px;height:50px}
-.pin-wrap button{position:absolute;right:6px;top:5px;border:0;background:transparent;width:40px;height:40px;border-radius:8px;color:var(--muted);display:grid;place-items:center}
-.pin-wrap button:hover{background:var(--line-soft);color:var(--ink)}
-.login-mode{margin-top:16px;text-align:center;color:var(--muted);font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px}
+.pin-wrap input{font-family:var(--font-mono);font-size:22px;letter-spacing:.26em;padding:0 52px 0 14px;height:54px;border-radius:12px;border:1.5px solid #cbd5e1;background:#ffffff;color:var(--akg-navy);-webkit-appearance:none;appearance:none;width:100%;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+.pin-wrap input:focus{outline:none;border-color:var(--akg-blue);box-shadow:0 0 0 3px rgba(0,130,230,.15)}
+.pin-wrap button{position:absolute;right:5px;top:5px;border:0;background:transparent;width:44px;height:44px;border-radius:10px;color:var(--muted);display:grid;place-items:center}
+.pin-wrap button:hover{background:var(--line-soft);color:var(--akg-navy)}
+.login-btn-primary{width:100%;min-height:52px;padding:12px 18px;border:0;border-radius:12px;background:var(--akg-blue);color:#ffffff;font-size:15.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(0,130,230,.22);transition:background .15s var(--ease),transform .12s var(--ease)}
+.login-btn-primary:hover{background:var(--akg-blue-hover)}
+.login-btn-primary:active{transform:scale(.985)}
+.login-btn-primary:focus-visible{outline:2px solid var(--akg-blue);outline-offset:2px}
+.login-btn-qr{width:100%;min-height:48px;padding:11px 16px;margin-top:10px;border:1.5px solid var(--akg-blue-border);border-radius:12px;background:var(--akg-blue-soft);color:var(--akg-navy);font-size:14.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.login-btn-qr:hover{background:#dff0fe;border-color:#93c8f8}
+.login-btn-qr:active{transform:scale(.985)}
+.login-btn-qr:focus-visible{outline:2px solid var(--akg-blue);outline-offset:2px}
+.login-btn-setup{width:100%;min-height:46px;padding:10px 16px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#ffffff;color:var(--ink2);font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.login-btn-setup:hover{background:var(--surface-alt);border-color:#cbd5e1;color:var(--akg-navy)}
+.login-btn-setup:active{transform:scale(.985)}
+.login-mode{margin-top:18px;text-align:center;color:var(--muted);font-size:13px;display:flex;align-items:center;justify-content:center;gap:7px}
 .login-mode i,.connection i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#94a3b8;flex-shrink:0}
 .login-mode i.demo,.connection.demo i{background:#d97706}
 .login-mode i.proxy,.connection.proxy i{background:#16a34a}
-.login-mode i.direct,.connection.direct i{background:#2563eb}
+.login-mode i.direct,.connection.direct i{background:var(--akg-blue)}
 details{margin-top:14px;background:var(--surface-alt);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px 14px;color:var(--muted)}
 details summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:13.5px;user-select:none}
 details p{margin-top:8px;font-size:13.5px}
 .demo-pins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.demo-pins button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px;text-align:left;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--ink);transition:border-color .15s var(--ease),background .15s var(--ease)}
-.demo-pins button:hover{border-color:var(--orange);background:var(--orange-soft)}
-.demo-pins button b{color:var(--orange);font-family:var(--font-mono);font-weight:700}
+.demo-pins button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px;min-height:44px;text-align:left;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--ink);transition:border-color .15s var(--ease),background .15s var(--ease)}
+.demo-pins button:hover{border-color:var(--akg-blue);background:var(--akg-blue-soft)}
+.demo-pins button b{color:var(--akg-blue);font-family:var(--font-mono);font-weight:700}
 .login-conn-body{margin-top:12px;display:flex;flex-direction:column;gap:12px}
 .login-conn-body .field{margin-bottom:0}
 .login-conn-body .button-row{justify-content:space-between}
@@ -785,9 +803,13 @@ mark.search-hl{background:#FFE600;color:#0F172A;font-weight:700;padding:0 3px;bo
   .data-table th,.data-table td{padding:9px 8px;font-size:12.5px}
 }
 @media(max-width:980px){
-  .login{grid-template-columns:1fr}
+  .login{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-height:100dvh;background:#ffffff}
   .login-art{display:none}
-  .login-form{min-height:100vh;min-height:100dvh;padding:calc(28px + var(--safe-top)) calc(18px + var(--safe-right)) calc(56px + var(--safe-bottom)) calc(18px + var(--safe-left))}
+  .login-mobile-hero{display:flex}
+  .login-form{flex:1;justify-content:flex-start;min-height:0;padding:22px calc(18px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(18px + var(--safe-left))}
+  .login-form-wrap{margin:0 auto;flex:1;justify-content:space-between}
+  .login-form h2{font-size:24px}
+  .login-form form>p{font-size:14px;margin-bottom:18px}
   .label-hero{flex-direction:column;align-items:flex-start;padding:20px}
   .maintenance-top{align-items:stretch;gap:12px;flex-direction:column}
   .maintenance-top>div:first-child{flex-direction:column}
@@ -4469,8 +4491,10 @@ function installAppModal(){
  modal('Operatörlere Özel QR Uygulaması Kur',`<div class="pwa-hero-box"><div><b>Operatör QR Okuyucu · Sadece QR Programı</b><p>Operatörler ana yönetim sistemine hiç girmeden, doğrudan bu uygulama ile kameradan QR okutup PIN ile parça düşer.</p></div><a class="btn primary" href="${esc(url)}">${ic('qr','ic-sm')} Operatör QR’ı Aç</a></div>${isLive?`<div class="notice" style="background:var(--green-soft);border-color:var(--green-border);color:var(--green);margin-bottom:12px"><b>✓ Canlı Google Sheets bağlantısı linke otomatik eklendi.</b> Operatör bu linki açınca hiçbir ayar yapmadan doğrudan kullanır.</div>`:`<div class="notice" style="margin-bottom:12px"><b>Demo modundasınız.</b> Canlı tablonuza bağlı operatör linki oluşturmak için önce Bağlantı Ayarı’ndan Google Apps Script adresinizi kaydedin.</div>`}<div class="field"><span>Operatör telefonuna göndereceğiniz kurulum linki</span><div class="pwa-url-row"><input id="qrAppUrlInput" value="${esc(url)}" readonly><button type="button" class="btn ghost sm" data-action="copy-qr-url">${ic('copy','ic-sm')} Kopyala</button><button type="button" class="btn primary sm" data-action="share-qr-url">Paylaş</button></div></div><div class="pwa-steps-grid"><div class="pwa-step-card ${!ios?'active':''}"><h4>Android (Chrome)</h4><ol><li>Bu linki operatörün telefonuna gönderip <b>Chrome</b>’da açın (veya bu telefonda <b>Operatör QR’ı Aç</b>’a basın).</li><li>Açılan ekranda üstteki turuncu <b>Kur</b> butonuna (veya Chrome <b>⋮ → Uygulamayı yükle</b>) dokunun.</li><li>Ana ekranda <b>Operatör QR</b> programı oluşur; basınca doğrudan kamera açılır.</li></ol></div><div class="pwa-step-card ${ios?'active':''}"><h4>iPhone / iPad (Safari)</h4><ol><li>Linki operatörün telefonunda <b>Safari</b>’de açın.</li><li>Alt çubuktaki <b>Paylaş (↑)</b> simgesine dokunun.</li><li><b>Ana Ekrana Ekle → Ekle</b> seçin.</li></ol></div></div>`,`<button class="btn ghost" data-close>Kapat</button><button class="btn ghost" data-action="copy-qr-url">${ic('copy','ic-sm')} Linki Kopyala</button><a class="btn primary" href="${esc(url)}">${ic('qr','ic-sm')} Operatör QR’ı Aç</a>`);
 }
 
+function syncThemeColor(hex){const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',hex);}
 function renderShell(){
  if(!state.user||state.user.role==='OP'){state.user=null;state.session='';document.body.classList.remove('logged');renderLogin();return;}
+ syncThemeColor('#0f172a');
  const app=$('#app');app.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız. Canlı stok işlemleri için bağlantı gerekir.</div><header class="sidebar"><div class="nav-top"><div class="nav-left"><div class="brand"><span class="brand-mark">M</span><div><b>Mekanik + İSG Depo</b><small>Depo 2027 · V8.7</small></div></div><button class="nav-menu-btn" id="navMenuBtn" type="button" data-action="menu" aria-haspopup="true" aria-expanded="false">${ic('menu','ic-sm')}<span>Menü</span><span class="nav-menu-cur" id="navMenuCur"></span><em class="nav-menu-badge" id="navMenuBadge" hidden>0</em><i class="nav-caret">▾</i></button></div><div class="nav-right"><button type="button" class="sync-pill idle" id="syncQueueBtn" data-action="sync-queue-modal" title="Kayıt kuyruğu"></button><span class="connection ${state.mode}"><i></i>${state.mode==='demo'?'Demo Modu':state.mode==='proxy'?'Canlı Bağlantı':'Doğrudan GAS'}</span><div class="side-foot"><div class="avatar">${esc(state.user.name[0])}</div><div><b>${esc(state.user.name)}</b><small>${esc(ROLE_LABEL[state.user.role])}</small></div><button class="icon-btn" data-action="logout" title="Çıkış" aria-label="Çıkış">${ic('logout')}</button></div></div></div><nav id="nav" class="nav-dropdown"></nav></header><main class="main"><div class="topbar"><div class="topbar-left"><span class="crumb" id="pageCrumb"></span><h1 id="pageTitle"></h1><p id="pageSub"></p></div><div class="top-actions" id="pageActions"></div></div><div id="content"></div></main>`;
  renderNav();renderSyncIndicator();showPage(state.page,false);
 }
@@ -7218,7 +7242,12 @@ function showOpBlockedBanner(msg){
  box.innerHTML=`<b>Operatör (OP) Depo Sistemine Giriş Yapamaz</b><span>${esc(msg||'Operatör hesapları yalnızca QR Kod Okutma ve Sipariş Talebi ekranını kullanabilir.')}</span><button type="button" class="btn primary wide" data-action="go-qr-terminal">${ic('qr','ic-sm')} Operatör QR & Sipariş Terminaline Git →</button>`;
  box.hidden=false;
 }
-function renderLogin(){document.body.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız.</div><div id="login" class="login"><section class="login-art"><div class="art-grid"></div><div class="login-brand"><span class="brand-mark">M</span><div><b>Mekanik + İSG Depo</b><small>Depo 2027 · V8.7</small></div></div><div class="login-copy"><span class="login-kicker">Akıllı Stok · Güvenli QR Çıkış</span><h1>İki depo.<br>Tek kontrol merkezi.</h1><p>Rol bazlı yetki yönetimi, hızlı QR çıkışı, planlı bakım reçeteleri ve tüketim analizleri tek sistemde.</p></div><div class="login-stats"><div><b>4</b><span>Yetki Rolü</span></div><div><b>2</b><span>Bağımsız Depo</span></div><div><b>1</b><span>Güvenli Sistem</span></div></div></section><section class="login-form"><form id="loginForm"><span class="kicker">Depo Yönetim Girişi</span><h2>Yetkili PIN ile devam edin</h2><p>${state.mode==='demo'?'Şu an <b>Demo</b> modundasınız. Depo sorumlusu veya yönetici PIN’i girin. Operatörler yalnızca <b>QR & Sipariş Terminali</b>’ni kullanabilir.':'Depo sorumlusu ve yönetici girişi. Operatörler (OP) depo sistemine giremez; yalnızca QR ve sipariş terminali kullanılabilir.'}</p><div id="opBlockNotice" class="op-block-notice" hidden></div>${field('4-8 haneli PIN',`<div class="pin-wrap"><input name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••"><button type="button" data-action="toggle-pin" aria-label="PIN göster">${ic('eye')}</button></div>`)}<button class="btn primary large wide" type="submit">Depo Sistemine Giriş →</button><button class="btn ghost large wide" type="button" data-action="go-qr-terminal" style="margin-top:10px">${ic('qr','ic-sm')} Operatör QR & Sipariş Terminali →</button><button class="btn ghost large wide" type="button" data-action="login-settings-modal" style="margin-top:10px">${ic('settings','ic-sm')} Kurulum ve Ayarlar</button><div class="login-mode"><i class="${state.mode}"></i>${state.mode==='demo'?'Demo verisi etkin':state.mode==='direct'?'Canlı bağlantı: Doğrudan GAS':'Canlı bağlantı: Güvenli /api/gas'}</div></form><footer>Mekanik + İSG Depo 2027 · V8.7</footer></section></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>`;$('#loginForm').addEventListener('submit',login);ensureSaveBar();warmupGas();}
+function renderLogin(){
+ syncThemeColor('#edf6fe');
+ const akgLogoHtml=`<img src="/assets/aistudio/Resim1_dc78301f.png" alt="AKG" class="akg-login-logo" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./akg-logo.svg'">`;
+ document.body.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız.</div><div id="login" class="login"><section class="login-art"><div class="art-grid"></div><div class="login-brand">${akgLogoHtml}<span class="login-brand-sub">Mekanik &amp; İSG Depo Yönetimi</span></div><div class="login-copy"><span class="login-kicker">Akıllı Stok ve QR Depo Kontrolü</span><h1>Mekanik ve İSG depoları tek merkezde.</h1><p>Yetkili PIN girişi, hızlı QR malzeme çıkışı, planlı bakım reçeteleri, KKD zimmet takibi ve satın alma talepleri tek sistemde.</p></div><div class="login-stats"><div><b>2 Depo</b><span>Mekanik ve İSG</span></div><div><b>QR &amp; Mobil</b><span>Android ve iOS</span></div><div><b>Canlı Takip</b><span>Stok, KKD ve Sipariş</span></div></div></section><div class="login-mobile-hero">${akgLogoHtml}<span>Mekanik &amp; İSG Depo Yönetimi</span></div><section class="login-form"><div class="login-form-wrap"><form id="loginForm"><span class="kicker">Depo Yönetim Girişi</span><h2>Yetkili PIN ile devam edin</h2><p>${state.mode==='demo'?'Şu an <b>Demo</b> modundasınız. Depo sorumlusu veya yönetici PIN’i girin. Operatörler yalnızca <b>QR &amp; Sipariş Terminali</b>’ni kullanabilir.':'Depo sorumlusu ve yönetici girişi. Operatörler (OP) depo sistemine giremez; yalnızca QR ve sipariş terminali kullanılabilir.'}</p><div id="opBlockNotice" class="op-block-notice" hidden></div>${field('4–8 haneli PIN',`<div class="pin-wrap"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="8" autocomplete="current-password" placeholder="••••"><button type="button" data-action="toggle-pin" aria-label="PIN göster">${ic('eye')}</button></div>`)}<button class="login-btn-primary" type="submit">Depo Sistemine Giriş →</button><button class="login-btn-qr" type="button" data-action="go-qr-terminal">${ic('qr','ic-sm')} Operatör QR &amp; Sipariş Terminali →</button><button class="login-btn-setup" type="button" data-action="login-settings-modal">${ic('settings','ic-sm')} Kurulum ve Ayarlar</button><div class="login-mode"><i class="${state.mode}"></i>${state.mode==='demo'?'Demo verisi etkin':state.mode==='direct'?'Canlı bağlantı: Doğrudan GAS':'Canlı bağlantı: Güvenli /api/gas'}</div></form><footer>AKG · Mekanik &amp; İSG Depo Yönetimi</footer></div></section></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>`;
+ $('#loginForm').addEventListener('submit',login);ensureSaveBar();warmupGas();
+}
 async function login(e){
  e.preventDefault();
  const box=$('#opBlockNotice');if(box)box.hidden=true;
