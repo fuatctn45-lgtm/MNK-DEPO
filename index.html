@@ -1090,7 +1090,7 @@ const CFG = Object.freeze({
     log: 'LOG', faults: 'Açık Arizalar'
   },
   spreadsheetId: '1AtCrVmav8bIQno5aeP-sFtS3L90KwdipMpZtFeP1KT4',
-  apiVersion: 'V8.9.0-SIPARIS-SIL',
+  apiVersion: 'V8.9.1-KKD-IMZA',
   sessionHours: 8,
   roles: ['OP', 'MEK_ADMIN', 'ISG_ADMIN', 'YONETICI'],
   periods: ['AYLIK', '3 AYLIK', '6 AYLIK', 'YILLIK']
@@ -1158,7 +1158,7 @@ function route_(action, p, token) {
     itemCreate: () => itemCreate_(user, p), itemUpdate: () => itemUpdate_(user, p), itemDelete: () => itemDelete_(user, p),
     approvalCreate: () => approvalCreate_(user, p), approvalDecide: () => approvalDecide_(user, p),
     recipeSave: () => recipeSave_(user, p), recipeBulkCheckout: () => recipeBulkCheckout_(user, p),
-    ppeFormCreate: () => ppeFormCreate_(user, p), ppeFormSign: () => ppeFormSign_(user, p), ppeEmail: () => ppeEmail_(user, p),
+    ppeFormCreate: () => ppeFormCreate_(user, p), ppeFormSign: () => ppeFormSign_(user, p), ppeUsageSign: () => ppeUsageSign_(user, p), ppeEmail: () => ppeEmail_(user, p),
     opCabinetMinSave: () => opCabinetMinSave_(user, p),
     opCabinetTransfer: () => opCabinetTransfer_(user, p),
     opCabinetCount: () => opCabinetCount_(user, p),
@@ -2065,6 +2065,37 @@ function ppeFormSign_(u, p) {
   log_(u, 'KKD_ZIMMET_IMZALANDI', formNo, {operator:operator, signedBy:u.name, exitIds:exitIds});
   return {formNo:formNo, status:'İMZALANDI', signedAt:signedAt, exitIds:exitIds};
 }
+function ppeUsageSign_(u, p) {
+  requireRole_(u, ['OP','ISG_ADMIN','YONETICI']);
+  const operator = String(p.operator || '').trim();
+  if (!operator) throw new Error('Personel adı belirtilmelidir.');
+  if (u.role === 'OP') {
+    if (norm_(operator) !== norm_(u.name)) throw new Error('Yalnızca kendi KKD kullanım tutanağınızı imzalayabilirsiniz.');
+  } else {
+    if (!verifyOperatorPin_(operator, p.operatorPin)) throw new Error('Personel PIN doğrulaması başarısız (' + operator + ').');
+  }
+  if (!p.accepted) throw new Error('6331 sayılı İSG Kanunu teslim ve kullanım beyanını onaylamanız gerekir.');
+  if (!validSignature_(p.signature)) throw new Error('Lütfen imza alanına geçerli bir imza çizin.');
+  const rangeLabel = String(p.rangeLabel || 'Son 30 Gün').trim();
+  const rangeKey = String(p.rangeKey || '').trim();
+  const itemsIn = Array.isArray(p.items) ? p.items : [];
+  const lines = itemsIn.length ? itemsIn : [{itemId:'KKD-DONEM', code:'DONEM', name:'KKD Dönem Kullanım Tutanağı (' + rangeLabel + ')', qty:1, unit:'AD'}];
+  const formNo = uid_('KKD-TUT'), t = now_(), sig = String(p.signature).trim();
+  const note = 'Dönem Kullanım Tutanağı · ' + rangeLabel + (rangeKey ? ' [' + rangeKey + ']' : '');
+  lines.forEach(ln => {
+    append_(CFG.sheets.ppeForms, HEADERS.ppeForms, {
+      FORM_NO:formNo, TARIH:t, OPERATOR:operator, TESLIM_EDEN:u.name,
+      STOK_ID:s_(ln.itemId || 'KKD-DONEM'), PARCA_KODU:s_(ln.code || '—'),
+      MALZEME:s_(ln.name || 'KKD Ekipmanı'), ADET:Math.max(0.01, n_(ln.qty) || 1),
+      BIRIM:s_(ln.unit || 'AD') || 'AD',
+      DURUM:'İMZALANDI', ONAY_METNI:KKD_LEGAL_TEXT, IMZA:sig, IMZA_TARIHI:t,
+      CIKIS_ID:'DONEM_TUTANAK', NOT:note
+    });
+  });
+  SpreadsheetApp.flush();
+  log_(u, 'KKD_TUTANAK_IMZALANDI', formNo, {operator:operator, rangeLabel:rangeLabel, count:lines.length, signedBy:u.name});
+  return {formNo:formNo, operator:operator, issuer:u.name, status:'İMZALANDI', signature:sig, signedAt:t, rangeKey:rangeKey, rangeLabel:rangeLabel, note:note};
+}
 
 /* ===================== ANALİZ ===================== */
 function ppeAnalysis_(u, p) {
@@ -2791,6 +2822,11 @@ function buildPpeUsagePdfHtml_(cards, rangeLabel, issuerName) {
     const sumText = summary.length
       ? summary.map(s => s_(s.name) + ' (' + fmtTrNum_(s.qty, (n_(s.qty) % 1) ? 2 : 0) + ' ' + (s_(s.unit) || 'AD') + ')').join(' · ')
       : (Array.isArray(card.items) ? card.items.join(' · ') : '');
+    const hasPng = typeof card.signaturePngDataUrl === 'string' && card.signaturePngDataUrl.length < 200000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(card.signaturePngDataUrl);
+    const signed = !!(card.signedAt || hasPng);
+    const sigBoxHtml = hasPng
+      ? '<img src="' + card.signaturePngDataUrl + '" style="max-width:210px;max-height:58px;display:block;margin:0 auto" />'
+      : (signed ? '<span style="font-size:11px;font-weight:700;color:#15803d">Dijital İmza &amp; PIN Doğrulandı</span>' : 'Ad Soyad &amp; Islak İmza');
     const rowsHtml = records.length
       ? records.map((r, i) => '<tr>' +
           '<td class="c">' + (i + 1) + '</td>' +
@@ -2798,26 +2834,26 @@ function buildPpeUsagePdfHtml_(cards, rangeLabel, issuerName) {
           '<td class="mono">' + escHtml_(r.code || '—') + '</td>' +
           '<td><b>' + escHtml_(r.name || '') + '</b></td>' +
           '<td class="r"><b>' + fmtTrNum_(r.qty, (n_(r.qty) % 1) ? 2 : 0) + ' ' + escHtml_(r.unit || 'AD') + '</b></td>' +
-          '<td style="width:92px"></td>' +
+          '<td class="c" style="width:92px">' + (signed ? '<span style="font-size:9.5px;color:#15803d;font-weight:700">Dijital İmzalı</span>' : '') + '</td>' +
         '</tr>').join('')
       : '<tr><td colspan="6" class="c" style="color:#64748b;padding:14px">Seçili dönemde kayıtlı KKD teslim hareketi bulunmamaktadır.</td></tr>';
     const pb = idx < cards.length - 1 ? 'page-break-after:always;' : '';
     return '<div class="doc" style="' + pb + '">' +
       '<table class="hdr"><tr>' +
         '<td><h1>KİŞİSEL KORUYUCU DONANIM (KKD) KULLANIM VE TESLİM TUTANAĞI</h1><p>6331 Sayılı İş Sağlığı ve Güvenliği Kanunu · Kişisel Koruyucu Donanım Yönetmeliği</p></td>' +
-        '<td class="docno"><b>' + escHtml_(rangeLabel || 'Son 30 Gün') + '</b><small>Belge Tarihi:<br />' + escHtml_(todayStr) + '</small></td>' +
+        '<td class="docno"><b>' + escHtml_(rangeLabel || 'Son 30 Gün') + '</b>' + (signed ? '<small style="color:#15803d;font-weight:700">İMZALI TUTANAK' + (card.formNo ? (' · ' + escHtml_(card.formNo)) : '') + '</small>' : '') + '<small>Belge Tarihi:<br />' + escHtml_(todayStr) + '</small></td>' +
       '</tr></table>' +
       '<table class="meta">' +
         '<tr><td class="ml">Teslim Alan (Operatör)</td><td class="mv">' + escHtml_(card.name || '') + '</td><td class="ml">Rapor Dönemi</td><td class="mv">' + escHtml_(rangeLabel || 'Son 30 Gün') + '</td></tr>' +
         '<tr><td class="ml">Toplam Teslim İşlemi</td><td class="mv">' + n_(card.count) + ' işlem · ' + (summary.length || (card.items ? card.items.length : 0)) + ' çeşit</td><td class="ml">Toplam KKD Miktarı</td><td class="mv">' + fmtTrNum_(card.total, (n_(card.total) % 1) ? 2 : 0) + ' adet / çift</td></tr>' +
-        '<tr><td class="ml">Düzenleyen Yetkili</td><td class="mv">' + escHtml_(issuerName || 'İSG / Depo Yetkilisi') + '</td><td class="ml">Son Teslim Tarihi</td><td class="mv">' + escHtml_(card.last ? fmtTrDateTime_(card.last) : '—') + '</td></tr>' +
+        '<tr><td class="ml">Düzenleyen Yetkili</td><td class="mv">' + escHtml_(card.issuer || issuerName || 'İSG / Depo Yetkilisi') + '</td><td class="ml">Son Teslim Tarihi</td><td class="mv">' + escHtml_(card.last ? fmtTrDateTime_(card.last) : '—') + '</td></tr>' +
       '</table>' +
       (sumText ? '<div class="summary"><b>Dönem KKD Özeti:</b> ' + escHtml_(sumText) + '</div>' : '') +
       '<table class="itbl"><thead><tr><th style="width:30px" class="c">#</th><th style="width:112px">Teslim Tarihi</th><th style="width:96px">Parça Kodu</th><th>KKD / Ekipman Adı</th><th style="width:76px" class="r">Miktar</th><th style="width:92px" class="c">Operatör İmza</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<div class="legal"><b>6331 SAYILI İSG KANUNU · YASAL BEYAN VE KULLANIM TAAHHÜTNAMESİ</b>' + escHtml_(KKD_LEGAL_TEXT) + '</div>' +
       '<table class="sigs"><tr>' +
-        '<td><div class="sig-role">TESLİM EDEN (İSG / DEPO YETKİLİSİ)</div><div class="sig-name">' + escHtml_(issuerName || 'İSG / Depo Yetkilisi') + '</div><div class="sig-box">Islak İmza</div><div class="sig-meta">Tarih: ...... / ...... / 20......</div></td>' +
-        '<td><div class="sig-role">TESLİM ALAN (OPERATÖR)</div><div class="sig-name">' + escHtml_(card.name || '') + '</div><div class="sig-box">Ad Soyad &amp; Islak İmza</div><div class="sig-meta">Tarih: ...... / ...... / 20......</div></td>' +
+        '<td><div class="sig-role">TESLİM EDEN (İSG / DEPO YETKİLİSİ)</div><div class="sig-name">' + escHtml_(card.issuer || issuerName || 'İSG / Depo Yetkilisi') + '</div><div class="sig-box"' + (signed ? ' style="padding-top:24px;color:#475569;font-size:10.5px"' : '') + '>' + (signed ? 'Sistem üzerinden düzenlendi' : 'Islak İmza') + '</div><div class="sig-meta">' + (signed ? ('Tarih: ' + escHtml_(fmtTrDateTime_(card.signedAt))) : 'Tarih: ...... / ...... / 20......') + '</div></td>' +
+        '<td><div class="sig-role">TESLİM ALAN (OPERATÖR)</div><div class="sig-name">' + escHtml_(card.name || '') + '</div><div class="sig-box"' + (signed ? ' style="padding-top:4px"' : '') + '>' + sigBoxHtml + '</div><div class="sig-meta">' + (signed ? ('Dijital İmza &amp; PIN Doğrulandı · ' + escHtml_(fmtTrDateTime_(card.signedAt))) : 'Tarih: ...... / ...... / 20......') + '</div></td>' +
       '</tr></table>' +
     '</div>';
   }).join('');
@@ -3217,7 +3253,7 @@ function KURULUM_V8() {
   for (let r = 2; r <= stock.getLastRow(); r++) { if (stock.getRange(r, idCol).getValue()) setStockFormulas_(stock, r); }
   ['BİRİM FİYAT','TOPLAM FİYAT'].forEach(n => { const c = headerCol_(CFG.sheets.stock, [n]); if (c && stock.getMaxRows() > 1) stock.getRange(2, c, stock.getMaxRows() - 1, 1).setNumberFormat('#,##0.00'); });
   sessionSecret_();
-  return 'V8.9.0-SIPARIS-SIL hazır.';
+  return 'V8.9.1-KKD-IMZA hazır.';
 }
 function KURULUM_V8_7() { return KURULUM_V8(); }
 function KURULUM_V7() { return KURULUM_V8(); }
@@ -3634,7 +3670,7 @@ function loadBootCache(role){
  try{
   const raw=JSON.parse(localStorage.getItem(bootCacheKey(role))||'null');
   if(!raw||raw.url!==(state.directUrl||'')||!raw.data||!Array.isArray(raw.data.stock))return null;
-  if(!['V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(raw.data.apiVersion)||!Object.keys(raw.data.lists?.machineCostCenters||{}).length)return null;
+  if(!['V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA'].includes(raw.data.apiVersion)||!Object.keys(raw.data.lists?.machineCostCenters||{}).length)return null;
   if(Date.now()-(raw.ts||0)>30*60*1000)return null;
   if(Array.isArray(raw.data.orders))raw.data.orders=mergeOrdersWithLocal(raw.data.orders,false);
   return raw.data;
@@ -3646,7 +3682,7 @@ function saveBootCache(role,data){
 }
 async function demoApi(action,p={}){
  await new Promise(r=>setTimeout(r,90));
- if(action==='health')return{service:'DEMO',time:today(),apiVersion:'V8.9.0-SIPARIS-SIL'};
+ if(action==='health')return{service:'DEMO',time:today(),apiVersion:'V8.9.1-KKD-IMZA'};
  if(action==='auth'){
   const clean=String(p.pin||'').replace(/\s+/g,'').trim();
   const u=DEMO.users.find(x=>x.pin===clean&&x.active);if(!u)throw Error('Demo modunda geçersiz PIN (Depo Paneli Demo: 2222, 3333, 4444). Gerçek tablo PIN’iniz için aşağıdan Kurulum ve Ayarlar’ı seçin.');
@@ -3680,7 +3716,7 @@ async function demoApi(action,p={}){
   };
  };
  const isValidSig=s=>typeof s==='string'&&s.length>=12&&/^SIG1:[ML0-9.,\s-]+$/.test(s.trim());
- if(action==='bootstrap')return{user:state.user,stock:visibleStock(),isgStock:DEMO.stock.filter(x=>x.depot==='ISG'),opCabinet:visibleOpCabinet(),approvals:state.user.role==='OP'?[]:visibleApprovals(),recipes:recipes(),ppeForms:visiblePpeForms(),orders:visibleOrders(),movements:DEMO.movements,lists:DEMO.lists,serverTime:today(),apiVersion:'V8.9.0-SIPARIS-SIL'};
+ if(action==='bootstrap')return{user:state.user,stock:visibleStock(),isgStock:DEMO.stock.filter(x=>x.depot==='ISG'),opCabinet:visibleOpCabinet(),approvals:state.user.role==='OP'?[]:visibleApprovals(),recipes:recipes(),ppeForms:visiblePpeForms(),orders:visibleOrders(),movements:DEMO.movements,lists:DEMO.lists,serverTime:today(),apiVersion:'V8.9.1-KKD-IMZA'};
  if(action==='opCabinetData')return visibleOpCabinet();
  if(action==='opCabinetMinSave'){
   if(!['ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('OP Dolap malzeme ve minimum ayarlama yetkiniz yok.');
@@ -3786,6 +3822,19 @@ async function demoApi(action,p={}){
   f.items.forEach(it=>{const x=DEMO.stock.find(i=>i.id===it.itemId);x.stock-=it.qty;x.outgoing+=it.qty;const eid=uid('CIK');it.exitId=eid;DEMO.movements.unshift({id:eid,date:t,person:f.operator,itemId:x.id,code:x.code,name:x.name,depot:'ISG',qty:it.qty,unit:x.unit,machine:'PERSONEL KKD',source:'KKD_ZIMMET'});});
   f.status='İMZALANDI';f.signature=p.signature.trim();f.signedAt=t;f.legalText=KKD_LEGAL_TEXT;
   return{formNo:f.formNo,status:f.status,signedAt:t};
+ }
+ if(action==='ppeUsageSign'){
+  const op=String(p.operator||'').trim();if(!op)throw Error('Personel adı belirtilmelidir.');
+  if(state.user.role==='OP'){if(norm(op)!==norm(state.user.name))throw Error('Yalnızca kendi KKD tutanağınızı imzalayabilirsiniz.');}
+  else{const cleanPin=String(p.operatorPin||'').replace(/\s+/g,'').trim();const opUser=DEMO.users.find(u=>norm(u.name)===norm(op)&&u.pin===cleanPin&&u.active);if(!opUser)throw Error('Personel PIN doğrulaması başarısız ('+op+').');}
+  if(!p.accepted)throw Error('6331 sayılı İSG Kanunu beyanını onaylamanız gerekir.');
+  if(!isValidSig(p.signature))throw Error('Lütfen imza alanına geçerli bir imza çizin.');
+  const rangeLabel=String(p.rangeLabel||'Son 30 Gün').trim(), rangeKey=String(p.rangeKey||'').trim();
+  const formNo=uid('KKD-TUT'), t=today(), sig=p.signature.trim();
+  const note=`Dönem Kullanım Tutanağı · ${rangeLabel}${rangeKey?` [${rangeKey}]`:''}`;
+  const items=(Array.isArray(p.items)&&p.items.length?p.items:[{itemId:'KKD-DONEM',code:'DONEM',name:`KKD Dönem Kullanım Tutanağı (${rangeLabel})`,qty:1,unit:'AD'}]).map(it=>({itemId:it.itemId||'KKD-DONEM',code:it.code||'—',name:it.name||'KKD Ekipmanı',qty:Number(it.qty)||1,unit:it.unit||'AD',exitId:'DONEM_TUTANAK'}));
+  DEMO.ppeForms.unshift({formNo,date:t,operator:op,issuer:state.user.name,status:'İMZALANDI',legalText:KKD_LEGAL_TEXT,signature:sig,signedAt:t,note,totalQty:items.reduce((s,i)=>s+i.qty,0),items});
+  return{formNo,operator:op,issuer:state.user.name,status:'İMZALANDI',signature:sig,signedAt:t,rangeKey,rangeLabel,note};
  }
  if(action==='checkout'){
   let x=DEMO.stock.find(i=>i.id===p.itemId||i.code===p.code);
@@ -4804,7 +4853,7 @@ async function submitItemDelete(){
 }
 
 function renderMovements(){const q=norm(state.movQuery||'');const rows=(state.data.movements||[]).filter(x=>(state.user.role==='YONETICI'||(state.user.role==='MEK_ADMIN'&&x.depot==='MEKANIK')||(state.user.role==='ISG_ADMIN'&&x.depot==='ISG'))&&(!q||norm([x.person,x.name,x.code,x.machine,x.source,x.depot].join(' ')).includes(q))).slice(0,200);$('#content').innerHTML=`<section class="panel table-panel print-area"><div class="toolbar"><div class="search">${ic('search','ic-sm')}<input id="movSearch" placeholder="Personel, malzeme, parça kodu, makine veya kaynak ara..." value="${esc(state.movQuery||'')}"></div><span class="meta-inline">${rows.length} kayıt</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Tarih</th><th>Çıkış Yapan</th><th>Malzeme</th><th>Depo</th><th>Makine / Bölüm</th><th class="num-col">Miktar</th><th>Kaynak</th></tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td class="num">${fmt(x.date)}</td><td><b>${esc(x.person)}</b></td><td><b>${esc(x.name)}</b><small class="mono">${esc(x.code)}</small></td><td><span class="depot ${x.depot.toLowerCase()}">${x.depot==='ISG'?'İSG':'Mekanik'}</span></td><td>${esc(x.machine)}</td><td class="big num-col">${num(x.qty)} <small>${esc(x.unit)}</small></td><td><span class="badge neutral">${esc(x.source)}</span></td></tr>`).join(''):'<tr><td colspan="7"><div class="empty">Kriterlere uyan hareket kaydı bulunamadı.</div></td></tr>'}</tbody></table></div></section>`;}
-function renderApprovals(){const rows=[...(state.data.approvals||[])].map(x=>({...x,_st:approvalStatus(x),_dep:(norm(x.depot)==='ISG'||/ISG|KKD/.test(norm((x.machine||'')+' '+(x.itemId||''))))?'ISG':'MEKANIK'})).sort((a,b)=>(a._st==='BEKLIYOR'?0:1)-(b._st==='BEKLIYOR'?0:1));const oldGas=state.mode!=='demo'&&!['V8.7-ONAY2','V8.7-KKD','V8.8-SIPARIS','V8.8.1-MALIYET','V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD'].includes(state.data?.apiVersion);$('#content').innerHTML=`${oldGas?`<div class="approval-warning" style="margin-bottom:16px"><b>${ic('alert','ic-sm')}</b><p><b>Google Apps Script (Kod.gs) eski sürümde çalışıyor!</b> Yeni kayıtların <b>ONAY_HAVUZU</b> tablosuna eksiksiz yazılması için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs</b>’yi kopyalayın, Apps Script’e yapıştırıp kaydedin ve <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> adımlarını uygulayın (URL değişmez).</p></div>`:''}<section class="approval-kpis">${kpi('Bekleyen',rows.filter(x=>x._st==='BEKLIYOR').length,'Depocu veya yönetici kararı bekleyen','clock','orange')}${kpi('Onaylanan',rows.filter(x=>x._st==='ONAYLANDI').length,'Stoktan düşülen talepler','checkCircle','green')}${kpi('Reddedilen',rows.filter(x=>x._st==='REDDEDILDI').length,'Stok değişmeyen talepler','close','red')}</section><section class="panel"><div class="panel-head"><div><h2>Depocu / Yönetici Onay Havuzu</h2><p>Depo onayı gereken veya açık bakım kaydı bulunmayan çıkış talepleri</p></div><span class="meta-inline">${rows.length} talep</span></div><div class="approval-list">${rows.length?rows.map(x=>`<article><div class="approval-id"><span>${esc(x.id||'—')}</span><small>${x.date?fmt(x.date):'Tarih yok'}</small><span class="depot ${x._dep.toLowerCase()}">${x._dep==='ISG'?'İSG':'Mekanik'}</span>${x.depotApproval?'<span class="badge warning">Depo Onayı</span>':''}</div><div><b>${esc(x.name||'Eksik Talep Kaydı')}</b><p>${x.code?`<span class="mono">${esc(x.code)}</span> · `:''}${esc(x.machine||'—')}${x.qty?` · <strong>${num(x.qty)} ${esc(x.unit||'AD')}</strong>`:''}</p><small>${esc(x.requester||'Operatör yok')} — ${esc(x.reason||'')}</small></div><span class="badge ${x._st==='BEKLIYOR'?'warning':x._st==='ONAYLANDI'?'success':'danger'}">${esc(x._st)}</span>${x._st==='BEKLIYOR'?`<div class="approval-buttons"><button class="btn reject" data-approval="REDDET" data-id="${esc(x.id)}">${x.incomplete?'Reddet / Kapat':'Reddet'}</button>${x.incomplete?'':`<button class="btn approve" data-approval="ONAYLA" data-id="${esc(x.id)}">Onayla</button>`}</div>`:''}</article>`).join(''):'<div class="empty">Onay havuzunda bekleyen veya sonuçlanmış talep yok.</div>'}</div></section>`;}
+function renderApprovals(){const rows=[...(state.data.approvals||[])].map(x=>({...x,_st:approvalStatus(x),_dep:(norm(x.depot)==='ISG'||/ISG|KKD/.test(norm((x.machine||'')+' '+(x.itemId||''))))?'ISG':'MEKANIK'})).sort((a,b)=>(a._st==='BEKLIYOR'?0:1)-(b._st==='BEKLIYOR'?0:1));const oldGas=state.mode!=='demo'&&!['V8.7-ONAY2','V8.7-KKD','V8.8-SIPARIS','V8.8.1-MALIYET','V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA'].includes(state.data?.apiVersion);$('#content').innerHTML=`${oldGas?`<div class="approval-warning" style="margin-bottom:16px"><b>${ic('alert','ic-sm')}</b><p><b>Google Apps Script (Kod.gs) eski sürümde çalışıyor!</b> Yeni kayıtların <b>ONAY_HAVUZU</b> tablosuna eksiksiz yazılması için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs</b>’yi kopyalayın, Apps Script’e yapıştırıp kaydedin ve <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> adımlarını uygulayın (URL değişmez).</p></div>`:''}<section class="approval-kpis">${kpi('Bekleyen',rows.filter(x=>x._st==='BEKLIYOR').length,'Depocu veya yönetici kararı bekleyen','clock','orange')}${kpi('Onaylanan',rows.filter(x=>x._st==='ONAYLANDI').length,'Stoktan düşülen talepler','checkCircle','green')}${kpi('Reddedilen',rows.filter(x=>x._st==='REDDEDILDI').length,'Stok değişmeyen talepler','close','red')}</section><section class="panel"><div class="panel-head"><div><h2>Depocu / Yönetici Onay Havuzu</h2><p>Depo onayı gereken veya açık bakım kaydı bulunmayan çıkış talepleri</p></div><span class="meta-inline">${rows.length} talep</span></div><div class="approval-list">${rows.length?rows.map(x=>`<article><div class="approval-id"><span>${esc(x.id||'—')}</span><small>${x.date?fmt(x.date):'Tarih yok'}</small><span class="depot ${x._dep.toLowerCase()}">${x._dep==='ISG'?'İSG':'Mekanik'}</span>${x.depotApproval?'<span class="badge warning">Depo Onayı</span>':''}</div><div><b>${esc(x.name||'Eksik Talep Kaydı')}</b><p>${x.code?`<span class="mono">${esc(x.code)}</span> · `:''}${esc(x.machine||'—')}${x.qty?` · <strong>${num(x.qty)} ${esc(x.unit||'AD')}</strong>`:''}</p><small>${esc(x.requester||'Operatör yok')} — ${esc(x.reason||'')}</small></div><span class="badge ${x._st==='BEKLIYOR'?'warning':x._st==='ONAYLANDI'?'success':'danger'}">${esc(x._st)}</span>${x._st==='BEKLIYOR'?`<div class="approval-buttons"><button class="btn reject" data-approval="REDDET" data-id="${esc(x.id)}">${x.incomplete?'Reddet / Kapat':'Reddet'}</button>${x.incomplete?'':`<button class="btn approve" data-approval="ONAYLA" data-id="${esc(x.id)}">Onayla</button>`}</div>`:''}</article>`).join(''):'<div class="empty">Onay havuzunda bekleyen veya sonuçlanmış talep yok.</div>'}</div></section>`;}
 
 const RECIPE_PERIODS=['AYLIK','3 AYLIK','6 AYLIK','YILLIK'];
 function isAllRecipePeriods(period){return norm(period)==='TUMU';}
@@ -4959,20 +5008,61 @@ function ppeUsageSummaryText(card){
  if(card?.summary?.length)return card.summary.map(s=>`${s.name} (${num(s.qty)} ${s.unit||'AD'})`).join(' · ');
  return (card?.items||[]).join(' · ')||'—';
 }
-function ppeUsageDocHtml(card,rangeLabel='Son 30 Gün'){
+function loadPpeUsageSigs(){try{const o=JSON.parse(localStorage.getItem('depo.ppeUsageSigs')||'{}');return o&&typeof o==='object'?o:{};}catch{return{};}}
+function savePpeUsageSig(rec){
+ if(!rec||!rec.operator||!rec.signature)return;
+ const key=`${norm(rec.operator)}||${rec.rangeKey||currentPpeRangeKey()}`;
+ const map=loadPpeUsageSigs();
+ map[key]={formNo:rec.formNo||'',operator:rec.operator,issuer:rec.issuer||state.user?.name||'',rangeKey:rec.rangeKey||currentPpeRangeKey(),rangeLabel:rec.rangeLabel||currentPpeRangeLabel(),signature:rec.signature,signedAt:rec.signedAt||new Date().toISOString()};
+ try{localStorage.setItem('depo.ppeUsageSigs',JSON.stringify(map));}catch{}
+}
+function currentPpeRangeKey(){return state.ppe?._key||`${state.ppeRange||'30d'}|${state.ppeStart||''}|${state.ppeEnd||''}`;}
+function currentPpeRangeLabel(){return state.ppe?.rangeLabel||PPE_RANGE_LABELS[state.ppeRange]||'Son 30 Gün';}
+function getPpeUsageSig(operatorName,rangeKey=currentPpeRangeKey(),rangeLabel=currentPpeRangeLabel()){
+ const opK=norm(operatorName);if(!opK)return null;
+ const forms=(state.data?.ppeForms||[]).filter(f=>f.status==='İMZALANDI'&&norm(f.operator)===opK&&f.signature&&(String(f.formNo||'').startsWith('KKD-TUT')||(f.items||[]).some(it=>it.exitId==='DONEM_TUTANAK')));
+ const serverMatch=forms.find(f=>(rangeKey&&String(f.note||'').includes(`[${rangeKey}]`))||(rangeLabel&&norm(f.note||'').includes(norm(rangeLabel))));
+ const localMatch=loadPpeUsageSigs()[`${opK}||${rangeKey}`]||null;
+ if(serverMatch&&localMatch){return +new Date(localMatch.signedAt||0)>+new Date(serverMatch.signedAt||0)?localMatch:{formNo:serverMatch.formNo,operator:serverMatch.operator,issuer:serverMatch.issuer,rangeKey,rangeLabel,signature:serverMatch.signature,signedAt:serverMatch.signedAt||serverMatch.date};}
+ if(serverMatch)return{formNo:serverMatch.formNo,operator:serverMatch.operator,issuer:serverMatch.issuer,rangeKey,rangeLabel,signature:serverMatch.signature,signedAt:serverMatch.signedAt||serverMatch.date};
+ return localMatch;
+}
+async function localPpeUsageSignFallback(p={}){
+ const op=String(p.operator||'').trim();if(!op)throw Error('Personel adı belirtilmelidir.');
+ if(!p.accepted)throw Error('6331 sayılı İSG Kanunu teslim ve kullanım beyanını onaylamanız gerekir.');
+ const sig=String(p.signature||'').trim();
+ if(sig.length<12||!/^SIG1:[ML0-9.,\s-]+$/.test(sig))throw Error('Lütfen imza alanına geçerli bir imza çizin.');
+ if(state.user?.role==='OP'){
+  if(norm(op)!==norm(state.user.name))throw Error('Yalnızca kendi KKD tutanağınızı imzalayabilirsiniz.');
+ }else{
+  const cleanPin=String(p.operatorPin||'').replace(/\s+/g,'').trim();
+  if(!cleanPin)throw Error('Personel PIN şifresi zorunludur.');
+  let authRes=null;
+  try{authRes=await api('auth',{pin:cleanPin,client:'QR'},'');}catch{throw Error('Personel PIN doğrulaması başarısız ('+op+').');}
+  if(!authRes?.user||norm(authRes.user.name)!==norm(op))throw Error('Girilen PIN şifresi '+op+' personeline ait değil.');
+ }
+ const formNo=uid('KKD-TUT'), t=new Date().toISOString();
+ const rangeLabel=String(p.rangeLabel||currentPpeRangeLabel()).trim();
+ const rangeKey=String(p.rangeKey||currentPpeRangeKey()).trim();
+ const note=`Dönem Kullanım Tutanağı · ${rangeLabel}${rangeKey?` [${rangeKey}]`:''}`;
+ return{formNo,operator:op,issuer:state.user?.name||'',status:'İMZALANDI',signature:sig,signedAt:t,rangeKey,rangeLabel,note,_localOnly:true};
+}
+function ppeUsageDocHtml(card,rangeLabel='Son 30 Gün',sigRec=null){
  const todayStr=fmt(new Date().toISOString());
  const records=card.records||[];
  const summary=card.summary||[];
- const issuerName=state.user?.role==='OP'?'İSG / Depo Yetkilisi':(state.user?.name||'İSG / Depo Yetkilisi');
+ const sig=sigRec||getPpeUsageSig(card.name,currentPpeRangeKey(),rangeLabel);
+ const signed=!!(sig&&sig.signature);
+ const issuerName=(signed&&sig.issuer)?sig.issuer:(state.user?.role==='OP'?'İSG / Depo Yetkilisi':(state.user?.name||'İSG / Depo Yetkilisi'));
  const rowsHtml=records.length
-  ? records.map((r,i)=>`<tr><td>${i+1}</td><td class="num">${fmt(r.date)}</td><td class="mono">${esc(r.code||'—')}</td><td><b>${esc(r.name)}</b></td><td class="num-col"><b>${num(r.qty)} ${esc(r.unit||'AD')}</b></td><td class="wet-cell"></td></tr>`).join('')
+  ? records.map((r,i)=>`<tr><td>${i+1}</td><td class="num">${fmt(r.date)}</td><td class="mono">${esc(r.code||'—')}</td><td><b>${esc(r.name)}</b></td><td class="num-col"><b>${num(r.qty)} ${esc(r.unit||'AD')}</b></td><td class="wet-cell" ${signed?'style="text-align:center;color:#15803d;font-size:11px;font-weight:700"':''}>${signed?'✓ Dijital İmzalı':''}</td></tr>`).join('')
   : (card.items?.length
-    ? card.items.map((name,i)=>`<tr><td>${i+1}</td><td class="num">${card.last?fmt(card.last):'—'}</td><td class="mono">—</td><td><b>${esc(name)}</b></td><td class="num-col">—</td><td class="wet-cell"></td></tr>`).join('')
+    ? card.items.map((name,i)=>`<tr><td>${i+1}</td><td class="num">${card.last?fmt(card.last):'—'}</td><td class="mono">—</td><td><b>${esc(name)}</b></td><td class="num-col">—</td><td class="wet-cell" ${signed?'style="text-align:center;color:#15803d;font-size:11px;font-weight:700"':''}>${signed?'✓ Dijital İmzalı':''}</td></tr>`).join('')
     : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px">Seçili dönemde kayıtlı KKD teslim hareketi bulunmamaktadır.</td></tr>`);
  return`<div class="ppe-doc-page"><div class="ppe-doc">
   <div class="ppe-doc-head">
    <div><h4>KİŞİSEL KORUYUCU DONANIM (KKD) KULLANIM VE TESLİM TUTANAĞI</h4><p>6331 Sayılı İş Sağlığı ve Güvenliği Kanunu · Kişisel Koruyucu Donanım Yönetmeliği</p></div>
-   <div class="ppe-doc-no"><b>${esc(rangeLabel)}</b><small>Belge Tarihi: ${todayStr}</small></div>
+   <div class="ppe-doc-no"><b>${esc(rangeLabel)}</b>${signed?`<small style="color:#15803d;font-weight:700">İMZALI TUTANAK${sig.formNo?` · ${esc(sig.formNo)}`:''}</small>`:''}<small>Belge Tarihi: ${todayStr}</small></div>
   </div>
   <div class="ppe-doc-meta">
    <div><span>Teslim Alan (Operatör)</span><b>${esc(card.name)}</b></div>
@@ -4991,28 +5081,87 @@ function ppeUsageDocHtml(card,rangeLabel='Son 30 Gün'){
   <div class="ppe-doc-sigs">
    <div class="ppe-doc-sigbox">
     <div><small>Teslim Eden (İSG / Depo Yetkilisi)</small><b>${esc(issuerName)}</b></div>
-    <div class="ppe-sig-preview wet-space">Islak İmza</div>
-    <div class="ppe-doc-sigmeta">Tarih: ...... / ...... / 20......</div>
+    ${signed?`<div class="ppe-sig-preview"><span style="font-size:12px;color:#475569">Sistem üzerinden düzenlendi</span></div><div class="ppe-doc-sigmeta">Tarih: ${fmt(sig.signedAt)}</div>`:`<div class="ppe-sig-preview wet-space">Islak İmza</div><div class="ppe-doc-sigmeta">Tarih: ...... / ...... / 20......</div>`}
    </div>
    <div class="ppe-doc-sigbox">
     <div><small>Teslim Alan (Operatör)</small><b>${esc(card.name)}</b></div>
-    <div class="ppe-sig-preview wet-space">Ad Soyad &amp; Islak İmza</div>
-    <div class="ppe-doc-sigmeta">Tarih: ...... / ...... / 20......</div>
+    ${signed?`<div class="ppe-sig-preview">${renderSigSvg(sig.signature)}</div><div class="ppe-doc-sigmeta">Dijital İmza &amp; PIN Doğrulandı · ${fmt(sig.signedAt)}</div>`:`<div class="ppe-sig-preview wet-space">Ad Soyad &amp; Islak İmza</div><div class="ppe-doc-sigmeta">Tarih: ...... / ...... / 20......</div>`}
    </div>
   </div>
  </div></div>`;
 }
-function ppeOperatorReportModal(operatorName){
+function ppeOperatorReportModal(operatorName,initialMode=''){
  const card=resolveOperatorUsageCard(operatorName);
- const rangeLabel=state.ppe?.rangeLabel||PPE_RANGE_LABELS[state.ppeRange]||'Son 30 Gün';
- const canMail=state.user?.role!=='OP';
- modal(`KKD Kullanım ve İmza Tutanağı · ${card.name}`,`<div class="notice" style="margin-bottom:14px"><b>PDF / Yazdırma:</b> Aşağıdaki tutanağı <b>PDF Kaydet / A4 Yazdır</b> butonuyla PDF olarak indirebilir, <b>PDF Mail Gönder</b> ile e-posta gönderebilir veya yazıcıdan çıktı alıp <b>${esc(card.name)}</b> personeline ıslak imza attırabilirsiniz.</div>${ppeUsageDocHtml(card,rangeLabel)}`,`<button class="btn ghost" data-close>Kapat</button>${canMail?`<button class="btn ghost" data-ppe-usage-email="${esc(card.name)}">${ic('mail','ic-sm')} PDF Mail Gönder</button>`:''}<button class="btn primary" data-ppe-usage-print="${esc(card.name)}">${ic('print','ic-sm')} PDF Kaydet / A4 Yazdır</button>`);
+ const rangeLabel=currentPpeRangeLabel(), rangeKey=currentPpeRangeKey();
+ const sigRec=getPpeUsageSig(card.name,rangeKey,rangeLabel);
+ const isOp=state.user?.role==='OP', canMail=!isOp;
+ const openSignNow=initialMode==='sign';
+ const topSection=(sigRec&&!openSignNow)
+  ? `<div class="rule-note ok" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div><b>✓ Dijital İmzalı Tutanak</b><span><b>${esc(card.name)}</b> tarafından PIN doğrulaması ile <b>${fmt(sigRec.signedAt)}</b> tarihinde canlı imzalandı. İmzalı halini PDF olarak indirebilir veya mail gönderebilirsiniz.</span></div>
+      <button type="button" class="btn ghost sm" data-action="ppe-usage-resign" data-operator="${esc(card.name)}">${ic('pen','ic-sm')} Yeniden İmzala</button>
+     </div>`
+  : `<div style="margin-bottom:14px">
+      <div class="ppe-mode-toggle" style="margin-bottom:10px">
+       <label><input type="radio" name="ppeUsageSignMode" value="later" ${openSignNow?'':'checked'}><div><b>PDF / Mail ile Sonra İmzalat</b><small>Personel şu an yoksa aşağıdan PDF Mail Gönder veya A4 Yazdır ile paylaşıp daha sonra imzalatabilirsiniz.</small></div></label>
+       <label><input type="radio" name="ppeUsageSignMode" value="now" ${openSignNow?'checked':''}><div><b>Canlı İmza Al (İmza + Şifre)</b><small>Personel şu an yanınızdaysa 6331 beyanı, canlı dijital imza ve kendi PIN şifresiyle hemen imzalatın.</small></div></label>
+      </div>
+      <div id="ppeUsageSignNowBox" ${openSignNow?'':'hidden'} style="border:1px solid var(--border);border-radius:12px;padding:14px;background:var(--surface-soft,#f8fafc);margin-bottom:14px">
+       <label class="legal-check"><input type="checkbox" id="ppeUsageAccept"><span><strong>6331 Sayılı İSG Kanunu · KKD Teslim ve Kullanım Beyanı</strong>${esc(KKD_LEGAL_TEXT)}</span></label>
+       ${sigPadHtml('ppeUsageSigCanvas',false,`Teslim Alan Personel İmzası (${card.name})`)}
+       ${isOp?'':field(`Personel Onay PIN’i (${esc(card.name)})`,'<input id="ppeUsageOpPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">',state.mode==='demo'?'Demo PIN’ler: 1111, 1155, 1166, 1177, 2222, 3333, 4444':'İmzanın personel tarafından atıldığını doğrulamak için kendi PIN şifresi zorunludur.')}
+       <div class="button-row" style="justify-content:flex-end;margin-top:10px">
+        <button type="button" class="btn primary" id="ppeUsageSignBtn" data-action="ppe-usage-sign-submit" data-operator="${esc(card.name)}">${ic('pen','ic-sm')} İmzala ve Tutanağı Onayla</button>
+       </div>
+      </div>
+     </div>`;
+ modal(`KKD Kullanım ve İmza Tutanağı · ${card.name}`,`${topSection}${ppeUsageDocHtml(card,rangeLabel,sigRec)}`,`<button class="btn ghost" data-close>Kapat</button>${canMail?`<button class="btn ghost" data-ppe-usage-email="${esc(card.name)}">${ic('mail','ic-sm')} PDF Mail Gönder</button>`:''}<button class="btn primary" data-ppe-usage-print="${esc(card.name)}">${ic('print','ic-sm')} PDF Kaydet / A4 Yazdır</button>`);
+ if(openSignNow)setTimeout(()=>{activeSigPad=initSigPad($('#ppeUsageSigCanvas'));},40);
+ else activeSigPad=null;
+}
+async function submitPpeUsageSign(operatorName){
+ const op=String(operatorName||'').trim();if(!op)return;
+ if(!$('#ppeUsageAccept')?.checked)return toast('Lütfen 6331 sayılı İSG Kanunu teslim ve kullanım beyanını onaylayın.','error');
+ if(!activeSigPad||activeSigPad.isEmpty())return toast('Lütfen imza alanına imzanızı çizin.','error');
+ const isOp=state.user?.role==='OP';
+ const opPin=isOp?'':String($('#ppeUsageOpPin')?.value||'').replace(/\s+/g,'').trim();
+ if(!isOp&&!opPin){$('#ppeUsageOpPin')?.focus();return toast(`${op} personelinin onay PIN şifresini girin.`,'error');}
+ const card=resolveOperatorUsageCard(op);
+ const rangeLabel=currentPpeRangeLabel(), rangeKey=currentPpeRangeKey();
+ const items=(card.records&&card.records.length)
+  ? card.records.map(r=>({itemId:r.itemId||'KKD-DONEM',code:r.code||'—',name:r.name,qty:Number(r.qty)||1,unit:r.unit||'AD'}))
+  : (card.summary||[]).map(s=>({itemId:'KKD-DONEM',code:'—',name:s.name,qty:Number(s.qty)||1,unit:s.unit||'AD'}));
+ const payload={operator:op,accepted:true,signature:activeSigPad.exportSvgPath(),rangeLabel,rangeKey,items};
+ if(!isOp)payload.operatorPin=opPin;
+ const btn=$('#ppeUsageSignBtn');
+ if(btn){btn.disabled=true;btn.innerHTML='Doğrulanıyor...';}
+ beginSave('Personel PIN doğrulanıyor ve canlı imza kaydediliyor...');
+ try{
+  const res=await api('ppeUsageSign',payload);
+  const rec={formNo:res?.formNo||uid('KKD-TUT'),operator:op,issuer:res?.issuer||state.user?.name||'',rangeKey,rangeLabel,signature:payload.signature,signedAt:res?.signedAt||new Date().toISOString()};
+  savePpeUsageSig(rec);
+  if(!state.data.ppeForms)state.data.ppeForms=[];
+  if(!state.data.ppeForms.some(f=>f.formNo===rec.formNo)){
+   state.data.ppeForms.unshift({formNo:rec.formNo,date:rec.signedAt,operator:op,issuer:rec.issuer,status:'İMZALANDI',legalText:KKD_LEGAL_TEXT,signature:rec.signature,signedAt:rec.signedAt,note:res?.note||`Dönem Kullanım Tutanağı · ${rangeLabel} [${rangeKey}]`,totalQty:items.reduce((s,i)=>s+(Number(i.qty)||0),0),items:items.map(it=>({...it,exitId:'DONEM_TUTANAK'}))});
+  }
+  saveBootCache(state.user?.role,state.data);
+  if(state.page==='ppe')await renderPpe();
+  ppeOperatorReportModal(op);
+  endSave(true,`Canlı imza onaylandı (${rec.formNo}) ✓`);
+  toast(res?._localOnly?`${op} tutanağı PIN doğrulaması ile canlı imzalandı (Google Sheets arşivleme için güncel Kod.gs’yi dağıtın).`:`${op} KKD kullanım tutanağı canlı imzalandı ve arşivlendi (${rec.formNo}).`);
+  if(!res?._localOnly)scheduleBgSync(600);
+ }catch(err){
+  endSave(false,err.message);
+  if(btn){btn.disabled=false;btn.innerHTML=`${ic('pen','ic-sm')} İmzala ve Tutanağı Onayla`;}
+  const pinEl=$('#ppeUsageOpPin');if(pinEl){pinEl.value='';pinEl.focus();}
+  toast(err.message,'error');
+ }
 }
 function printPpeUsagePdf(operatorNames=[]){
  const names=Array.isArray(operatorNames)?operatorNames:[operatorNames];
  const cards=names.filter(Boolean).map(n=>resolveOperatorUsageCard(n));
  if(!cards.length)return toast('Yazdırılacak KKD kullanım kaydı bulunamadı.','error');
- const rangeLabel=state.ppe?.rangeLabel||PPE_RANGE_LABELS[state.ppeRange]||'Son 30 Gün';
+ const rangeLabel=currentPpeRangeLabel();
  const html=cards.map(c=>ppeUsageDocHtml(c,rangeLabel)).join('');
  const safeDate=new Date().toISOString().slice(0,10);
  const title=cards.length===1?`KKD_Kullanim_Tutanagi_${cards[0].name.replace(/\s+/g,'_')}_${safeDate}`:`KKD_Tum_Operatorler_Tutanak_${safeDate}`;
@@ -5023,7 +5172,7 @@ async function renderPpe(){
  const pendingForms=forms.filter(x=>x.status==='İMZA BEKLİYOR');
  const signedForms=forms.filter(x=>x.status==='İMZALANDI');
  const totalSignedQty=signedForms.reduce((s,x)=>s+(Number(x.totalQty)||0),0);
- const oldGas=state.mode!=='demo'&&!['V8.7-KKD','V8.8-SIPARIS','V8.8.1-MALIYET','V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.7-KKD','V8.8-SIPARIS','V8.8.1-MALIYET','V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA'].includes(state.data?.apiVersion);
  if(isOp){
   const selfCard=buildPpeFromMovements(state.data?.movements||[],[state.user.name],'all',null,'','',state.data?.opCabinet?.history||[]).cards[0]||{name:state.user.name,count:0,total:0,summary:[],records:[]};
   $('#content').innerHTML=`
@@ -5120,15 +5269,15 @@ async function renderPpe(){
     <div><h2>Personel Bazlı KKD Kullanım Raporu &amp; PDF İmza Formları</h2><p>Her personelin teslim aldığı tüm KKD’leri çıkarın, A4 PDF çıktısı alın veya mail gönderin</p></div>
     ${usedCards.length?`<div class="button-row" style="gap:8px"><button class="btn ghost sm" data-action="ppe-email-all-usage">${ic('mail','ic-sm')} Tümünü PDF Mail Gönder</button><button class="btn primary sm" data-action="ppe-print-all-usage">${ic('print','ic-sm')} Tüm Personelleri PDF Yazdır (${usedCards.length} Sayfa)</button></div>`:''}
    </div>
-   <div class="table-scroll"><table class="data-table"><thead><tr><th>Personel</th><th class="num-col">Teslim</th><th class="num-col">Toplam Miktar</th><th>Kullanılan KKD Ekipmanları</th><th>Son Teslim</th><th>Durum</th><th class="num-col">PDF / İmza Formu</th></tr></thead><tbody>${visibleCards.length?visibleCards.map(x=>`<tr>
+   <div class="table-scroll"><table class="data-table"><thead><tr><th>Personel</th><th class="num-col">Teslim</th><th class="num-col">Toplam Miktar</th><th>Kullanılan KKD Ekipmanları</th><th>Son Teslim</th><th>Durum</th><th class="num-col">PDF / İmza Formu</th></tr></thead><tbody>${visibleCards.length?visibleCards.map(x=>{const uSig=x.count?getPpeUsageSig(x.name,currentPpeRangeKey(),rangeLabel):null;return`<tr>
     <td><b>${esc(x.name)}</b></td>
     <td class="big num-col">${x.count}</td>
     <td class="big num-col">${num(x.total)}</td>
     <td>${esc(ppeUsageSummaryText(x))}</td>
     <td class="num">${x.last?fmt(x.last):'—'}</td>
-    <td><span class="badge ${x.count?'success':'danger'}">${x.count?'Kullandı':'Hareket Yok'}</span></td>
+    <td>${uSig?`<span class="badge success">İmzalı ✓</span>`:`<span class="badge ${x.count?'success':'danger'}">${x.count?'Kullandı':'Hareket Yok'}</span>`}</td>
     <td class="num-col"><div class="ppe-row-actions">${x.count?`<button class="btn primary sm" data-ppe-usage-doc="${esc(x.name)}">${ic('fileCheck','ic-sm')} PDF / İmza Formu</button><button class="btn ghost sm" data-ppe-usage-email="${esc(x.name)}" title="PDF Mail Gönder">${ic('mail','ic-sm')}</button><button class="btn ghost sm" data-ppe-usage-print="${esc(x.name)}" title="Doğrudan A4 Yazdır / PDF">${ic('print','ic-sm')}</button>`:`<button class="btn ghost sm" data-ppe-give="${esc(x.name)}">${ic('pen','ic-sm')} KKD Ver</button>`}</div></td>
-   </tr>`).join(''):'<tr><td colspan="7"><div class="empty">Arama kriterine uyan personel bulunamadı.</div></td></tr>'}</tbody></table></div>
+   </tr>`;}).join(''):'<tr><td colspan="7"><div class="empty">Arama kriterine uyan personel bulunamadı.</div></td></tr>'}</tbody></table></div>
   </section>
   <section class="panel"><div class="panel-head"><div><h2>Seçili Dönemde KKD Çekmeyen Personel</h2><p>${esc(rangeLabel)} içinde İSG çıkış kaydı bulunmayan aktif personel</p></div><span class="badge ${p.none.length?'danger':'success'}">${p.none.length} kişi</span></div><div class="alert-cards">${p.none.length?p.none.map(x=>`<article><div class="alert-card-main"><span>${ic('alert','ic-sm')}</span><div><b>${esc(x.name)}</b><p>Seçili dönemde KKD hareketi yok</p></div></div><button class="btn ghost sm" data-ppe-give="${esc(x.name)}">${ic('pen','ic-sm')} KKD Ver</button></article>`).join(''):'<div class="empty good">Tüm aktif personelin seçili dönemde KKD hareketi mevcut.</div>'}</div></section>`;
 }
@@ -6083,7 +6232,7 @@ function openOrderEmailModal(order){
    <div class="form-span-2">${field('Konu *',`<input id="ordMailSubj" type="text" value="${esc(defaultSubj)}" required>`)}</div>
    <div class="form-span-2">${field('Mesaj',`<textarea id="ordMailMsg" rows="4" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit">${esc(defaultMsg)}</textarea>`)}</div>
   </form>
-  ${state.mode!=='demo'&&!['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion)?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.0-SIPARIS-SIL)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
+  ${state.mode!=='demo'&&!['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA'].includes(state.data?.apiVersion)?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.1-KKD-IMZA)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
  `,`
   <button type="button" class="btn ghost" data-close>Vazgeç</button>
   <button type="button" class="btn ghost" data-action="order-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
@@ -6146,22 +6295,27 @@ function openPpeFormEmailModal(formNo){
 }
 function openPpeUsageEmailModal(operatorNames){
  const names=(Array.isArray(operatorNames)?operatorNames:[operatorNames]).filter(Boolean);
- const cards=names.map(n=>resolveOperatorUsageCard(n));
+ const rangeLabel=currentPpeRangeLabel(), rangeKey=currentPpeRangeKey();
+ const cards=names.map(n=>{
+  const c=resolveOperatorUsageCard(n);
+  const sig=getPpeUsageSig(c.name,rangeKey,rangeLabel);
+  return sig?{...c,formNo:sig.formNo||'',issuer:sig.issuer||'',signedAt:sig.signedAt||'',signature:sig.signature||''}:c;
+ });
  if(!cards.length)return toast('Mail gönderilecek KKD kullanım kaydı bulunamadı.','error');
- const rangeLabel=state.ppe?.rangeLabel||PPE_RANGE_LABELS[state.ppeRange]||'Son 30 Gün';
  const issuerName=state.user?.role==='OP'?'İSG / Depo Yetkilisi':(state.user?.name||'İSG / Depo Yetkilisi');
  const safeDate=new Date().toISOString().slice(0,10);
  const single=cards.length===1;
  const safeName=single?(norm(cards[0].name).replace(/[^A-Z0-9]+/g,'_').replace(/^_|_$/g,'')||'PERSONEL'):`TUM_PERSONELLER_${cards.length}`;
  const pdfName=`KKD_Kullanim_Tutanagi_${safeName}_${safeDate}.pdf`;
  const totalUnits=cards.reduce((s,c)=>s+(Number(c.total)||0),0);
+ const signedCount=cards.filter(c=>c.signature).length;
  openPpeEmailModal({
   kind:'usage', cards, rangeLabel, issuerName, pdfName,
   title:single?`KKD Kullanım Tutanağı · ${cards[0].name}`:`Toplu KKD Kullanım Tutanağı · ${cards.length} Personel`,
-  subtitle:`Dönem: ${rangeLabel} · Toplam ${num(totalUnits)} adet / çift`,
-  badge:`${cards.length} Sayfa`,
+  subtitle:`Dönem: ${rangeLabel} · Toplam ${num(totalUnits)} adet / çift${signedCount?` · ${signedCount} canlı imzalı`:' · Islak imza için hazır'}`,
+  badge:single?(signedCount?'CANLI İMZALI':'İMZA BEKLİYOR'):`${cards.length} Sayfa`,
   defaultSubj:`KKD Kullanım ve İmza Tutanağı - ${single?cards[0].name:`${cards.length} Personel`} (${rangeLabel})`,
-  defaultMsg:`Merhaba,\n\n${single?`${cards[0].name} personeline`:`${cards.length} personele`} ait ${rangeLabel} dönemi KKD Kullanım ve İmza Tutanağı ekte PDF olarak paylaşılmıştır.`
+  defaultMsg:`Merhaba,\n\n${single?`${cards[0].name} personeline`:`${cards.length} personele`} ait ${rangeLabel} dönemi KKD Kullanım ve İmza Tutanağı ekte PDF olarak paylaşılmıştır.${single&&!signedCount?'\n\nPersonel müsait olduğunda çıktısı alınıp ıslak imza veya sistem üzerinden canlı imza alınabilir.':''}`
  });
 }
 function openPpeEmailModal(ctx){
@@ -6169,7 +6323,7 @@ function openPpeEmailModal(ctx){
  const defs=loadPpeEmailDefaults();
  const initList=parseMailAddresses(defs.to).map(x=>x.toLowerCase());
  const allOn=PRESET_ORDER_EMAILS.every(em=>initList.includes(em.toLowerCase()));
- const oldGas=state.mode!=='demo'&&!['V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA'].includes(state.data?.apiVersion);
  modal('KKD Tutanağını PDF Olarak Mail Gönder',`
   <div class="item-summary" style="margin-bottom:12px">
    <span class="choice-icon blue">${ic('shield')}</span>
@@ -6193,7 +6347,7 @@ function openPpeEmailModal(ctx){
    <div class="form-span-2">${field('Konu *',`<input id="ordMailSubj" type="text" value="${esc(ctx.defaultSubj)}" required>`)}</div>
    <div class="form-span-2">${field('Mesaj',`<textarea id="ordMailMsg" rows="4" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit">${esc(ctx.defaultMsg)}</textarea>`)}</div>
   </form>
-  ${oldGas?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı KKD PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.8.9-DOLAP-KOD)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
+  ${oldGas?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı KKD PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.1-KKD-IMZA)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
  `,`
   <button type="button" class="btn ghost" data-close>Vazgeç</button>
   <button type="button" class="btn ghost" data-action="ppe-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
@@ -6220,7 +6374,11 @@ async function submitPpeEmail(){
   payload.form=ctx.form;
   if(ctx.form?.signature)payload.signaturePngDataUrl=sigToPngDataUrl(ctx.form.signature);
  }else{
-  payload.cards=ctx.cards;
+  payload.cards=(ctx.cards||[]).map(c=>{
+   const out={...c};
+   if(out.signature){out.signaturePngDataUrl=sigToPngDataUrl(out.signature);delete out.signature;}
+   return out;
+  });
   payload.rangeLabel=ctx.rangeLabel;
   payload.issuerName=ctx.issuerName;
  }
@@ -6482,7 +6640,7 @@ function getOpCabinetSummary(){
 }
 function renderOpCabinet(){
  $('#pageActions').innerHTML=pageActionHtml('opCabinet');
- const oldGas=state.mode!=='demo'&&!['V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA'].includes(state.data?.apiVersion);
  const gasWarn=oldGas?`<div class="notice" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>Bilgi:</b> Canlı <code>Kod.gs</code> henüz <b>V8.8.9-DOLAP-KOD</b> sürümüne güncellenmemiş. Dolaplara malzeme kodu ekleme/kaldırma değişikliklerinin Google Sheets’e canlı işlenmesi için <b>Bağlantı</b> sekmesinden güncel <code>Kod.gs</code>’yi dağıtın.</div><button class="btn ghost sm" data-page="connection">Bağlantı / Kod.gs</button></div>`:'';
  if(state.opCabinetSelected){return renderOpCabinetDetail(gasWarn);}
  const summaries=getOpCabinetSummary(), catalog=getOpCabinetCatalog();
@@ -6640,7 +6798,7 @@ function openOpCabinetMinModal(){
   itemId:it.id,code:it.code||it.id,name:it.name,unit:it.unit||'AD',
   min:Math.max(0,Number(it.min)||0),inMainStock:!!it.inMainStock,stock:Math.max(0,Number(it.stock)||0),depot:it.depot||'ISG'
  }));
- const oldGas=state.mode!=='demo'&&!['V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA'].includes(state.data?.apiVersion);
  modal('Dolap Malzemeleri & Ortak Min Limitleri',`
   <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Tüm personel dolaplarında takip edilecek <b>malzeme kodlarını ekleyin veya kaldırın</b> ve ortak minimum stoklarını belirleyin. Değişiklikler tüm OP ve depo sorumlusu dolaplarına uygulanır.</p>
   <div class="opcab-add-box">
@@ -6731,7 +6889,7 @@ async function submitOpCabinetTransfer(){
  }catch(err){endSave(false,err.message);toast(err.message,'error');}
 }
 
-function renderConnection(){const code=$('#gasCode').textContent.trim();const gasOk=state.mode==='demo'||state.data?.apiVersion==='V8.9.0-SIPARIS-SIL';$('#content').innerHTML=`<section class="connection-grid"><article class="panel"><div class="panel-head"><div><h2>Bağlantı Modu</h2><p>GitHub Pages yayınında Doğrudan GAS (/exec), yerel sunucuda /api/gas önerilir</p></div><span class="connection ${state.mode}"><i></i>${state.mode.toUpperCase()}</span></div><div class="mode-cards">${[['proxy','Güvenli /api/gas','GAS adresi ve proxy anahtarı sunucuda gizli kalır; V8 kayıt akışı etkindir.'],['direct','Tek HTML / Doğrudan','GitHub Pages veya tek HTML için Apps Script ALLOW_DIRECT=true ile kullanın.'],['demo','Demo / Yerel','Gerçek tabloya yazmaz; tüm ekranlar test edilir.']].map(([m,t,d])=>`<label class="${state.mode===m?'selected':''}"><input type="radio" name="mode" value="${m}" ${state.mode===m?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>${field('Apps Script /exec adresi',`<input id="directUrl" value="${esc(state.directUrl)}" placeholder="https://script.google.com/macros/s/.../exec">`,'Doğrudan mod dışında tarayıcıya açılmaz.')}<div class="button-row"><button class="btn ghost" data-action="test-connection">Bağlantıyı Test Et</button><button class="btn primary" data-action="save-connection">Ayarları Kaydet</button></div></article><article class="panel"><div class="panel-head"><div><h2>Bağımsız Tek HTML Dosyaları</h2><p>Tam yönetim paneli ve sahaya özel bağımsız QR çıkış terminali</p></div><span class="ic" style="color:var(--orange)">${ic('download','ic-lg')}</span></div><div class="download-card"><b>1. Ana Yönetim Paneli (Tek HTML)</b><p>CSS, JavaScript ve QR üreticisi tek dosyada. Demo veya canlı Google Sheets bağlantısı ile çalışır.</p><button class="btn primary large" data-action="download-html">${ic('download','ic-sm')} Ana Panel HTML İndir</button></div><div class="download-card" style="margin-top:12px"><b>2. Bağımsız Depo QR & Sipariş Terminali (Tek HTML)</b><p>Operatörler (OP) depo sistemine girmeden yalnızca bu terminalden QR okutup stok düşer ve sipariş talebi oluşturur.</p><div class="button-row"><button class="btn primary" data-action="download-qr-terminal">${ic('download','ic-sm')} QR Terminali İndir</button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Terminali Dene</button></div></div><div class="security-list"><p><span>${ic('check','ic-sm')}</span> OP rolü hem arayüzde hem Kod.gs’de depo panelinden engellenir (yalnız QR ve Sipariş)</p><p><span>${ic('check','ic-sm')}</span> PIN yerine imzalı, süreli oturum belirteci kullanılır</p><p><span>${ic('check','ic-sm')}</span> Bağımsız QR terminali <span class="mono">./qr-terminal.html</span> ve <span class="mono">?qr=KOD</span> destekler</p></div></article></section><section class="panel code-panel"><div class="panel-head"><div><h2>Google Apps Script · Kod.gs ${gasOk?'<span class="badge success">Güncel (V8.9.0-SIPARIS-SIL)</span>':'<span class="badge danger">Eski Sürüm Bağlı — Güncelleme Gerekli</span>'}</h2><p>Kodu kopyalayıp Apps Script’te kaydettikten sonra <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> yapın (PDF mail izni için bir kez <code>TEST_MAIL_IZNI</code> çalıştırın).</p></div><button class="btn ghost" data-action="copy-gas">${ic('copy','ic-sm')} Kodu Kopyala</button></div><pre><code>${esc(code)}</code></pre></section>`;}
+function renderConnection(){const code=$('#gasCode').textContent.trim();const gasOk=state.mode==='demo'||state.data?.apiVersion==='V8.9.1-KKD-IMZA';$('#content').innerHTML=`<section class="connection-grid"><article class="panel"><div class="panel-head"><div><h2>Bağlantı Modu</h2><p>GitHub Pages yayınında Doğrudan GAS (/exec), yerel sunucuda /api/gas önerilir</p></div><span class="connection ${state.mode}"><i></i>${state.mode.toUpperCase()}</span></div><div class="mode-cards">${[['proxy','Güvenli /api/gas','GAS adresi ve proxy anahtarı sunucuda gizli kalır; V8 kayıt akışı etkindir.'],['direct','Tek HTML / Doğrudan','GitHub Pages veya tek HTML için Apps Script ALLOW_DIRECT=true ile kullanın.'],['demo','Demo / Yerel','Gerçek tabloya yazmaz; tüm ekranlar test edilir.']].map(([m,t,d])=>`<label class="${state.mode===m?'selected':''}"><input type="radio" name="mode" value="${m}" ${state.mode===m?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>${field('Apps Script /exec adresi',`<input id="directUrl" value="${esc(state.directUrl)}" placeholder="https://script.google.com/macros/s/.../exec">`,'Doğrudan mod dışında tarayıcıya açılmaz.')}<div class="button-row"><button class="btn ghost" data-action="test-connection">Bağlantıyı Test Et</button><button class="btn primary" data-action="save-connection">Ayarları Kaydet</button></div></article><article class="panel"><div class="panel-head"><div><h2>Bağımsız Tek HTML Dosyaları</h2><p>Tam yönetim paneli ve sahaya özel bağımsız QR çıkış terminali</p></div><span class="ic" style="color:var(--orange)">${ic('download','ic-lg')}</span></div><div class="download-card"><b>1. Ana Yönetim Paneli (Tek HTML)</b><p>CSS, JavaScript ve QR üreticisi tek dosyada. Demo veya canlı Google Sheets bağlantısı ile çalışır.</p><button class="btn primary large" data-action="download-html">${ic('download','ic-sm')} Ana Panel HTML İndir</button></div><div class="download-card" style="margin-top:12px"><b>2. Bağımsız Depo QR & Sipariş Terminali (Tek HTML)</b><p>Operatörler (OP) depo sistemine girmeden yalnızca bu terminalden QR okutup stok düşer ve sipariş talebi oluşturur.</p><div class="button-row"><button class="btn primary" data-action="download-qr-terminal">${ic('download','ic-sm')} QR Terminali İndir</button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Terminali Dene</button></div></div><div class="security-list"><p><span>${ic('check','ic-sm')}</span> OP rolü hem arayüzde hem Kod.gs’de depo panelinden engellenir (yalnız QR ve Sipariş)</p><p><span>${ic('check','ic-sm')}</span> PIN yerine imzalı, süreli oturum belirteci kullanılır</p><p><span>${ic('check','ic-sm')}</span> Bağımsız QR terminali <span class="mono">./qr-terminal.html</span> ve <span class="mono">?qr=KOD</span> destekler</p></div></article></section><section class="panel code-panel"><div class="panel-head"><div><h2>Google Apps Script · Kod.gs ${gasOk?'<span class="badge success">Güncel (V8.9.1-KKD-IMZA)</span>':'<span class="badge danger">Eski Sürüm Bağlı — Güncelleme Gerekli</span>'}</h2><p>Kodu kopyalayıp Apps Script’te kaydettikten sonra <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> yapın (PDF mail izni için bir kez <code>TEST_MAIL_IZNI</code> çalıştırın).</p></div><button class="btn ghost" data-action="copy-gas">${ic('copy','ic-sm')} Kodu Kopyala</button></div><pre><code>${esc(code)}</code></pre></section>`;}
 
 let cameraStream=null,cameraTimer=null,cameraCanvas=null,cameraCtx=null;
 async function decodeScannerPhoto(file){
@@ -6993,6 +7151,8 @@ async function actionHandler(e){const page=e.target.closest('[data-page]')?.data
    }catch(x){endSave(false,x.message);toast(x.message,'error');}
    return;
   }
+  if(a==='ppe-usage-sign-submit')return submitPpeUsageSign(btn.dataset.operator);
+  if(a==='ppe-usage-resign')return ppeOperatorReportModal(btn.dataset.operator,'sign');
   if(a==='submit-checkout')return submitCheckout();if(a==='gate-confirm'){const p=JSON.parse($('#modalRoot').dataset.checkout||'{}');return submitCheckout({...p,managerPin:$('#managerPin')?.value});}if(a==='gate-pool'){const p=JSON.parse($('#modalRoot').dataset.checkout||'{}');return submitCheckout({...p,sendApproval:true});}if(a==='cabinet-submit'){const id=$('[name=cabItem]:checked')?.value,qty=Number($('#cabQty')?.value||1),item=getMyCabinetItemsUi().find(x=>norm(x.id)===norm(id));if(!item)return toast('Dolabınızdan bir malzeme seçin.','error');if(!(item.cabQty>0))return toast('Bu malzeme dolabınızda bulunmuyor.','error');if(!(qty>0)||qty>item.cabQty)return toast('Dolabınızda yeterli stok yok. Anlık dolap stoğunuz: '+num(item.cabQty)+' '+(item.unit||'AD'),'error');closeModal();checkoutModal(item,{fromCabinet:true,cabQty:item.cabQty,cabMin:item.cabMin});$('[name=qty]').value=qty;return;}
   if(a==='stock-in'||a==='stock-count'){const id=e.target.closest('[data-id]').dataset.id,item=state.data.stock.find(x=>x.id===id),count=a==='stock-count';modal(count?'Stok Sayımı':'Malzeme Girişi',`<form id="stockOpForm"><div class="item-summary"><div><b>${esc(item.name)}</b><small class="mono">${esc(item.code)}${Number(item.unitPrice)>0?' · Mevcut: '+num(item.unitPrice)+' ₺':''}</small></div><strong>${num(item.stock)} ${esc(item.unit)}</strong></div>${field(count?'Fiili stok':'Giriş miktarı (Adet) *',`<input id="stockValue" type="number" min="${count?'0':'0.01'}" step="0.01" value="${count?item.stock:''}" placeholder="${count?'Fiili stok':'Giriş adedi (zorunlu)'}" required>`)}${count?'':field('Yeni Birim Fiyat (₺) *',`<input id="stockPrice" type="number" min="0.01" step="0.01" value="" placeholder="${Number(item.unitPrice)>0?'Önceki: '+num(item.unitPrice)+' ₺ — yeni fiyat girin':'Yeni birim fiyat (zorunlu)'}" required>`,'Maliyet hesabı için her girişte yeni birim fiyat girilmesi zorunludur.')+field('Kritik Stok (Min) *',`<input id="stockMin" type="number" min="0.01" step="0.01" value="${Number(item.min)>0?item.min:''}" placeholder="Örn: 5 (zorunlu)" required>`,'Kritik stok eşiği 0’dan büyük olmalıdır.')}</form>`,`<button class="btn ghost" data-close>Vazgeç</button><button class="btn primary" data-stock-op="${count?'stockCount':'stockIn'}" data-id="${id}">Kaydet</button>`);return;}
   if(a==='item-save'){
@@ -7210,7 +7370,7 @@ async function actionHandler(e){const page=e.target.closest('[data-page]')?.data
  }
  const ai=e.target.closest('[data-analysis-item]');if(ai)return analysisDetail(ai.dataset.analysisItem);const cg=e.target.closest('[data-cost-group]');if(cg){state.costFilter.group=cg.dataset.costGroup;return renderCosts();}const ck=e.target.closest('[data-cost-key]');if(ck)return costDetailModal(ck.dataset.costKind,ck.dataset.costKey);const q=e.target.closest('[data-qty]');if(q){const i=$('[name=qty]');i.value=Math.max(.01,Number(i.value)+Number(q.dataset.qty));}
 }
-async function changeHandler(e){if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';state.orderDraft.costCenter=cc;if($('#poCostCenter'))$('#poCostCenter').value=cc;return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;return renderStock();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;return renderStock();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;return renderStock();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;return renderStock();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
+async function changeHandler(e){if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';state.orderDraft.costCenter=cc;if($('#poCostCenter'))$('#poCostCenter').value=cc;return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const now=e.target.value==='now',box=$('#ppeUsageSignNowBox');if(box)box.hidden=!now;if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeUsageSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;return renderStock();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;return renderStock();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;return renderStock();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;return renderStock();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
 async function clickStockOp(e){
  const b=e.target.closest('[data-stock-op]');if(!b)return;
  const form=$('#stockOpForm');if(form&&!form.reportValidity())return;
