@@ -2952,7 +2952,7 @@ function opCabinetData_(u) {
       inStock: !!st
     });
   });
-  const isOp = u && u.role === 'OP';
+  const selfOnly = u && (u.role === 'OP' || u.role === 'MEK_ADMIN');
   const stock = opCabinetObjectsSafe_(CFG.sheets.opCabStock).map(o => ({
     operator: s_(o.OPERATOR).trim(),
     itemId: s_(o.MALZEME_ID).trim(),
@@ -2962,7 +2962,7 @@ function opCabinetData_(u) {
     qty: Math.max(0, n_(o.DOLAP_ADET)),
     updatedAt: iso_(o.GUNCELLEME),
     lastAction: s_(o.SON_ISLEM).trim()
-  })).filter(x => x.operator && x.itemId && (!isOp || norm_(x.operator) === norm_(u.name)));
+  })).filter(x => x.operator && x.itemId && (!selfOnly || norm_(x.operator) === norm_(u.name)));
   const history = opCabinetObjectsSafe_(CFG.sheets.opCabMov).map(o => ({
     id: s_(o.KAYIT_NO).trim(),
     date: iso_(o.TARIH),
@@ -2976,17 +2976,17 @@ function opCabinetData_(u) {
     unit: s_(o.BIRIM).trim() || 'AD',
     by: s_(o.YAPAN).trim(),
     note: s_(o.NOT).trim()
-  })).filter(x => x.operator && (!isOp || norm_(x.operator) === norm_(u.name)))
+  })).filter(x => x.operator && (!selfOnly || norm_(x.operator) === norm_(u.name)))
     .sort((a, b) => parseDate_(b.date) - parseDate_(a.date)).slice(0, 250);
   const owners = users_().filter(x => ['OP','MEK_ADMIN','ISG_ADMIN'].indexOf(x.role) >= 0).map(x => ({name: x.name, role: x.role}));
   return {
     items: items, mins: mins, configured: items.length > 0,
     stock: stock, history: history,
-    owners: isOp ? owners.filter(x => norm_(x.name) === norm_(u.name)) : owners
+    owners: selfOnly ? owners.filter(x => norm_(x.name) === norm_(u.name)) : owners
   };
 }
 function opCabinetMinSave_(u, p) {
-  if (['MEK_ADMIN','ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('OP Dolap malzeme ve minimum ayarlama yetkiniz yok.');
+  if (['ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('OP Dolap malzeme ve minimum ayarlama yetkiniz yok.');
   const allStock = stock_();
   const s = ensureHeaders_(CFG.sheets.opCabMin, HEADERS.opCabMin);
   const existing = opCabinetObjectsSafe_(CFG.sheets.opCabMin);
@@ -3074,7 +3074,7 @@ function opCabinetMinSave_(u, p) {
   return { updated: count, opCabinet: opCabinetData_(u) };
 }
 function opCabinetTransfer_(u, p) {
-  if (['MEK_ADMIN','ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('Depo transferi yetkiniz yok.');
+  if (['ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('Depo transferi yetkiniz yok.');
   const operator = String((p && p.operator) || '').trim();
   if (!operator) throw new Error('Operatör seçilmelidir.');
   const reqItems = Array.isArray(p && p.items) ? p.items : [];
@@ -3114,7 +3114,7 @@ function opCabinetTransfer_(u, p) {
   };
 }
 function opCabinetCount_(u, p) {
-  if (['MEK_ADMIN','ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('Dolap sayımı yetkiniz yok.');
+  if (['ISG_ADMIN','YONETICI'].indexOf(u.role) < 0) throw new Error('Dolap sayımı yetkiniz yok.');
   const operator = String((p && p.operator) || '').trim();
   if (!operator) throw new Error('Operatör seçilmelidir.');
   let it = null;
@@ -3286,7 +3286,7 @@ const NAV=[
  ['dashboard','grid','Genel Bakış',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
  ['qr','scan','Operatör QR',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
  ['stock','boxes','Stok Yönetimi',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
- ['opCabinet','shield','OP Dolap',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
+ ['opCabinet','shield','OP Dolap',['ISG_ADMIN','YONETICI']],
  ['orders','fileText','Sipariş Sayfası',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
  ['movements','arrows','Hareketler',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
  ['approvals','checkCircle','Onay Bekleyenler',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
@@ -3570,22 +3570,22 @@ async function demoApi(action,p={}){
  };
  const visibleOpCabinet=()=>{
   const cab=DEMO.opCabinet||{items:[],mins:{},configured:false,stock:[],history:[],owners:[]};
-  const isOp=state.user.role==='OP';
+  const selfOnly=state.user.role==='OP'||state.user.role==='MEK_ADMIN';
   return{
    items:(cab.items||[]).map(x=>({...x})),
    mins:{...(cab.mins||{})},
    configured:!!cab.configured,
    explicitEmpty:!!cab.explicitEmpty,
-   owners:(cab.owners||DEMO.lists.cabinetUsers||[]).filter(x=>!isOp||norm(x.name)===norm(state.user.name)).map(x=>({...x})),
-   stock:(cab.stock||[]).filter(x=>!isOp||norm(x.operator)===norm(state.user.name)).map(x=>({...x})),
-   history:(cab.history||[]).filter(x=>!isOp||norm(x.operator)===norm(state.user.name)).map(x=>({...x}))
+   owners:(cab.owners||DEMO.lists.cabinetUsers||[]).filter(x=>!selfOnly||norm(x.name)===norm(state.user.name)).map(x=>({...x})),
+   stock:(cab.stock||[]).filter(x=>!selfOnly||norm(x.operator)===norm(state.user.name)).map(x=>({...x})),
+   history:(cab.history||[]).filter(x=>!selfOnly||norm(x.operator)===norm(state.user.name)).map(x=>({...x}))
   };
  };
  const isValidSig=s=>typeof s==='string'&&s.length>=12&&/^SIG1:[ML0-9.,\s-]+$/.test(s.trim());
  if(action==='bootstrap')return{user:state.user,stock:visibleStock(),isgStock:DEMO.stock.filter(x=>x.depot==='ISG'),opCabinet:visibleOpCabinet(),approvals:state.user.role==='OP'?[]:visibleApprovals(),recipes:recipes(),ppeForms:visiblePpeForms(),orders:visibleOrders(),movements:DEMO.movements,lists:DEMO.lists,serverTime:today(),apiVersion:'V8.8.9-DOLAP-KOD'};
  if(action==='opCabinetData')return visibleOpCabinet();
  if(action==='opCabinetMinSave'){
-  if(!['MEK_ADMIN','ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('OP Dolap malzeme ve minimum ayarlama yetkiniz yok.');
+  if(!['ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('OP Dolap malzeme ve minimum ayarlama yetkiniz yok.');
   if(Array.isArray(p.items)){
    const items=[], mins={}, seen=new Set();
    p.items.forEach(row=>{
@@ -3606,7 +3606,7 @@ async function demoApi(action,p={}){
   return{updated:Object.keys(mins).length,opCabinet:visibleOpCabinet()};
  }
  if(action==='opCabinetTransfer'){
-  if(!['MEK_ADMIN','ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('Depo transferi yetkiniz yok.');
+  if(!['ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('Depo transferi yetkiniz yok.');
   const op=String(p.operator||'').trim();if(!op)throw Error('Operatör seçilmelidir.');
   const lines=(Array.isArray(p.items)?p.items:[]).filter(ln=>Number(ln.qty)>0);
   if(!lines.length)throw Error('Transfer edilecek en az bir malzeme girin.');
@@ -3632,7 +3632,7 @@ async function demoApi(action,p={}){
   return{transferred:transfers.length,operator:op,transfers,opCabinet:visibleOpCabinet(),stock:visibleStock(),isgStock:DEMO.stock.filter(x=>x.depot==='ISG')};
  }
  if(action==='opCabinetCount'){
-  if(!['MEK_ADMIN','ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('Dolap sayımı yetkiniz yok.');
+  if(!['ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('Dolap sayımı yetkiniz yok.');
   const op=String(p.operator||'').trim();if(!op)throw Error('Operatör seçilmelidir.');
   const custom=(DEMO.opCabinet.items||[]).find(x=>norm(x.itemId)===norm(p.itemId));
   const it=DEMO.stock.find(x=>x.id===p.itemId)||(custom?{id:custom.itemId,code:custom.code,name:custom.name,unit:custom.unit||'AD'}:null);
@@ -4282,16 +4282,26 @@ function pageActionHtml(p){
  return'';
 }
 async function showPage(page,update=true){if(!state.user||state.user.role==='OP'){state.user=null;state.session='';clearSavedPanelSession();document.body.classList.remove('logged');renderLogin();return;}if(!allowed(page))page=defaultPage();state.page=page;savePanelSession();if(update){renderNav();$$('.sidebar').forEach(x=>x.classList.remove('open'));}const meta=NAV.find(x=>x[0]===page);const title=meta?.[2]||'';$('#pageCrumb').textContent='Mekanik + İSG Depo / '+title;$('#pageTitle').textContent=title;$('#pageSub').textContent=pageSub(page);$('#pageActions').innerHTML=pageActionHtml(page);const fn={dashboard:renderDashboard,qr:renderQr,stock:renderStock,opCabinet:renderOpCabinet,orders:renderOrders,movements:renderMovements,approvals:renderApprovals,maintenance:renderMaintenance,ppe:renderPpe,analysis:renderAnalysis,costs:renderCosts,labels:renderLabels,connection:renderConnection}[page];await fn();}
-function pageSub(p){return {dashboard:'İki deponun canlı durumu, kritik stoklar ve hızlı erişim',qr:'QR okutun, PIN ile doğrulayın, malzeme çıkışı yapın veya sipariş formu oluşturun',stock:'Yetkinize göre canlı mekanik ve İSG stok kartları',opCabinet:'Tüm operatörlerin İSG dolap stokları, ortak minimum limitleri ve ana depodan dolaba transfer',orders:state.user?.role==='OP'?'Kendi adınıza oluşturduğunuz AKG Satın Alma Talep Formları ve durumları':'AKG Satın Alma Talep Formu (IZM_350600_LJT_001) oluşturma, takip ve A4 resmi baskı',movements:'Giriş, çıkış ve sayım hareketlerinin tam dökümü',approvals:'Depocu veya yönetici kararı bekleyen malzeme çıkış talepleri',maintenance:'Periyot bazlı bakım reçeteleri ve tek tuşla toplu set çıkışı',ppe:state.user?.role==='OP'?'6331 sayılı İSG Kanunu kapsamında adınıza düzenlenen KKD teslim ve imza formları':'6331 sayılı İSG Kanunu kapsamında imzalı KKD teslim tutanakları ve personel kullanımı',analysis:'Sıklık, miktar, makine dağılımı ve ABC tüketim sınıflandırması',costs:'Makine ve bölüm bazında tüketim maliyetleri, aylık harcama trendi ve stok değeri',labels:'Mekanik parçalar ve İSG dolabı için yazdırılabilir QR etiketleri',connection:'Güvenli API bağlantısı, Apps Script (Kod.gs) ve tek HTML dışa aktarım'}[p]||'';}
+function pageSub(p){const r=state.user?.role;return {dashboard:r==='MEK_ADMIN'?'Mekanik deponun canlı durumu, kritik stoklar ve hızlı erişim':(r==='ISG_ADMIN'?'İSG deposunun canlı durumu, kritik stoklar ve hızlı erişim':'İki deponun canlı durumu, kritik stoklar ve hızlı erişim'),qr:'QR okutun, PIN ile doğrulayın, malzeme çıkışı yapın veya sipariş formu oluşturun',stock:r==='MEK_ADMIN'?'Canlı mekanik depo stok kartları':(r==='ISG_ADMIN'?'Canlı İSG depo stok kartları':'Yetkinize göre canlı mekanik ve İSG stok kartları'),opCabinet:'Tüm operatörlerin İSG dolap stokları, ortak minimum limitleri ve ana depodan dolaba transfer',orders:r==='OP'?'Kendi adınıza oluşturduğunuz AKG Satın Alma Talep Formları ve durumları':'AKG Satın Alma Talep Formu (IZM_350600_LJT_001) oluşturma, takip ve A4 resmi baskı',movements:'Giriş, çıkış ve sayım hareketlerinin tam dökümü',approvals:'Depocu veya yönetici kararı bekleyen malzeme çıkış talepleri',maintenance:'Periyot bazlı bakım reçeteleri ve tek tuşla toplu set çıkışı',ppe:r==='OP'?'6331 sayılı İSG Kanunu kapsamında adınıza düzenlenen KKD teslim ve imza formları':'6331 sayılı İSG Kanunu kapsamında imzalı KKD teslim tutanakları ve personel kullanımı',analysis:'Sıklık, miktar, makine dağılımı ve ABC tüketim sınıflandırması',costs:'Makine ve bölüm bazında tüketim maliyetleri, aylık harcama trendi ve stok değeri',labels:r==='MEK_ADMIN'?'Mekanik parçalar için yazdırılabilir QR etiketleri':(r==='ISG_ADMIN'?'İSG dolabı ve KKD ekipmanları için yazdırılabilir QR etiketleri':'Mekanik parçalar ve İSG dolabı için yazdırılabilir QR etiketleri'),connection:'Güvenli API bağlantısı, Apps Script (Kod.gs) ve tek HTML dışa aktarım'}[p]||'';}
 function kpi(label,value,note,icon,tone='orange'){return`<article class="kpi ${tone}"><div class="kpi-head"><small>${label}</small><span class="kpi-icon">${ic(icon)}</span></div><strong>${value}</strong><p>${note}</p></article>`;}
 function renderDashboard(){
- const s=state.data.stock, mech=s.filter(x=>x.depot==='MEKANIK'),isg=s.filter(x=>x.depot==='ISG'),low=s.filter(x=>x.stock<=x.min),pending=pendingCount();
- $('#content').innerHTML=`<section class="kpi-grid">${kpi('Mekanik Stok Kartı',mech.length,`${mech.filter(x=>x.stock>x.min).length} kalem yeterli seviyede`,'wrench','orange')}${kpi('İSG Stok Kartı',isg.length,`${num(isg.reduce((a,x)=>a+x.stock,0))} toplam ekipman adedi`,'shield','blue')}${kpi('Kritik / Eksik',low.length,'Sipariş noktasında veya altında','alert','red')}${kpi('Onay Bekleyen',pending,'Karar bekleyen çıkış talebi','checkCircle','green')}</section><section class="split"><article class="panel"><div class="panel-head"><div><h2>Kritik stoklar</h2><p>Öncelikli tedarik veya ikmal gerektiren kartlar</p></div><button class="link" data-page="stock">Tüm stokları gör →</button></div>${low.length?`<div class="critical-list">${low.map(x=>{const pct=x.min>0?Math.min(100,Math.round((x.stock/x.min)*100)):0;return`<button data-item="${x.id}"><div class="crit-info"><b>${esc(x.name)}</b><small><span class="mono">${esc(x.code)}</span> · Raf ${esc(x.shelf)}</small></div><div class="crit-meter"><div class="crit-bar"><i style="width:${pct}%"></i></div><small>Min ${num(x.min)} ${esc(x.unit)}</small></div><strong>${num(x.stock)} <small>${esc(x.unit)}</small></strong></button>`;}).join('')}</div>`:'<div class="empty good">Tüm stok kalemleri minimum seviyenin üzerinde.</div>'}</article><article class="panel"><div class="panel-head"><div><h2>Depo dağılımı</h2><p>Yetkiniz dahilindeki stok kartı özeti</p></div></div><div class="donut-wrap"><div class="donut" style="--p:${s.length?mech.length/s.length*100:0}"><span>${s.length}<small>Toplam Kart</small></span></div><div class="legend"><p><i class="orange"></i>Mekanik Depo <b>${mech.length}</b></p><p><i class="blue"></i>İSG Depo <b>${isg.length}</b></p><p><i class="red"></i>Eksik / Kritik <b>${low.length}</b></p></div></div></article></section><section class="panel"><div class="panel-head"><div><h2>Hızlı işlemler</h2><p>Rolünüze göre sık kullanılan kısayollar</p></div></div><div class="quick">${allowed('qr')?`<button data-page="qr"><b>${ic('scan')}</b><span>QR Çıkış<small>Operatör malzeme düşümü</small></span></button>`:''}${allowed('orders')?`<button data-action="order-new"><b>${ic('fileText')}</b><span>Sipariş Formu<small>AKG Satın Alma Talebi</small></span></button>`:''}${allowed('stock')?`<button data-action="new-item"><b>${ic('plus')}</b><span>Yeni Stok Kartı<small>Malzeme ve ilk giriş kaydı</small></span></button>`:''}${allowed('labels')?`<button data-page="labels"><b>${ic('qr')}</b><span>QR Etiketleri<small>Yazdırılabilir raf ve dolap QR</small></span></button>`:''}</div></section>`;
+ const role=state.user?.role, isMek=role==='MEK_ADMIN', isIsgOnly=role==='ISG_ADMIN';
+ const s=state.data.stock, mech=s.filter(x=>x.depot==='MEKANIK'),isg=s.filter(x=>x.depot==='ISG'),low=s.filter(x=>x.stock<=x.min),okCount=s.length-low.length,pending=pendingCount();
+ const kpi1=isIsgOnly?kpi('İSG Stok Kartı',isg.length,`${num(isg.reduce((a,x)=>a+x.stock,0))} toplam ekipman adedi`,'shield','blue'):kpi('Mekanik Stok Kartı',mech.length,`${mech.filter(x=>x.stock>x.min).length} kalem yeterli seviyede`,'wrench','orange');
+ const kpi2=isMek?kpi('Yeterli Stok',okCount,`${num(mech.reduce((a,x)=>a+x.stock,0))} toplam mekanik adet`,'boxes','green'):(isIsgOnly?kpi('Yeterli Stok',okCount,`${isg.filter(x=>x.stock>x.min).length} kalem minimum üzerinde`,'boxes','green'):kpi('İSG Stok Kartı',isg.length,`${num(isg.reduce((a,x)=>a+x.stock,0))} toplam ekipman adedi`,'shield','blue'));
+ const donutPct=s.length?(isMek||isIsgOnly?(okCount/s.length*100):(mech.length/s.length*100)):0;
+ const legendHtml=isMek
+  ?`<p><i class="orange"></i>Mekanik Depo <b>${mech.length}</b></p><p><i class="blue"></i>Yeterli Stok <b>${okCount}</b></p><p><i class="red"></i>Eksik / Kritik <b>${low.length}</b></p>`
+  :(isIsgOnly
+    ?`<p><i class="blue"></i>İSG Depo <b>${isg.length}</b></p><p><i class="orange"></i>Yeterli Stok <b>${okCount}</b></p><p><i class="red"></i>Eksik / Kritik <b>${low.length}</b></p>`
+    :`<p><i class="orange"></i>Mekanik Depo <b>${mech.length}</b></p><p><i class="blue"></i>İSG Depo <b>${isg.length}</b></p><p><i class="red"></i>Eksik / Kritik <b>${low.length}</b></p>`);
+ $('#content').innerHTML=`<section class="kpi-grid">${kpi1}${kpi2}${kpi('Kritik / Eksik',low.length,'Sipariş noktasında veya altında','alert','red')}${kpi('Onay Bekleyen',pending,'Karar bekleyen çıkış talebi','checkCircle','green')}</section><section class="split"><article class="panel"><div class="panel-head"><div><h2>Kritik stoklar</h2><p>Öncelikli tedarik veya ikmal gerektiren kartlar</p></div><button class="link" data-page="stock">Tüm stokları gör →</button></div>${low.length?`<div class="critical-list">${low.map(x=>{const pct=x.min>0?Math.min(100,Math.round((x.stock/x.min)*100)):0;return`<button data-item="${x.id}"><div class="crit-info"><b>${esc(x.name)}</b><small><span class="mono">${esc(x.code)}</span> · Raf ${esc(x.shelf)}</small></div><div class="crit-meter"><div class="crit-bar"><i style="width:${pct}%"></i></div><small>Min ${num(x.min)} ${esc(x.unit)}</small></div><strong>${num(x.stock)} <small>${esc(x.unit)}</small></strong></button>`;}).join('')}</div>`:'<div class="empty good">Tüm stok kalemleri minimum seviyenin üzerinde.</div>'}</article><article class="panel"><div class="panel-head"><div><h2>Depo dağılımı</h2><p>Yetkiniz dahilindeki stok kartı özeti</p></div></div><div class="donut-wrap"><div class="donut" style="--p:${donutPct}"><span>${s.length}<small>Toplam Kart</small></span></div><div class="legend">${legendHtml}</div></div></article></section><section class="panel"><div class="panel-head"><div><h2>Hızlı işlemler</h2><p>Rolünüze göre sık kullanılan kısayollar</p></div></div><div class="quick">${allowed('qr')?`<button data-page="qr"><b>${ic('scan')}</b><span>QR Çıkış<small>Operatör malzeme düşümü</small></span></button>`:''}${allowed('orders')?`<button data-action="order-new"><b>${ic('fileText')}</b><span>Sipariş Formu<small>AKG Satın Alma Talebi</small></span></button>`:''}${allowed('stock')?`<button data-action="new-item"><b>${ic('plus')}</b><span>Yeni Stok Kartı<small>Malzeme ve ilk giriş kaydı</small></span></button>`:''}${allowed('labels')?`<button data-page="labels"><b>${ic('qr')}</b><span>QR Etiketleri<small>${isMek?'Yazdırılabilir mekanik raf QR':'Yazdırılabilir raf ve dolap QR'}</small></span></button>`:''}</div></section>`;
 }
 
 function renderQr(){
+ const role=state.user?.role, canIsg=role==='YONETICI'||role==='ISG_ADMIN', canMech=role==='YONETICI'||role==='MEK_ADMIN';
  const stock=state.data.stock, ppeWait=pendingPpeCount();
- $('#content').innerHTML=`${ppeWait&&state.user.role==='OP'?`<div class="notice" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span><b>İmzanızı bekleyen ${ppeWait} adet KKD Zimmet Formu var.</b> 6331 sayılı İSG Kanunu kapsamında teslim onayını tamamlamak için inceleyin.</span><button class="btn primary sm" data-page="ppe">${ic('pen','ic-sm')} Formları İmzala</button></div>`:''}<section class="qr-hero"><div><span class="qr-kicker">Hızlı Çıkış & Sipariş Terminali</span><h2>QR kodunu okutun</h2><p>Ürün raf etiketi veya <b>ISG-DOLAP</b> koduyla çıkış yapın ya da kendi adınıza <b>Sipariş Formu</b> oluşturun.</p><div class="qr-actions"><button class="btn primary large" data-action="scan">${ic('scan')} QR Okut</button><button class="btn white large" data-action="order-new">${ic('fileText','ic-sm')} Sipariş Formu Oluştur</button><button class="btn white large" data-action="manual-qr">Kodu Elle Gir</button><button class="btn white large" data-action="open-qr-terminal">${ic('qr','ic-sm')} Operatör QR Terminali</button><button class="btn white large" data-action="pwa-install-modal">${ic('phone','ic-sm')} Telefona Kur</button></div></div><div class="scan-visual"><div class="scan-frame"><i></i><i></i><i></i><i></i><span></span>${ic('qr','ic-lg')}</div></div></section><section class="choice-grid"><button data-action="order-new"><span class="choice-icon">${ic('fileText','ic-lg')}</span><div><b>Sipariş Formu Oluştur</b><p><b>${esc(state.user.name)}</b> adına AKG Satın Alma Talep Formu açın ve siparişi iletin.</p></div><em>Formu aç →</em></button><button data-action="cabinet"><span class="choice-icon blue">${ic('shield','ic-lg')}</span><div><b>İSG Dolabım</b><p>Sadece kendi dolabınızdaki anlık ve minimum stokları görüntüleyip dolabınızdan düşün.</p></div><em>ISG-DOLAP →</em></button><button data-action="maintenance-pick"><span class="choice-icon">${ic('wrench','ic-lg')}</span><div><b>Planlı Bakım Parça Listesi</b><p>Makine ve periyot seçerek bakım setini topluca hazırlayın.</p></div><em>Listeyi aç →</em></button></section><section class="panel"><div class="panel-head"><div><h2>Hızlı ürün seçimi</h2><p>Kamerasız veya manuel işlem için yetkili stok kartları</p></div><span class="meta-inline">${stock.length} kart</span></div><div class="product-strip">${stock.slice(0,12).map(x=>`<button class="${x.depot==='ISG'?'isg-item':''}" data-checkout="${x.id}"><span>${ic(x.depot==='ISG'?'shield':'wrench','ic-sm')}</span><div><b>${esc(x.name)}</b><small><span class="mono">${esc(x.code)}</span> · ${num(x.stock)} ${esc(x.unit)}</small></div></button>`).join('')}</div></section>`;
+ $('#content').innerHTML=`${ppeWait&&role==='OP'?`<div class="notice" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span><b>İmzanızı bekleyen ${ppeWait} adet KKD Zimmet Formu var.</b> 6331 sayılı İSG Kanunu kapsamında teslim onayını tamamlamak için inceleyin.</span><button class="btn primary sm" data-page="ppe">${ic('pen','ic-sm')} Formları İmzala</button></div>`:''}<section class="qr-hero"><div><span class="qr-kicker">Hızlı Çıkış & Sipariş Terminali</span><h2>QR kodunu okutun</h2><p>${canIsg&&!canMech?'<b>ISG-DOLAP</b> veya KKD etiketi okutarak çıkış yapın ya da <b>Sipariş Formu</b> oluşturun.':(!canIsg?'Ürün raf etiketini okutarak çıkış yapın ya da kendi adınıza <b>Sipariş Formu</b> oluşturun.':'Ürün raf etiketi veya <b>ISG-DOLAP</b> koduyla çıkış yapın ya da kendi adınıza <b>Sipariş Formu</b> oluşturun.')}</p><div class="qr-actions"><button class="btn primary large" data-action="scan">${ic('scan')} QR Okut</button><button class="btn white large" data-action="order-new">${ic('fileText','ic-sm')} Sipariş Formu Oluştur</button><button class="btn white large" data-action="manual-qr">Kodu Elle Gir</button><button class="btn white large" data-action="open-qr-terminal">${ic('qr','ic-sm')} Operatör QR Terminali</button><button class="btn white large" data-action="pwa-install-modal">${ic('phone','ic-sm')} Telefona Kur</button></div></div><div class="scan-visual"><div class="scan-frame"><i></i><i></i><i></i><i></i><span></span>${ic('qr','ic-lg')}</div></div></section><section class="choice-grid"><button data-action="order-new"><span class="choice-icon">${ic('fileText','ic-lg')}</span><div><b>Sipariş Formu Oluştur</b><p><b>${esc(state.user.name)}</b> adına AKG Satın Alma Talep Formu açın ve siparişi iletin.</p></div><em>Formu aç →</em></button>${canIsg?`<button data-action="cabinet"><span class="choice-icon blue">${ic('shield','ic-lg')}</span><div><b>İSG Dolabım</b><p>Sadece kendi dolabınızdaki anlık ve minimum stokları görüntüleyip dolabınızdan düşün.</p></div><em>ISG-DOLAP →</em></button>`:''}${canMech?`<button data-action="maintenance-pick"><span class="choice-icon">${ic('wrench','ic-lg')}</span><div><b>Planlı Bakım Parça Listesi</b><p>Makine ve periyot seçerek bakım setini topluca hazırlayın.</p></div><em>Listeyi aç →</em></button>`:''}</section><section class="panel"><div class="panel-head"><div><h2>Hızlı ürün seçimi</h2><p>Kamerasız veya manuel işlem için yetkili stok kartları</p></div><span class="meta-inline">${stock.length} kart</span></div><div class="product-strip">${stock.slice(0,12).map(x=>`<button class="${x.depot==='ISG'?'isg-item':''}" data-checkout="${x.id}"><span>${ic(x.depot==='ISG'?'shield':'wrench','ic-sm')}</span><div><b>${esc(x.name)}</b><small><span class="mono">${esc(x.code)}</span> · ${num(x.stock)} ${esc(x.unit)}</small></div></button>`).join('')}</div></section>`;
 }
 function checkoutModal(item,opts={}){
  const fromCab=!!opts.fromCabinet;
@@ -5301,8 +5311,8 @@ function renderLabels(){
    </div>
   </div>
  </section>
- <section class="label-hero"><div><span class="meta-inline" style="color:var(--orange)">Sabit Dolap Kodu</span><h2>İSG-DOLAP</h2><p>Tüm İSG ekipmanlarını tek ekranda açan sabit QR etiketi. Dolap kapağına yapıştırmanız yeterlidir.</p><div class="button-row" style="margin-top:12px"><button class="btn primary" data-action="print-cabinet">${ic('print','ic-sm')} İSG Dolap Etiketini Yazdır <span class="lbl-size-tag">(${cfg.w}×${cfg.h} mm)</span></button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Bağımsız QR Terminali</button><button class="btn ghost" data-action="download-qr-terminal">${ic('download','ic-sm')} QR HTML İndir</button></div></div><div class="label-preview cabinet-label">${qrSvg('ISG-DOLAP')}<b>İSG DOLABI</b><small>QR okut · PIN gir · KKD seç</small></div></section>
- <section class="panel"><div class="panel-head"><div><h2>Mekanik parça etiketleri</h2><p>Yazdırmak istediğiniz raf etiketlerini işaretleyin</p></div><div class="button-row"><button class="btn ghost" data-action="labels-toggle-all">Tümünü Seç</button><button class="btn primary" data-action="print-selected">${ic('print','ic-sm')} Seçilenleri Yazdır <span class="lbl-size-tag">(${cfg.w}×${cfg.h} mm)</span></button></div></div><div class="label-select">${mech.map(x=>`<label><input type="checkbox" value="${x.id}"><span class="qr-thumb">${qrSvg(x.id)}</span><div><b>${esc(x.name)}</b><small class="mono">${esc(x.code)} · Raf ${esc(x.shelf)}</small></div><em>${num(x.stock)} ${esc(x.unit)}</em></label>`).join('')}</div></section>
+  ${state.user.role==='YONETICI'||state.user.role==='ISG_ADMIN'?`<section class="label-hero"><div><span class="meta-inline" style="color:var(--orange)">Sabit Dolap Kodu</span><h2>İSG-DOLAP</h2><p>Tüm İSG ekipmanlarını tek ekranda açan sabit QR etiketi. Dolap kapağına yapıştırmanız yeterlidir.</p><div class="button-row" style="margin-top:12px"><button class="btn primary" data-action="print-cabinet">${ic('print','ic-sm')} İSG Dolap Etiketini Yazdır <span class="lbl-size-tag">(${cfg.w}×${cfg.h} mm)</span></button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Bağımsız QR Terminali</button><button class="btn ghost" data-action="download-qr-terminal">${ic('download','ic-sm')} QR HTML İndir</button></div></div><div class="label-preview cabinet-label">${qrSvg('ISG-DOLAP')}<b>İSG DOLABI</b><small>QR okut · PIN gir · KKD seç</small></div></section>`:''}
+ ${state.user.role==='YONETICI'||state.user.role==='MEK_ADMIN'?`<section class="panel"><div class="panel-head"><div><h2>Mekanik parça etiketleri</h2><p>Yazdırmak istediğiniz raf etiketlerini işaretleyin</p></div><div class="button-row"><button class="btn ghost" data-action="labels-toggle-all">Tümünü Seç</button><button class="btn primary" data-action="print-selected">${ic('print','ic-sm')} Seçilenleri Yazdır <span class="lbl-size-tag">(${cfg.w}×${cfg.h} mm)</span></button></div></div><div class="label-select">${mech.map(x=>`<label><input type="checkbox" value="${x.id}"><span class="qr-thumb">${qrSvg(x.id)}</span><div><b>${esc(x.name)}</b><small class="mono">${esc(x.code)} · Raf ${esc(x.shelf)}</small></div><em>${num(x.stock)} ${esc(x.unit)}</em></label>`).join('')}</div></section>`:''}
  ${state.user.role==='YONETICI'||state.user.role==='ISG_ADMIN'?`<section class="panel"><div class="panel-head"><div><h2>İSG kartları</h2><p>Tek tek etiket yerine sabit dolap QR etiketi önerilir (tıklayarak tekli etiket de basabilirsiniz)</p></div><span class="meta-inline">${isg.length} ekipman</span></div><div class="product-strip">${isg.map(x=>`<button class="isg-item" data-item="${x.id}"><span>${ic('shield','ic-sm')}</span><div><b>${esc(x.name)}</b><small>${num(x.stock)} ${esc(x.unit)}</small></div></button>`).join('')}</div></section>`:''}`;
 }
 function printLabels(items,title='MEKANİK DEPO QR ETİKETLERİ'){
