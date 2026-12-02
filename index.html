@@ -1116,6 +1116,78 @@ mark.search-hl{background:#FFE600;color:#0F172A;font-weight:700;padding:0 3px;bo
 .ppe-date-range label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
 .ppe-date-range input[type="date"]{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;font-size:13px;color:var(--ink);background:#fff}
 @media (max-width:960px){.opcab-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Windows Dokunmatik Modu (ON/OFF) */
+.nav-touch-row{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+.nav-touch-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#f8fafc;cursor:pointer;text-align:left;transition:background .15s var(--ease),border-color .15s var(--ease)}
+.nav-touch-toggle:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26)}
+.nav-touch-toggle.on{background:rgba(22,163,74,.2);border-color:rgba(74,222,128,.55)}
+.nav-touch-lbl{display:flex;align-items:center;gap:9px;min-width:0}
+.nav-touch-lbl b{display:block;font-size:13px;font-weight:700;color:#fff;line-height:1.2}
+.nav-touch-lbl small{display:block;font-size:11px;color:#94a3b8;margin-top:1px}
+.nav-touch-toggle.on .nav-touch-lbl small{color:#bbf7d0}
+.touch-switch{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:999px;background:rgba(148,163,184,.25);border:1px solid rgba(255,255,255,.18);flex-shrink:0;transition:background .15s,border-color .15s}
+.touch-switch i{display:block;width:16px;height:16px;border-radius:50%;background:#cbd5e1;transition:transform .15s,background .15s}
+.touch-switch em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:#cbd5e1;min-width:24px;text-align:center}
+.nav-touch-toggle.on .touch-switch,.login-btn-touch.on .touch-switch{background:#16a34a;border-color:#4ade80}
+.nav-touch-toggle.on .touch-switch i,.login-btn-touch.on .touch-switch i{background:#fff;transform:translateX(2px)}
+.nav-touch-toggle.on .touch-switch em,.login-btn-touch.on .touch-switch em{color:#fff}
+.login-btn-touch{width:100%;min-height:46px;padding:9px 14px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#f8fafc;color:var(--ink2);font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:background .15s,border-color .15s}
+.login-btn-touch>span:first-child{display:inline-flex;align-items:center;gap:8px}
+.login-btn-touch .touch-switch{background:#e2e8f0;border-color:#cbd5e1}
+.login-btn-touch .touch-switch i{background:#64748b}
+.login-btn-touch .touch-switch em{color:#475569}
+.login-btn-touch.on{background:#f0fdf4;border-color:#86efac;color:#166534}
+body.win-touch{overscroll-behavior:none}
+body.win-touch button,body.win-touch .nav-item,body.win-touch .opcab-card,body.win-touch .topbar,body.win-touch .sidebar{-webkit-user-select:none;user-select:none}
+body.win-touch input,body.win-touch textarea{-webkit-user-select:text;user-select:text}
+body.win-touch .nav-menu-btn{height:44px;padding:0 16px;font-size:14.5px;border-radius:10px}
+body.win-touch .nav-item{min-height:52px;padding:12px 14px;font-size:14.5px;border-radius:11px}
+body.win-touch .nav-dropdown-foot .btn,body.win-touch .nav-touch-toggle{min-height:48px;font-size:13.5px}
+body.win-touch .btn{min-height:46px;padding:10px 16px;font-size:14.5px;border-radius:11px}
+body.win-touch .btn.sm{min-height:42px;padding:8px 14px;font-size:13.5px}
+body.win-touch .btn:active,body.win-touch .nav-item:active,body.win-touch .opcab-card:active{transform:scale(.98)}
+body.win-touch .icon-btn,body.win-touch .modal-head button[data-close]{min-width:44px;min-height:44px}
+body.win-touch .seg button{min-height:44px;padding:8px 16px;font-size:14px}
+body.win-touch .field input,body.win-touch .field select,body.win-touch .field textarea,body.win-touch .search input,body.win-touch #opcabSwitchOp,body.win-touch .ppe-date-range input[type="date"]{min-height:48px;font-size:16px;padding:10px 14px}
+body.win-touch .qty button{width:48px;height:48px;font-size:20px}
+body.win-touch .qty input{height:48px;font-size:17px}
+body.win-touch .opcab-qty-in{width:88px;height:44px;font-size:16px}
+body.win-touch .opcab-del-btn{height:42px;padding:0 14px;font-size:13.5px}
+body.win-touch input[type="checkbox"],body.win-touch input[type="radio"]{width:22px;height:22px;accent-color:var(--orange)}
+body.win-touch .data-table td,body.win-touch .data-table th{padding:12px 14px}
+body.win-touch .table-scroll{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+body.win-touch .sig-canvas{height:172px}
+body.win-touch .sig-wrap.compact .sig-canvas{height:136px}
+body.win-touch .sig-clear{min-height:40px;padding:6px 14px;font-size:13.5px}
+body.win-touch .quick button,body.win-touch .product-strip button,body.win-touch .choice-grid button,body.win-touch .critical-list button{min-height:58px}
+body.win-touch ::-webkit-scrollbar{width:14px;height:14px}
+body.win-touch ::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:8px;border:3px solid transparent;background-clip:content-box}
+body.win-touch.vk-open #app,body.win-touch.vk-open .login{padding-bottom:320px}
+body.win-touch.vk-open .modal-body{padding-bottom:260px}
+.wt-kb-fab{position:fixed;right:18px;bottom:18px;z-index:9990;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:#0f172a;color:#fff;font-size:14px;font-weight:700;box-shadow:0 12px 28px rgba(15,23,42,.32);cursor:pointer;touch-action:manipulation}
+.wt-kb-fab:active{transform:scale(.96)}
+.wt-kb-fab[hidden]{display:none}
+.wt-kb{position:fixed;left:0;right:0;bottom:0;z-index:9995;background:#0f172a;color:#fff;border-top:2px solid var(--orange);box-shadow:0 -16px 40px rgba(2,6,23,.42);padding:10px 12px calc(10px + var(--safe-bottom));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wt-kb[hidden]{display:none}
+.wt-kb-bar{max-width:980px;margin:0 auto 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#cbd5e1}
+.wt-kb-bar-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
+.wt-kb-bar-left b{color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wt-kb-bar-btns{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.wt-kb-mini{height:34px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
+.wt-kb-mini.ok{background:var(--orange);border-color:var(--orange)}
+.wt-kb-rows{max-width:980px;margin:0 auto;display:grid;gap:6px}
+.wt-kb-row{display:flex;gap:6px;justify-content:center}
+.wt-key{flex:1;min-width:34px;height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#1e293b;color:#fff;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:background .08s,transform .06s}
+.wt-key:active{background:var(--orange);transform:scale(.96)}
+.wt-key.fn{background:#334155;font-size:14px;flex:1.45}
+.wt-key.fn.active{background:var(--orange);border-color:#fb923c}
+.wt-key.space{flex:4.2;font-size:14px}
+.wt-key.ok{background:var(--orange);border-color:#fb923c;flex:1.9;font-size:15px}
+.wt-key.del{background:#7f1d1d;border-color:#b91c1c;flex:1.6}
+.wt-kb-num{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wt-kb-num .wt-key{height:54px;font-size:20px}
+@media print{.wt-kb,.wt-kb-fab{display:none!important}}
 </style>
 <script type="text/plain" id="gasCode">/*
  * MEKANİK + İSG DEPO V8.7 — Google Apps Script backend
@@ -3728,7 +3800,8 @@ const ICONS={
  fileText:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6M8 9h2"/>',
  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
  trash:'<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
- settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>',
+ touch:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10" r="2.2"/>'
 };
 function ic(name,cls=''){return`<span class="ic ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[name]||''}</svg></span>`;}
 const KKD_LEGAL_TEXT='6331 sayılı İş Sağlığı ve Güvenliği Kanunu ve Kişisel Koruyucu Donanımların İşyerlerinde Kullanılması Hakkında Yönetmelik uyarınca yukarıda belirtilen KKD’leri eksiksiz, sağlam ve kullanıma hazır teslim aldığımı; çalışma süresince talimatlara uygun şekilde kullanacağımı, bakımını yapacağımı ve hasar/eskime durumunda derhal bildirip yenisini talep edeceğimi beyan ve taahhüt ederim.';
@@ -4837,7 +4910,7 @@ function renderShell(){
  if(!state.user||state.user.role==='OP'){state.user=null;state.session='';document.body.classList.remove('logged');renderLogin();return;}
  syncThemeColor('#0f172a');
  const app=$('#app');app.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız. Canlı stok işlemleri için bağlantı gerekir.</div><header class="sidebar"><div class="nav-top"><div class="nav-left"><div class="brand"><span class="brand-mark">M</span><div><b>Mekanik + İSG Depo</b><small>Depo 2027 · V8.7</small></div></div><button class="nav-menu-btn" id="navMenuBtn" type="button" data-action="menu" aria-haspopup="true" aria-expanded="false">${ic('menu','ic-sm')}<span>Menü</span><span class="nav-menu-cur" id="navMenuCur"></span><em class="nav-menu-badge" id="navMenuBadge" hidden>0</em><i class="nav-caret">▾</i></button></div><div class="nav-right"><button type="button" class="sync-pill idle" id="syncQueueBtn" data-action="sync-queue-modal" title="Kayıt kuyruğu"></button><span class="connection ${state.mode}"><i></i>${state.mode==='demo'?'Demo Modu':state.mode==='proxy'?'Canlı Bağlantı':'Doğrudan GAS'}</span><div class="side-foot"><div class="avatar">${esc(state.user.name[0])}</div><div><b>${esc(state.user.name)}</b><small>${esc(ROLE_LABEL[state.user.role])}</small></div><button class="icon-btn" data-action="logout" title="Çıkış" aria-label="Çıkış">${ic('logout')}</button></div></div></div><nav id="nav" class="nav-dropdown"></nav></header><main class="main"><div class="topbar"><div class="topbar-left"><span class="crumb" id="pageCrumb"></span><h1 id="pageTitle"></h1><p id="pageSub"></p></div><div class="top-actions" id="pageActions"></div></div><div id="content"></div></main>`;
- renderNav();renderSyncIndicator();showPage(state.page,false);
+ renderNav();renderSyncIndicator();applyWinTouch(isWinTouch(),false);showPage(state.page,false);
 }
 function pendingPpeCount(){return(state.data?.ppeForms||[]).filter(x=>x.status==='İMZA BEKLİYOR').length;}
 function pendingOrdersCount(){return(state.data?.orders||[]).filter(x=>x.status==='TALEP_OLUSTURULDU').length;}
@@ -4847,7 +4920,8 @@ function renderNav(){
  const items=NAV.filter(x=>x[3].includes(state.user.role));
  let totalBadge=0;
  const gridHtml=items.map(([id,icon,label])=>{const badge=id==='approvals'?pendingCount():id==='ppe'?pendingPpeCount():id==='orders'?pendingOrdersCount():id==='opCabinet'?lowOpCabinetsCount():0;totalBadge+=badge;return`<button class="nav-item ${state.page===id?'active':''}" data-page="${id}">${ic(icon,'ic-sm')}<span>${esc(label)}</span>${badge?`<em>${badge}</em>`:''}</button>`;}).join('');
- nav.innerHTML=`<div class="nav-dropdown-grid">${gridHtml}</div><div class="nav-dropdown-foot"><button class="btn ghost" type="button" data-action="refresh">${ic('refresh','ic-sm')} Verileri Yenile</button><button class="btn ghost pwa-install-btn" type="button" data-action="pwa-install-modal">${ic('phone','ic-sm')} Operatör QR Kur</button></div>`;
+ const wtOn=isWinTouch();
+ nav.innerHTML=`<div class="nav-dropdown-grid">${gridHtml}</div><div class="nav-touch-row"><button type="button" class="nav-touch-toggle ${wtOn?'on':''}" data-action="toggle-win-touch" role="switch" aria-checked="${wtOn?'true':'false'}"><span class="nav-touch-lbl">${ic('touch','ic-sm')}<span><b>Win Dokunmatik</b><small>${wtOn?'Büyük tuşlar ve ekran klavyesi etkin':'Windows dokunmatik ekran modu'}</small></span></span><span class="touch-switch"><i></i><em>${wtOn?'ON':'OFF'}</em></span></button></div><div class="nav-dropdown-foot"><button class="btn ghost" type="button" data-action="refresh">${ic('refresh','ic-sm')} Verileri Yenile</button><button class="btn ghost pwa-install-btn" type="button" data-action="pwa-install-modal">${ic('phone','ic-sm')} Operatör QR Kur</button></div>`;
  const cur=items.find(x=>x[0]===state.page)?.[2]||'';
  const curEl=$('#navMenuCur');if(curEl)curEl.textContent=cur?'· '+cur:'';
  const bEl=$('#navMenuBadge');if(bEl){bEl.textContent=String(totalBadge);bEl.hidden=!totalBadge;}
@@ -7786,8 +7860,9 @@ function showOpBlockedBanner(msg){
 function renderLogin(){
  syncThemeColor('#edf6fe');
  const akgLogoHtml=`<img src="/assets/aistudio/Resim1_dc78301f.png" alt="AKG" class="akg-login-logo" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./akg-logo.svg'">`;
- document.body.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız.</div><div id="login" class="login"><section class="login-art"><div class="art-grid"></div><div class="login-brand">${akgLogoHtml}<span class="login-brand-sub">Mekanik &amp; İSG Depo Yönetimi</span></div><div class="login-copy"><span class="login-kicker">Akıllı Stok ve QR Depo Kontrolü</span><h1>Mekanik ve İSG depoları tek merkezde.</h1><p>Yetkili PIN girişi, hızlı QR malzeme çıkışı, planlı bakım reçeteleri, KKD zimmet takibi ve satın alma talepleri tek sistemde.</p></div><div class="login-stats"><div><b>2 Depo</b><span>Mekanik ve İSG</span></div><div><b>QR &amp; Mobil</b><span>Android ve iOS</span></div><div><b>Canlı Takip</b><span>Stok, KKD ve Sipariş</span></div></div></section><div class="login-mobile-hero">${akgLogoHtml}<span>Mekanik &amp; İSG Depo Yönetimi</span></div><section class="login-form"><div class="login-form-wrap"><form id="loginForm"><span class="kicker">Depo Yönetim Girişi</span><h2>Yetkili PIN ile devam edin</h2><p>${state.mode==='demo'?'Şu an <b>Demo</b> modundasınız. Depo sorumlusu veya yönetici PIN’i girin. Operatörler yalnızca <b>QR &amp; Sipariş Terminali</b>’ni kullanabilir.':'Depo sorumlusu ve yönetici girişi. Operatörler (OP) depo sistemine giremez; yalnızca QR ve sipariş terminali kullanılabilir.'}</p><div id="opBlockNotice" class="op-block-notice" hidden></div>${field('4–8 haneli PIN',`<div class="pin-wrap"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="8" autocomplete="current-password" placeholder="••••"><button type="button" data-action="toggle-pin" aria-label="PIN göster">${ic('eye')}</button></div>`)}<button class="login-btn-primary" type="submit">Depo Sistemine Giriş →</button><button class="login-btn-qr" type="button" data-action="go-qr-terminal">${ic('qr','ic-sm')} Operatör QR &amp; Sipariş Terminali →</button><button class="login-btn-setup" type="button" data-action="login-settings-modal">${ic('settings','ic-sm')} Kurulum ve Ayarlar</button><div class="login-mode"><i class="${state.mode}"></i>${state.mode==='demo'?'Demo verisi etkin':state.mode==='direct'?'Canlı bağlantı: Doğrudan GAS':'Canlı bağlantı: Güvenli /api/gas'}</div></form><footer>AKG · Mekanik &amp; İSG Depo Yönetimi</footer></div></section></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>`;
- $('#loginForm').addEventListener('submit',login);ensureSaveBar();warmupGas();
+ const wtOn=isWinTouch();
+ document.body.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız.</div><div id="login" class="login"><section class="login-art"><div class="art-grid"></div><div class="login-brand">${akgLogoHtml}<span class="login-brand-sub">Mekanik &amp; İSG Depo Yönetimi</span></div><div class="login-copy"><span class="login-kicker">Akıllı Stok ve QR Depo Kontrolü</span><h1>Mekanik ve İSG depoları tek merkezde.</h1><p>Yetkili PIN girişi, hızlı QR malzeme çıkışı, planlı bakım reçeteleri, KKD zimmet takibi ve satın alma talepleri tek sistemde.</p></div><div class="login-stats"><div><b>2 Depo</b><span>Mekanik ve İSG</span></div><div><b>QR &amp; Mobil</b><span>Android ve iOS</span></div><div><b>Canlı Takip</b><span>Stok, KKD ve Sipariş</span></div></div></section><div class="login-mobile-hero">${akgLogoHtml}<span>Mekanik &amp; İSG Depo Yönetimi</span></div><section class="login-form"><div class="login-form-wrap"><form id="loginForm"><span class="kicker">Depo Yönetim Girişi</span><h2>Yetkili PIN ile devam edin</h2><p>${state.mode==='demo'?'Şu an <b>Demo</b> modundasınız. Depo sorumlusu veya yönetici PIN’i girin. Operatörler yalnızca <b>QR &amp; Sipariş Terminali</b>’ni kullanabilir.':'Depo sorumlusu ve yönetici girişi. Operatörler (OP) depo sistemine giremez; yalnızca QR ve sipariş terminali kullanılabilir.'}</p><div id="opBlockNotice" class="op-block-notice" hidden></div>${field('4–8 haneli PIN',`<div class="pin-wrap"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="8" autocomplete="current-password" placeholder="••••"><button type="button" data-action="toggle-pin" aria-label="PIN göster">${ic('eye')}</button></div>`)}<button class="login-btn-primary" type="submit">Depo Sistemine Giriş →</button><button class="login-btn-qr" type="button" data-action="go-qr-terminal">${ic('qr','ic-sm')} Operatör QR &amp; Sipariş Terminali →</button><button class="login-btn-setup" type="button" data-action="login-settings-modal">${ic('settings','ic-sm')} Kurulum ve Ayarlar</button><button class="login-btn-touch ${wtOn?'on':''}" type="button" data-action="toggle-win-touch" role="switch" aria-checked="${wtOn?'true':'false'}"><span>${ic('touch','ic-sm')} Win Dokunmatik</span><span class="touch-switch"><i></i><em>${wtOn?'ON':'OFF'}</em></span></button><div class="login-mode"><i class="${state.mode}"></i>${state.mode==='demo'?'Demo verisi etkin':state.mode==='direct'?'Canlı bağlantı: Doğrudan GAS':'Canlı bağlantı: Güvenli /api/gas'}</div></form><footer>AKG · Mekanik &amp; İSG Depo Yönetimi</footer></div></section></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>`;
+ $('#loginForm').addEventListener('submit',login);ensureSaveBar();applyWinTouch(wtOn,false);warmupGas();
 }
 async function login(e){
  e.preventDefault();
@@ -7872,6 +7947,7 @@ async function login(e){
 }
 
 async function actionHandler(e){const page=e.target.closest('[data-page]')?.dataset.page;if(page)return showPage(page);if(e.target.closest('[data-close]'))return closeModal();const actEl=e.target.closest('[data-action]'), a=actEl?.dataset.action;if(a){
+  if(a==='toggle-win-touch')return toggleWinTouch();
   if(a==='logout')return logout();if(a==='menu'){const sb=$('.sidebar');const open=sb?.classList.toggle('open');$('#navMenuBtn')?.setAttribute('aria-expanded',open?'true':'false');return;}if(a==='refresh'){$('.sidebar')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');beginSave('Veriler yenileniyor...');try{await refreshData();endSave(true,'Veriler güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}
   if(a==='new-item')return newItemModal();if(a==='stock-show-all'){state.stockShowAll=true;return renderStockRowsOnly();}if(a==='scan')return openScanner();if(a==='manual-qr')return modal('QR Kodunu Elle Gir',field('Kod','<input id="manualQr" placeholder="RUL-6205 veya ISG-DOLAP">'),'<button class="btn ghost" data-close>Vazgeç</button><button class="btn primary" data-action="manual-go">Devam Et</button>');if(a==='manual-go')return handleQr($('#manualQr').value);if(a==='scan-manual-go')return handleQr($('#scanManual').value);if(a==='cabinet')return cabinetModal();
   if(a==='sig-clear'){const cid=actEl?.dataset.sigClear;if(cid&&sigPads.has(cid))sigPads.get(cid).clear();else activeSigPad?.clear();return;}
@@ -8243,6 +8319,178 @@ document.addEventListener('change',changeHandler);document.addEventListener('inp
   else if(dy<0)canPull=false;
  },{passive:false});
 })();
+const WIN_TOUCH_KEY='depo_win_touch';
+let wtActiveEl=null, wtLayout='abc', wtCaps=false;
+function isWinTouch(){try{return localStorage.getItem(WIN_TOUCH_KEY)==='1';}catch{return false;}}
+function isEditableTouchField(el){
+ if(!el||!(el instanceof HTMLElement))return false;
+ if(el.tagName==='TEXTAREA')return !el.disabled&&!el.readOnly;
+ if(el.tagName!=='INPUT')return false;
+ if(el.disabled||el.readOnly)return false;
+ const t=String(el.type||'text').toLowerCase();
+ return !['checkbox','radio','file','range','date','datetime-local','month','week','time','color','button','submit','reset','hidden'].includes(t);
+}
+function isNumericTouchField(el){
+ if(!el)return false;
+ const t=String(el.type||'').toLowerCase(), im=String(el.inputMode||'').toLowerCase();
+ return t==='number'||im==='numeric'||im==='decimal'||el.name==='pin'||/pin/i.test(el.id||'');
+}
+function ensureWinTouchUi(){
+ let fab=$('#winTouchKbFab');
+ if(!fab){
+  fab=document.createElement('button');
+  fab.id='winTouchKbFab';fab.type='button';fab.className='wt-kb-fab';fab.hidden=true;
+  fab.innerHTML=`${ic('touch','ic-sm')}<span>Klavye</span>`;
+  fab.addEventListener('pointerdown',e=>{
+   e.preventDefault();
+   const target=(wtActiveEl&&document.contains(wtActiveEl)&&isEditableTouchField(wtActiveEl))?wtActiveEl:document.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]), textarea:not([disabled]):not([readonly])');
+   if(target){target.focus();openWinTouchKb(target);}
+   else openWinTouchKb(null);
+  });
+  document.body.appendChild(fab);
+ }
+ let kb=$('#winTouchKb');
+ if(!kb){
+  kb=document.createElement('div');
+  kb.id='winTouchKb';kb.className='wt-kb';kb.hidden=true;
+  kb.addEventListener('pointerdown',e=>{
+   const btn=e.target.closest('[data-wtk]');
+   if(!btn)return;
+   e.preventDefault();
+   handleWinTouchKey(btn.dataset.wtk);
+  });
+  document.body.appendChild(kb);
+ }
+ return {fab,kb};
+}
+function renderWinTouchKb(){
+ const {kb}=ensureWinTouchUi();
+ const lbl=wtActiveEl?(wtActiveEl.getAttribute('placeholder')||wtActiveEl.getAttribute('aria-label')||wtActiveEl.closest('label')?.querySelector('span')?.textContent||'Dokunmatik Giriş'):'Dokunmatik Klavye';
+ const hdr=`<div class="wt-kb-bar"><div class="wt-kb-bar-left">${ic('touch','ic-sm')}<b>${esc(lbl)}</b></div><div class="wt-kb-bar-btns"><button type="button" class="wt-kb-mini" data-wtk="MODE">${wtLayout==='num'?'ABC Klavye':'123 Sayı'}</button><button type="button" class="wt-kb-mini" data-wtk="CLEAR">Temizle</button><button type="button" class="wt-kb-mini ok" data-wtk="DONE">Gizle ✓</button></div></div>`;
+ if(wtLayout==='num'){
+  const allowDot=!wtActiveEl||wtActiveEl.type!=='password';
+  kb.innerHTML=`${hdr}<div class="wt-kb-num"><button type="button" class="wt-key" data-wtk="1">1</button><button type="button" class="wt-key" data-wtk="2">2</button><button type="button" class="wt-key" data-wtk="3">3</button><button type="button" class="wt-key del" data-wtk="BKSP">⌫</button><button type="button" class="wt-key" data-wtk="4">4</button><button type="button" class="wt-key" data-wtk="5">5</button><button type="button" class="wt-key" data-wtk="6">6</button><button type="button" class="wt-key fn" data-wtk="CLEAR">Sil</button><button type="button" class="wt-key" data-wtk="7">7</button><button type="button" class="wt-key" data-wtk="8">8</button><button type="button" class="wt-key" data-wtk="9">9</button><button type="button" class="wt-key fn" data-wtk="MODE">ABC</button><button type="button" class="wt-key fn" data-wtk="${allowDot?'.':'-'}">${allowDot?'.':'−'}</button><button type="button" class="wt-key" data-wtk="0">0</button><button type="button" class="wt-key ok" style="grid-column:span 2" data-wtk="ENTER">Tamam ↵</button></div>`;
+  return;
+ }
+ const r0=['1','2','3','4','5','6','7','8','9','0'];
+ const r1=['q','w','e','r','t','y','u','ı','o','p','ğ','ü'];
+ const r2=['a','s','d','f','g','h','j','k','l','ş','i'];
+ const r3=['z','x','c','v','b','n','m','ö','ç'];
+ const fmtK=ch=>wtCaps?ch.toLocaleUpperCase('tr-TR'):ch;
+ const mkRow=arr=>arr.map(k=>`<button type="button" class="wt-key" data-wtk="${esc(fmtK(k))}">${esc(fmtK(k))}</button>`).join('');
+ kb.innerHTML=`${hdr}<div class="wt-kb-rows"><div class="wt-kb-row">${r0.map(k=>`<button type="button" class="wt-key" data-wtk="${k}">${k}</button>`).join('')}<button type="button" class="wt-key del" data-wtk="BKSP">⌫</button></div><div class="wt-kb-row">${mkRow(r1)}</div><div class="wt-kb-row">${mkRow(r2)}</div><div class="wt-kb-row"><button type="button" class="wt-key fn ${wtCaps?'active':''}" data-wtk="CAPS">⇧ Büyük</button>${mkRow(r3)}<button type="button" class="wt-key fn" data-wtk="-">−</button></div><div class="wt-kb-row"><button type="button" class="wt-key fn" data-wtk="MODE">123</button><button type="button" class="wt-key fn" data-wtk="/">/</button><button type="button" class="wt-key fn" data-wtk=".">.</button><button type="button" class="wt-key space" data-wtk="SPACE">Boşluk</button><button type="button" class="wt-key fn" data-wtk="@">@</button><button type="button" class="wt-key ok" data-wtk="ENTER">Tamam ↵</button></div></div>`;
+}
+function openWinTouchKb(el){
+ if(!isWinTouch())return;
+ if(el&&isEditableTouchField(el)){
+  wtActiveEl=el;
+  wtLayout=isNumericTouchField(el)?'num':'abc';
+ }
+ const {fab,kb}=ensureWinTouchUi();
+ renderWinTouchKb();
+ kb.hidden=false;
+ fab.hidden=true;
+ document.body.classList.add('vk-open');
+ if(wtActiveEl&&document.contains(wtActiveEl)){
+  setTimeout(()=>{try{wtActiveEl.scrollIntoView({block:'center',behavior:'smooth'});}catch{}},40);
+ }
+}
+function hideWinTouchKb(){
+ const kb=$('#winTouchKb'), fab=$('#winTouchKbFab');
+ if(kb)kb.hidden=true;
+ document.body.classList.remove('vk-open');
+ if(fab)fab.hidden=!isWinTouch();
+}
+function setFieldValueTouch(el,nextVal,caretPos){
+ el.value=nextVal;
+ if(typeof caretPos==='number'){
+  try{el.setSelectionRange(caretPos,caretPos);}catch{}
+ }
+ el.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function handleWinTouchKey(k){
+ if(k==='DONE'){hideWinTouchKb();wtActiveEl?.blur?.();return;}
+ if(k==='MODE'){wtLayout=wtLayout==='num'?'abc':'num';renderWinTouchKb();return;}
+ if(k==='CAPS'){wtCaps=!wtCaps;renderWinTouchKb();return;}
+ const el=wtActiveEl;
+ if(!el||!document.contains(el)||!isEditableTouchField(el))return;
+ const t=String(el.type||'text').toLowerCase();
+ const canSel=t!=='number'&&t!=='email'&&typeof el.selectionStart==='number';
+ const cur=String(el.value||'');
+ const maxLen=Number(el.getAttribute('maxlength'))||0;
+ if(k==='CLEAR'){setFieldValueTouch(el,'',canSel?0:undefined);el.dispatchEvent(new Event('change',{bubbles:true}));return;}
+ if(k==='BKSP'){
+  if(canSel){
+   const s=el.selectionStart,e=el.selectionEnd;
+   if(s!==e)setFieldValueTouch(el,cur.slice(0,s)+cur.slice(e),s);
+   else if(s>0)setFieldValueTouch(el,cur.slice(0,s-1)+cur.slice(s),s-1);
+  }else{
+   setFieldValueTouch(el,cur.slice(0,-1));
+  }
+  return;
+ }
+ if(k==='ENTER'){
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+  if(el.tagName==='TEXTAREA'){
+   const ch='\n';
+   if(canSel){const s=el.selectionStart,e=el.selectionEnd;setFieldValueTouch(el,cur.slice(0,s)+ch+cur.slice(e),s+1);}
+   else setFieldValueTouch(el,cur+ch);
+   return;
+  }
+  hideWinTouchKb();
+  if(['opcabAddSearch','opcabAddMin','opcabCustomName'].includes(el.id)){addOpCabDraftFromInput();return;}
+  if(el.id==='manualQr'){handleQr(el.value);return;}
+  if(el.id==='scanManual'){handleQr(el.value);return;}
+  const form=el.closest('form');
+  if(form&&(form.id==='loginForm'||el.name==='pin')){
+   form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+   return;
+  }
+  el.blur();
+  return;
+ }
+ const ch=k==='SPACE'?' ':k;
+ if(maxLen>0&&cur.length>=maxLen&&(!canSel||el.selectionStart===el.selectionEnd))return;
+ if(canSel){
+  const s=el.selectionStart,e=el.selectionEnd;
+  setFieldValueTouch(el,cur.slice(0,s)+ch+cur.slice(e),s+ch.length);
+ }else{
+  setFieldValueTouch(el,cur+ch);
+ }
+}
+function applyWinTouch(enabled,announce=false){
+ const on=!!enabled;
+ try{localStorage.setItem(WIN_TOUCH_KEY,on?'1':'0');}catch{}
+ document.body.classList.toggle('win-touch',on);
+ if(on){
+  const {fab,kb}=ensureWinTouchUi();
+  if(kb.hidden)fab.hidden=false;
+ }else{
+  hideWinTouchKb();
+  const fab=$('#winTouchKbFab');if(fab)fab.hidden=true;
+ }
+ $$('[data-action="toggle-win-touch"]').forEach(btn=>{
+  btn.classList.toggle('on',on);
+  btn.setAttribute('aria-checked',on?'true':'false');
+  const em=btn.querySelector('.touch-switch em');if(em)em.textContent=on?'ON':'OFF';
+  const sm=btn.querySelector('.nav-touch-lbl small');if(sm)sm.textContent=on?'Büyük tuşlar ve ekran klavyesi etkin':'Windows dokunmatik ekran modu';
+ });
+ if(announce)toast(on?'Win Dokunmatik Modu AÇIK (Büyük tuşlar + ekran klavyesi etkin)':'Win Dokunmatik Modu KAPALI');
+}
+function toggleWinTouch(){applyWinTouch(!isWinTouch(),true);}
+document.addEventListener('focusin',e=>{
+ if(!isWinTouch())return;
+ if(isEditableTouchField(e.target))openWinTouchKb(e.target);
+});
+document.addEventListener('pointerdown',e=>{
+ if(!isWinTouch())return;
+ const kb=$('#winTouchKb');
+ if(!kb||kb.hidden)return;
+ if(e.target.closest('#winTouchKb')||e.target.closest('#winTouchKbFab'))return;
+ if(isEditableTouchField(e.target))return;
+ hideWinTouchKb();
+});
+applyWinTouch(isWinTouch(),false);
 async function bootApp(){
  const saved=loadPanelSession();
  if(!saved)return renderLogin();
@@ -8253,7 +8501,7 @@ async function bootApp(){
   state.data=cached;state.analysis=null;state.ppe=null;state.cost=null;
   document.body.classList.add('logged');
   document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
-  renderShell();
+  renderShell();applyWinTouch(isWinTouch(),false);
   const sess=saved.session,role=saved.user.role;
   api('bootstrap',{},sess).then(fresh=>{
    if(state.session!==sess)return;
@@ -8273,7 +8521,7 @@ async function bootApp(){
   await bootstrap();
   document.body.classList.add('logged');
   document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
-  renderShell();
+  renderShell();applyWinTouch(isWinTouch(),false);
  }catch{
   clearSavedPanelSession();state.user=null;state.session='';state.data=null;
   renderLogin();
