@@ -1065,7 +1065,18 @@ mark.search-hl{background:#FFE600;color:#0F172A;font-weight:700;padding:0 3px;bo
 .opcab-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:8px;font-size:11.5px;font-weight:700;background:var(--bg);color:var(--ink-2);border:1px solid var(--border)}
 .opcab-chip.low{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
 .opcab-chip.ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
-.opcab-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.opcab-totals{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid var(--border)}
+.opcab-total-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 9px;border-radius:8px;background:#fff;border:1px solid rgba(15,23,42,.06);font-size:12.5px;line-height:1.3}
+.opcab-total-row span{color:var(--muted);font-weight:600}
+.opcab-total-row strong{font-size:13px;font-weight:800;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.opcab-total-row strong small{font-weight:600;color:var(--muted);font-size:11.5px}
+.opcab-total-row.is-low{background:#fef2f2;border-color:#fecaca}
+.opcab-total-row.is-low span{color:#991b1b}
+.opcab-total-row.is-low strong,.opcab-total-row.is-low strong small{color:#dc2626}
+.opcab-total-row.is-ok{background:#ecfdf5;border-color:#a7f3d0}
+.opcab-total-row.is-ok span{color:#065f46}
+.opcab-total-row.is-ok strong,.opcab-total-row.is-ok strong small{color:#047857}
+.opcab-card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);margin-top:auto}
 .opcab-card-foot em{font-style:normal;font-weight:700;color:var(--orange)}
 .opcab-catalog-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
 .opcab-catalog-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
@@ -1223,7 +1234,7 @@ const CFG = Object.freeze({
     log: 'LOG', faults: 'Açık Arizalar'
   },
   spreadsheetId: '1AtCrVmav8bIQno5aeP-sFtS3L90KwdipMpZtFeP1KT4',
-  apiVersion: 'V8.9.5-DOLAP-YONETIM',
+  apiVersion: 'V8.9.6-DOLAP-GIZLE-FIX',
   sessionHours: 8,
   roles: ['OP', 'MEK_ADMIN', 'ISG_ADMIN', 'YONETICI'],
   periods: ['AYLIK', '3 AYLIK', '6 AYLIK', 'YILLIK']
@@ -3359,9 +3370,20 @@ function ensureOpCabMinOperatorCol_() {
   }
   return { sheet: s, col: col };
 }
+function rawSentinel_(v) {
+  return String(v == null ? '' : v).trim().toUpperCase();
+}
+function isOpCabHiddenRow_(o) {
+  return rawSentinel_(o && o.MALZEME_ID) === '__GIZLI__' || rawSentinel_(o && o.PARCA_KODU) === '__GIZLI__';
+}
+function isOpCabCustomRow_(o) {
+  return rawSentinel_(o && o.MALZEME_ID) === '__EK_DOLAP__' || rawSentinel_(o && o.PARCA_KODU) === '__EK_DOLAP__';
+}
 function isOpCabVisRow_(o) {
-  const id = norm_(o && o.MALZEME_ID);
-  return id === '__GIZLI__' || id === '__EK_DOLAP__';
+  return isOpCabHiddenRow_(o) || isOpCabCustomRow_(o);
+}
+function isOpCabEmptySentinel_(id, code) {
+  return rawSentinel_(id) === '__BOS__' || rawSentinel_(code) === '__BOS__';
 }
 function opCabinetData_(u, opts) {
   const isLight = !!(opts && opts.light);
@@ -3378,7 +3400,7 @@ function opCabinetData_(u, opts) {
     const id = s_(o.MALZEME_ID).trim();
     const code = s_(o.PARCA_KODU).trim();
     if (!id && !code) return null;
-    if (norm_(id) === '__BOS__' || norm_(code) === '__BOS__') return { _emptySentinel: true };
+    if (isOpCabEmptySentinel_(id, code)) return { _emptySentinel: true };
     const st = stockById[norm_(id)] || (code ? stockByCode[norm_(code)] : null);
     if (hasStock && !st && !isCustomCabId(id)) return null;
     const resolvedId = st ? st.id : (id || ('CAB-' + norm_(code).replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32)));
@@ -3396,13 +3418,12 @@ function opCabinetData_(u, opts) {
   };
   opCabinetObjectsSafe_(CFG.sheets.opCabMin).forEach(o => {
     const rawOp = s_(o.OPERATOR).trim();
-    const rawIdNorm = norm_(o.MALZEME_ID);
-    if (rawIdNorm === '__GIZLI__') {
+    if (isOpCabHiddenRow_(o)) {
       const k = norm_(rawOp);
       if (k && !seenHidden[k]) { seenHidden[k] = true; hiddenOperators.push(rawOp); }
       return;
     }
-    if (rawIdNorm === '__EK_DOLAP__') {
+    if (isOpCabCustomRow_(o)) {
       const k = norm_(rawOp);
       if (k && !seenCustom[k]) { seenCustom[k] = true; customOperators.push(rawOp); }
       return;
@@ -3481,6 +3502,7 @@ function opCabinetData_(u, opts) {
     byOperator: byOperator,
     hiddenOperators: selfOnly ? [] : hiddenOperators,
     customOperators: selfOnly ? [] : customOperators,
+    visibilitySupported: true,
     stock: stock, history: history,
     owners: selfOnly ? owners.filter(x => norm_(x.name) === norm_(u.name)) : owners
   };
@@ -3531,7 +3553,7 @@ function opCabinetMinSave_(u, p) {
       const st = (rawId ? stIdx.byId[norm_(rawId)] : null)
         || (rawCode ? stIdx.byCode[norm_(rawCode)] : null);
       const id = st ? st.id : (rawId || (rawCode ? ('CAB-' + norm_(rawCode).replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32)) : ''));
-      if (!id || norm_(id) === '__BOS__' || seen[norm_(id)]) return;
+      if (!id || isOpCabEmptySentinel_(id, rawCode) || seen[norm_(id)]) return;
       seen[norm_(id)] = true;
       desired.push({
         itemId: id,
@@ -4038,8 +4060,9 @@ function mergeOpCabinetWithLocal(serverData){
  if(serverData){
   const hasServerByOp=!!(serverData.byOperator&&typeof serverData.byOperator==='object');
   const mergedByOp=hasServerByOp?serverData.byOperator:(loc?.byOperator&&typeof loc.byOperator==='object'?loc.byOperator:{});
-  const mergedHidden=Array.isArray(serverData.hiddenOperators)?serverData.hiddenOperators:(Array.isArray(loc?.hiddenOperators)?loc.hiddenOperators:[]);
-  const mergedCustom=Array.isArray(serverData.customOperators)?serverData.customOperators:(Array.isArray(loc?.customOperators)?loc.customOperators:[]);
+  const hasServerVis=!!serverData.visibilitySupported;
+  const mergedHidden=hasServerVis?(Array.isArray(serverData.hiddenOperators)?serverData.hiddenOperators:[]):(Array.isArray(loc?.hiddenOperators)?loc.hiddenOperators:[]);
+  const mergedCustom=hasServerVis?(Array.isArray(serverData.customOperators)?serverData.customOperators:[]):(Array.isArray(loc?.customOperators)?loc.customOperators:[]);
   if(Array.isArray(serverData.items))return{...serverData,byOperator:mergedByOp,hiddenOperators:mergedHidden,customOperators:mergedCustom};
   if(Object.keys(serverData.mins||{}).length||(serverData.stock||[]).length||(serverData.history||[]).length){
    if(loc&&Array.isArray(loc.items))return{...serverData,items:loc.items,configured:loc.configured,explicitEmpty:loc.explicitEmpty,mins:{...(serverData.mins||{}),...(loc.mins||{})},byOperator:mergedByOp,hiddenOperators:mergedHidden,customOperators:mergedCustom};
@@ -4271,13 +4294,14 @@ async function demoApi(action,p={}){
    items,mins,configured:items.length>0,explicitEmpty,byOperator,
    hiddenOperators:selfOnly?[]:(cab.hiddenOperators||[]).slice(),
    customOperators:selfOnly?[]:(cab.customOperators||[]).slice(),
+   visibilitySupported:true,
    owners:(cab.owners||DEMO.lists.cabinetUsers||[]).filter(x=>!selfOnly||norm(x.name)===norm(state.user.name)).map(x=>({...x})),
    stock:(cab.stock||[]).filter(x=>!selfOnly||norm(x.operator)===norm(state.user.name)).map(x=>({...x})),
    history:(cab.history||[]).filter(x=>!selfOnly||norm(x.operator)===norm(state.user.name)).map(x=>({...x}))
   };
  };
  const isValidSig=s=>typeof s==='string'&&s.length>=12&&/^SIG1:[ML0-9.,\s-]+$/.test(s.trim());
- if(action==='bootstrap')return{user:state.user,stock:visibleStock(),isgStock:DEMO.stock.filter(x=>x.depot==='ISG'),opCabinet:visibleOpCabinet(),approvals:state.user.role==='OP'?[]:visibleApprovals(),recipes:recipes(),ppeForms:visiblePpeForms(),orders:visibleOrders(),movements:DEMO.movements,lists:DEMO.lists,serverTime:today(),apiVersion:'V8.9.5-DOLAP-YONETIM'};
+ if(action==='bootstrap')return{user:state.user,stock:visibleStock(),isgStock:DEMO.stock.filter(x=>x.depot==='ISG'),opCabinet:visibleOpCabinet(),approvals:state.user.role==='OP'?[]:visibleApprovals(),recipes:recipes(),ppeForms:visiblePpeForms(),orders:visibleOrders(),movements:DEMO.movements,lists:DEMO.lists,serverTime:today(),apiVersion:'V8.9.6-DOLAP-GIZLE-FIX'};
  if(action==='opCabinetData')return visibleOpCabinet();
  if(action==='opCabinetVisibilitySave'){
   if(!['ISG_ADMIN','YONETICI'].includes(state.user.role))throw Error('OP Dolap listesi yönetme yetkiniz yok.');
@@ -5885,7 +5909,7 @@ async function renderPpe(){
  const pendingForms=forms.filter(x=>x.status==='İMZA BEKLİYOR');
  const signedForms=forms.filter(x=>x.status==='İMZALANDI');
  const totalSignedQty=signedForms.reduce((s,x)=>s+(Number(x.totalQty)||0),0);
- const oldGas=state.mode!=='demo'&&!['V8.7-KKD','V8.8-SIPARIS','V8.8.1-MALIYET','V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.7-KKD','V8.8-SIPARIS','V8.8.1-MALIYET','V8.8.2-MALIYET','V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM','V8.9.6-DOLAP-GIZLE-FIX'].includes(state.data?.apiVersion);
  if(isOp){
   const selfCard=buildPpeFromMovements(state.data?.movements||[],[state.user.name],'all',null,'','',state.data?.opCabinet?.history||[]).cards[0]||{name:state.user.name,count:0,total:0,summary:[],records:[]};
   $('#content').innerHTML=`
@@ -6991,7 +7015,7 @@ function openOrderEmailModal(order){
    <div class="form-span-2">${field('Konu *',`<input id="ordMailSubj" type="text" value="${esc(defaultSubj)}" required>`)}</div>
    <div class="form-span-2">${field('Mesaj',`<textarea id="ordMailMsg" rows="4" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit">${esc(defaultMsg)}</textarea>`)}</div>
   </form>
-  ${state.mode!=='demo'&&!['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM'].includes(state.data?.apiVersion)?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.5-DOLAP-YONETIM)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
+  ${state.mode!=='demo'&&!['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM','V8.9.6-DOLAP-GIZLE-FIX'].includes(state.data?.apiVersion)?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.6-DOLAP-GIZLE-FIX)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
  `,`
   <button type="button" class="btn ghost" data-close>Vazgeç</button>
   <button type="button" class="btn ghost" data-action="order-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
@@ -7082,9 +7106,9 @@ function openPpeEmailModal(ctx){
  const defs=loadPpeEmailDefaults();
  const initList=parseMailAddresses(defs.to).map(x=>x.toLowerCase());
  const allOn=PRESET_ORDER_EMAILS.every(em=>initList.includes(em.toLowerCase()));
- const oldGas=state.mode!=='demo'&&!['V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM','V8.9.6-DOLAP-GIZLE-FIX'].includes(state.data?.apiVersion);
  const hasIssuerSig=ctx.kind==='usage'?(ctx.cards||[]).some(c=>!!c.issuerSignature):!!splitSigPair(ctx.form?.signature).issuerSig;
- const oldDualSigGas=!oldGas&&hasIssuerSig&&state.mode!=='demo'&&!['V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM'].includes(state.data?.apiVersion);
+ const oldDualSigGas=!oldGas&&hasIssuerSig&&state.mode!=='demo'&&!['V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM','V8.9.6-DOLAP-GIZLE-FIX'].includes(state.data?.apiVersion);
  modal('KKD Tutanağını PDF Olarak Mail Gönder',`
   <div class="item-summary" style="margin-bottom:12px">
    <span class="choice-icon blue">${ic('shield')}</span>
@@ -7108,8 +7132,8 @@ function openPpeEmailModal(ctx){
    <div class="form-span-2">${field('Konu *',`<input id="ordMailSubj" type="text" value="${esc(ctx.defaultSubj)}" required>`)}</div>
    <div class="form-span-2">${field('Mesaj',`<textarea id="ordMailMsg" rows="4" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit">${esc(ctx.defaultMsg)}</textarea>`)}</div>
   </form>
-  ${oldGas?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı KKD PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.5-DOLAP-YONETIM)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
-  ${oldDualSigGas?`<div class="notice" style="margin-top:10px"><b>Önemli:</b> Mail PDF’inde <b>Teslim Eden canlı imzasının</b> görünmesi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.5-DOLAP-YONETIM)</b> sürümünü kopyalayıp Apps Script’te <b>Yeni sürüm</b> olarak dağıtmanız gerekir (bağlı sürüm: ${esc(state.data?.apiVersion||'eski')}).</div>`:''}
+  ${oldGas?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı KKD PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.6-DOLAP-GIZLE-FIX)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
+  ${oldDualSigGas?`<div class="notice" style="margin-top:10px"><b>Önemli:</b> Mail PDF’inde <b>Teslim Eden canlı imzasının</b> görünmesi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.6-DOLAP-GIZLE-FIX)</b> sürümünü kopyalayıp Apps Script’te <b>Yeni sürüm</b> olarak dağıtmanız gerekir (bağlı sürüm: ${esc(state.data?.apiVersion||'eski')}).</div>`:''}
  `,`
   <button type="button" class="btn ghost" data-close>Vazgeç</button>
   <button type="button" class="btn ghost" data-action="ppe-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
@@ -7448,7 +7472,7 @@ function getOpCabinetSummary(){
  return ops.map(op=>{
   const {items:opCatalog,isIndividual}=getOpCabinetCatalogFor(op);
   const catIds=new Set(opCatalog.map(x=>norm(x.id)));
-  let totalQty=0, belowCount=0, deficitTotal=0, minItemCount=0, okCount=0, lastUpdated='';
+  let totalQty=0, belowCount=0, deficitTotal=0, minItemCount=0, okCount=0, okQty=0, lastUpdated='';
   const rows=opCatalog.map(it=>{
    const rec=stockMap.get(norm(op)+'|'+norm(it.id));
    const cabQty=rec?Math.max(0,Number(rec.qty)||0):0;
@@ -7456,7 +7480,7 @@ function getOpCabinetSummary(){
    const deficit=minQty>0?Math.max(0,Math.round((minQty-cabQty)*100)/100):0;
    const isLow=minQty>0&&cabQty<minQty;
    totalQty+=cabQty;
-   if(minQty>0){minItemCount++;if(isLow){belowCount++;deficitTotal+=deficit;}else okCount++;}
+   if(minQty>0){minItemCount++;if(isLow){belowCount++;deficitTotal+=deficit;}else{okCount++;okQty+=cabQty;}}
    if(rec?.updatedAt&&(!lastUpdated||+new Date(rec.updatedAt)>+new Date(lastUpdated)))lastUpdated=rec.updatedAt;
    return{item:it,cabQty,minQty,deficit,isLow,removedFromList:false,updatedAt:rec?.updatedAt||'',lastAction:rec?.lastAction||''};
   });
@@ -7474,13 +7498,13 @@ function getOpCabinetSummary(){
     });
    });
   }
-  return{operator:op,role:roleMap.get(norm(op))||'CUSTOM',isIndividual,itemCount:opCatalog.length,rows,totalQty:Math.round(totalQty*100)/100,belowCount,deficitTotal:Math.round(deficitTotal*100)/100,minItemCount,okCount,lastUpdated};
+  return{operator:op,role:roleMap.get(norm(op))||'CUSTOM',isIndividual,itemCount:opCatalog.length,rows,totalQty:Math.round(totalQty*100)/100,belowCount,deficitTotal:Math.round(deficitTotal*100)/100,minItemCount,okCount,okQty:Math.round(okQty*100)/100,lastUpdated};
  });
 }
 function renderOpCabinet(){
  $('#pageActions').innerHTML=pageActionHtml('opCabinet');
- const oldGas=state.mode!=='demo'&&!['V8.9.5-DOLAP-YONETIM'].includes(state.data?.apiVersion);
- const gasWarn=oldGas?`<div class="notice" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>Bilgi:</b> Canlı <code>Kod.gs</code> henüz <b>V8.9.5-DOLAP-YONETIM</b> sürümüne güncellenmemiş. Dolap gizleme/ekleme ayarlarının tüm cihazlarda Google Sheets’e kaydedilmesi için <b>Bağlantı</b> sekmesinden güncel <code>Kod.gs</code>’yi dağıtın.</div><button class="btn ghost sm" data-page="connection">Bağlantı / Kod.gs</button></div>`:'';
+ const oldGas=state.mode!=='demo'&&!['V8.9.6-DOLAP-GIZLE-FIX'].includes(state.data?.apiVersion);
+ const gasWarn=oldGas?`<div class="notice" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>Bilgi:</b> Canlı <code>Kod.gs</code> henüz <b>V8.9.6-DOLAP-GIZLE-FIX</b> sürümüne güncellenmemiş. Dolap gizleme/ekleme ayarlarının tüm cihazlarda Google Sheets’e kaydedilmesi için <b>Bağlantı</b> sekmesinden güncel <code>Kod.gs</code>’yi dağıtın.</div><button class="btn ghost sm" data-page="connection">Bağlantı / Kod.gs</button></div>`:'';
  if(state.opCabinetSelected){return renderOpCabinetDetail(gasWarn);}
  const summaries=getOpCabinetSummary(), catalog=getOpCabinetCatalog(), hiddenPeople=getOpCabinetHiddenPeople();
  const minsCount=catalog.filter(x=>Number(x.min)>0).length;
@@ -7505,14 +7529,14 @@ function renderOpCabinet(){
  const catalogBar=`<section class="opcab-catalog-bar"><div class="opcab-catalog-left"><span class="opcab-catalog-label">Ortak Dolap Şablonu (${catalog.length})${customOpsCount?` · <b>${customOpsCount} bireysel dolap</b>`:''}:</span>${catalog.length?catalog.map(c=>`<span class="opcab-chip"><span class="mono">${esc(c.code)}</span> · ${esc(c.name)}${c.min>0?` <b>(Min ${num(c.min)})</b>`:''}</span>`).join(''):'<span style="font-size:12.5px;color:var(--muted)">Ortak şablon boş — her operatörün dolabını açarak bireysel malzeme ekleyebilirsiniz</span>'}</div></section>`;
  const hiddenBar=hiddenPeople.length?`<div class="opcab-hidden-bar"><span><b>Gizli / Dolabı Olmayan (${hiddenPeople.length}):</b> ${hiddenPeople.map(p=>esc(p.name)).join(', ')}</span><button type="button" class="btn ghost sm" data-action="opcab-manage-modal">Göster / Dolap Ekle</button></div>`:'';
  $('#content').innerHTML=`${gasWarn}${noMinBanner}<section class="opcab-kpis">${kpi('Toplam Dolap',summaries.length,hiddenPeople.length?`${hiddenPeople.length} kişi gizli · VERİ listesi`:(customOpsCount?`${customOpsCount} bireysel · ${summaries.length-customOpsCount} ortak şablon`:'VERİ · BAKIM OPARATÖR'),'users','orange')}${kpi('Min Altında Dolap',lowOps.length,lowOps.length?'Depodan transfer bekliyor':'Tüm dolaplar yeterli','alert',lowOps.length?'red':'green')}${kpi('Dolabı Tam',okOps.length,'Minimum seviyesinde','checkCircle','green')}${kpi('Dolaplardaki Toplam',num(totalUnits),`Ortak: ${catalog.length} kalem · ${customOpsCount} bireysel`,'shield','blue')}</section>${catalogBar}${hiddenBar}<section class="panel"><div class="toolbar"><div class="seg"><button class="${st==='TUMU'?'active':''}" data-opcab-status="TUMU">Tümü (${summaries.length})</button><button class="${st==='LOW'?'active':''}" data-opcab-status="LOW">Min Altında (${lowOps.length})</button><button class="${st==='OK'?'active':''}" data-opcab-status="OK">Tam (${okOps.length})</button></div><div class="search">${ic('search','ic-sm')}<input id="opcabSearch" placeholder="Personel veya malzeme kodu ara..." value="${esc(state.opCabinetFilter.query||'')}"></div></div>${filtered.length?`<div class="opcab-grid">${filtered.map(op=>{
-  const lowRows=op.rows.filter(r=>r.isLow);
-  const stockedRows=op.rows.filter(r=>r.cabQty>0);
-  const chipsHtml=lowRows.length
-   ?lowRows.slice(0,5).map(r=>`<span class="opcab-chip low">${esc(r.item.name)}: ${num(r.cabQty)}/${num(r.minQty)} (−${num(r.deficit)})</span>`).join('')+(lowRows.length>5?`<span class="opcab-chip low">+${lowRows.length-5} eksik</span>`:'')
-   :(stockedRows.length?stockedRows.slice(0,4).map(r=>`<span class="opcab-chip ok">${esc(r.item.name)}: ${num(r.cabQty)} ${esc(r.item.unit)}</span>`).join(''):(op.rows.length?op.rows.slice(0,3).map(r=>`<span class="opcab-chip">${esc(r.item.name)} (0/${num(r.minQty)})</span>`).join(''):'<span class="opcab-chip">Bu dolapta tanımlı malzeme yok</span>'));
   const roleTag=opCabinetRoleBadge(op.role);
   const scopeTag=op.isIndividual?`<span class="opcab-role-tag" style="background:var(--orange-soft);color:var(--orange);border-color:rgba(234,88,12,.25)">Bireysel (${op.itemCount} kalem)</span>`:`<span class="opcab-role-tag" style="background:var(--surface-2);color:var(--muted)">Ortak Şablon (${op.itemCount})</span>`;
-  return`<article class="opcab-card ${op.belowCount?'low':''}" data-opcab-open="${esc(op.operator)}" tabindex="0" role="button"><div class="opcab-card-top"><div class="opcab-op"><span class="avatar">${esc((op.operator||'O')[0])}</span><div><b>${esc(op.operator)}</b><div class="opcab-role-row">${roleTag}${scopeTag}</div><small>Dolapta ${num(op.totalQty)} adet · ${op.minItemCount?`${op.okCount}/${op.minItemCount} kalem tam`:'Min tanımlı değil'}</small></div></div><span class="badge ${op.belowCount?'danger':'success'}">${op.belowCount?`Min Altında (${op.belowCount})`:'Dolap Tam'}</span></div><div class="opcab-chips">${chipsHtml}</div><div class="opcab-card-foot"><button type="button" class="opcab-hide-btn" data-opcab-hide="${esc(op.operator)}" title="Dolabı olmayan bu personeli gizle">Gizle</button><em>Dolabı Aç →</em></div></article>`;
+  const totalsHtml=`<div class="opcab-totals">
+   <div class="opcab-total-row"><span>Dolap İçi Toplam Malzeme</span><strong>${num(op.totalQty)} adet <small>(${op.rows.length} kalem)</small></strong></div>
+   <div class="opcab-total-row ${op.belowCount?'is-low':''}"><span>Eksik Olan</span><strong>${op.belowCount?`${op.belowCount} kalem <small>(−${num(op.deficitTotal)} adet)</small>`:'0 kalem'}</strong></div>
+   <div class="opcab-total-row ${op.okCount?'is-ok':''}"><span>Tam Olan</span><strong>${op.okCount?`${op.okCount} kalem <small>(${num(op.okQty)} adet)</small>`:'0 kalem'}</strong></div>
+  </div>`;
+  return`<article class="opcab-card ${op.belowCount?'low':''}" data-opcab-open="${esc(op.operator)}" tabindex="0" role="button"><div class="opcab-card-top"><div class="opcab-op"><span class="avatar">${esc((op.operator||'O')[0])}</span><div><b>${esc(op.operator)}</b><div class="opcab-role-row">${roleTag}${scopeTag}</div></div></div><span class="badge ${op.belowCount?'danger':'success'}">${op.belowCount?`Min Altında (${op.belowCount})`:'Dolap Tam'}</span></div>${totalsHtml}<div class="opcab-card-foot"><button type="button" class="opcab-hide-btn" data-opcab-hide="${esc(op.operator)}" title="Dolabı olmayan bu personeli gizle">Gizle</button><em>Dolabı Aç →</em></div></article>`;
  }).join('')}</div>`:'<div class="empty">Kriterlere uyan personel dolabı bulunamadı. Üstteki <b>Dolap Ekle / Gizle</b> butonundan dolap ekleyebilirsiniz.</div>'}</section>`;
 }
 function renderOpCabinetDetail(gasWarn=''){
@@ -7650,7 +7674,7 @@ function openOpCabinetMinModal(targetOp=''){
  }));
  const cab=getOpCabinetData();
  const ops=getOpCabinetOperators();
- const oldGas=state.mode!=='demo'&&!['V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM'].includes(state.data?.apiVersion);
+ const oldGas=state.mode!=='demo'&&!['V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM','V8.9.6-DOLAP-GIZLE-FIX'].includes(state.data?.apiVersion);
  const scopeOpts=[
   `<option value="" ${!opcabModalTarget?'selected':''}>Ortak Şablon (Varsayılan — Bireysel tanımı olmayan tüm dolaplar)</option>`,
   ...ops.map(op=>{
@@ -7683,7 +7707,7 @@ function openOpCabinetMinModal(targetOp=''){
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 8px"><b style="font-size:13px">${opcabModalTarget?`${esc(opcabModalTarget)} Dolabındaki Malzemeler`:'Ortak Şablon Malzemeleri'}</b><span class="meta-inline" id="opcabDraftCount">${opcabDraftItems.length} malzeme</span></div>
   <form id="opcabMinForm"><div class="opcab-min-grid" id="opcabDraftList">${renderOpCabDraftRows()}</div></form>
-  ${oldGas?`<div class="notice" style="margin-top:10px"><b>Not:</b> Bireysel operatör dolap tanımlarının Google Sheets’e canlı kaydedilmesi için <b>Bağlantı</b> sekmesinden <b>Kod.gs (V8.9.5-DOLAP-YONETIM)</b> sürümünü dağıtın.</div>`:''}
+  ${oldGas?`<div class="notice" style="margin-top:10px"><b>Not:</b> Bireysel operatör dolap tanımlarının Google Sheets’e canlı kaydedilmesi için <b>Bağlantı</b> sekmesinden <b>Kod.gs (V8.9.6-DOLAP-GIZLE-FIX)</b> sürümünü dağıtın.</div>`:''}
  `,`
   ${opcabModalTarget&&scoped.isIndividual?'<button type="button" class="btn ghost" data-action="opcab-reset-shared" style="margin-right:auto">Ortak Şablona Sıfırla</button>':''}
   <button class="btn ghost" data-close>Vazgeç</button>
@@ -7707,7 +7731,7 @@ async function persistOpCabinetVisibility(nextHidden,nextCustom,successMsg=''){
   const ppl=getOpCabinetAllPeople(), v=ppl.filter(p=>p.visible).length;
   const cnt=$('#opcabVisCount');if(cnt)cnt.textContent=`${v} görünür · ${ppl.length-v} gizli`;
  }
- const supportsLive=state.mode==='demo'||state.data?.apiVersion==='V8.9.5-DOLAP-YONETIM';
+ const supportsLive=state.mode==='demo'||state.data?.apiVersion==='V8.9.6-DOLAP-GIZLE-FIX';
  if(!supportsLive){
   if(successMsg)toast(successMsg+' (Bu cihaza kaydedildi; tüm cihazlar için Kod.gs’yi güncelleyin)');
   return;
@@ -7782,7 +7806,7 @@ async function removeCustomOpCabinetPerson(name){
 }
 async function persistOpCabinetScopeSave(payload){
  const targetOp=String(payload?.operator||'').trim();
- const supportsIndividualLive=state.mode==='demo'||['V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM'].includes(state.data?.apiVersion);
+ const supportsIndividualLive=state.mode==='demo'||['V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT','V8.9.5-DOLAP-YONETIM','V8.9.6-DOLAP-GIZLE-FIX'].includes(state.data?.apiVersion);
  if(targetOp&&!supportsIndividualLive){
   const r=localOpCabinetFallback('opCabinetMinSave',payload);
   state.data.opCabinet=r.opCabinet;
@@ -7924,7 +7948,7 @@ async function submitOpCabinetTransfer(){
  }catch(err){endSave(false,err.message);toast(err.message,'error');}
 }
 
-function renderConnection(){const code=$('#gasCode').textContent.trim();const gasOk=state.mode==='demo'||state.data?.apiVersion==='V8.9.5-DOLAP-YONETIM';$('#content').innerHTML=`<section class="connection-grid"><article class="panel"><div class="panel-head"><div><h2>Bağlantı Modu</h2><p>GitHub Pages yayınında Doğrudan GAS (/exec), yerel sunucuda /api/gas önerilir</p></div><span class="connection ${state.mode}"><i></i>${state.mode.toUpperCase()}</span></div><div class="mode-cards">${[['proxy','Güvenli /api/gas','GAS adresi ve proxy anahtarı sunucuda gizli kalır; V8 kayıt akışı etkindir.'],['direct','Tek HTML / Doğrudan','GitHub Pages veya tek HTML için Apps Script ALLOW_DIRECT=true ile kullanın.'],['demo','Demo / Yerel','Gerçek tabloya yazmaz; tüm ekranlar test edilir.']].map(([m,t,d])=>`<label class="${state.mode===m?'selected':''}"><input type="radio" name="mode" value="${m}" ${state.mode===m?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>${field('Apps Script /exec adresi',`<input id="directUrl" value="${esc(state.directUrl)}" placeholder="https://script.google.com/macros/s/.../exec">`,'Doğrudan mod dışında tarayıcıya açılmaz.')}<div class="button-row"><button class="btn ghost" data-action="test-connection">Bağlantıyı Test Et</button><button class="btn primary" data-action="save-connection">Ayarları Kaydet</button></div></article><article class="panel"><div class="panel-head"><div><h2>Bağımsız Tek HTML Dosyaları</h2><p>Tam yönetim paneli ve sahaya özel bağımsız QR çıkış terminali</p></div><span class="ic" style="color:var(--orange)">${ic('download','ic-lg')}</span></div><div class="download-card"><b>1. Ana Yönetim Paneli (Tek HTML)</b><p>CSS, JavaScript ve QR üreticisi tek dosyada. Demo veya canlı Google Sheets bağlantısı ile çalışır.</p><button class="btn primary large" data-action="download-html">${ic('download','ic-sm')} Ana Panel HTML İndir</button></div><div class="download-card" style="margin-top:12px"><b>2. Bağımsız Depo QR & Sipariş Terminali (Tek HTML)</b><p>Operatörler (OP) depo sistemine girmeden yalnızca bu terminalden QR okutup stok düşer ve sipariş talebi oluşturur.</p><div class="button-row"><button class="btn primary" data-action="download-qr-terminal">${ic('download','ic-sm')} QR Terminali İndir</button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Terminali Dene</button></div></div><div class="security-list"><p><span>${ic('check','ic-sm')}</span> OP rolü hem arayüzde hem Kod.gs’de depo panelinden engellenir (yalnız QR ve Sipariş)</p><p><span>${ic('check','ic-sm')}</span> PIN yerine imzalı, süreli oturum belirteci kullanılır</p><p><span>${ic('check','ic-sm')}</span> Bağımsız QR terminali <span class="mono">./qr-terminal.html</span> ve <span class="mono">?qr=KOD</span> destekler</p></div></article></section><section class="panel code-panel"><div class="panel-head"><div><h2>Google Apps Script · Kod.gs ${gasOk?'<span class="badge success">Güncel (V8.9.5-DOLAP-YONETIM)</span>':'<span class="badge danger">Eski Sürüm Bağlı — Güncelleme Gerekli</span>'}</h2><p>Kodu kopyalayıp Apps Script’te kaydettikten sonra <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> yapın (PDF mail izni için bir kez <code>TEST_MAIL_IZNI</code> çalıştırın).</p></div><button class="btn ghost" data-action="copy-gas">${ic('copy','ic-sm')} Kodu Kopyala</button></div><pre><code>${esc(code)}</code></pre></section>`;}
+function renderConnection(){const code=$('#gasCode').textContent.trim();const gasOk=state.mode==='demo'||state.data?.apiVersion==='V8.9.6-DOLAP-GIZLE-FIX';$('#content').innerHTML=`<section class="connection-grid"><article class="panel"><div class="panel-head"><div><h2>Bağlantı Modu</h2><p>GitHub Pages yayınında Doğrudan GAS (/exec), yerel sunucuda /api/gas önerilir</p></div><span class="connection ${state.mode}"><i></i>${state.mode.toUpperCase()}</span></div><div class="mode-cards">${[['proxy','Güvenli /api/gas','GAS adresi ve proxy anahtarı sunucuda gizli kalır; V8 kayıt akışı etkindir.'],['direct','Tek HTML / Doğrudan','GitHub Pages veya tek HTML için Apps Script ALLOW_DIRECT=true ile kullanın.'],['demo','Demo / Yerel','Gerçek tabloya yazmaz; tüm ekranlar test edilir.']].map(([m,t,d])=>`<label class="${state.mode===m?'selected':''}"><input type="radio" name="mode" value="${m}" ${state.mode===m?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>${field('Apps Script /exec adresi',`<input id="directUrl" value="${esc(state.directUrl)}" placeholder="https://script.google.com/macros/s/.../exec">`,'Doğrudan mod dışında tarayıcıya açılmaz.')}<div class="button-row"><button class="btn ghost" data-action="test-connection">Bağlantıyı Test Et</button><button class="btn primary" data-action="save-connection">Ayarları Kaydet</button></div></article><article class="panel"><div class="panel-head"><div><h2>Bağımsız Tek HTML Dosyaları</h2><p>Tam yönetim paneli ve sahaya özel bağımsız QR çıkış terminali</p></div><span class="ic" style="color:var(--orange)">${ic('download','ic-lg')}</span></div><div class="download-card"><b>1. Ana Yönetim Paneli (Tek HTML)</b><p>CSS, JavaScript ve QR üreticisi tek dosyada. Demo veya canlı Google Sheets bağlantısı ile çalışır.</p><button class="btn primary large" data-action="download-html">${ic('download','ic-sm')} Ana Panel HTML İndir</button></div><div class="download-card" style="margin-top:12px"><b>2. Bağımsız Depo QR & Sipariş Terminali (Tek HTML)</b><p>Operatörler (OP) depo sistemine girmeden yalnızca bu terminalden QR okutup stok düşer ve sipariş talebi oluşturur.</p><div class="button-row"><button class="btn primary" data-action="download-qr-terminal">${ic('download','ic-sm')} QR Terminali İndir</button><button class="btn ghost" data-action="open-qr-terminal">${ic('qr','ic-sm')} Terminali Dene</button></div></div><div class="security-list"><p><span>${ic('check','ic-sm')}</span> OP rolü hem arayüzde hem Kod.gs’de depo panelinden engellenir (yalnız QR ve Sipariş)</p><p><span>${ic('check','ic-sm')}</span> PIN yerine imzalı, süreli oturum belirteci kullanılır</p><p><span>${ic('check','ic-sm')}</span> Bağımsız QR terminali <span class="mono">./qr-terminal.html</span> ve <span class="mono">?qr=KOD</span> destekler</p></div></article></section><section class="panel code-panel"><div class="panel-head"><div><h2>Google Apps Script · Kod.gs ${gasOk?'<span class="badge success">Güncel (V8.9.6-DOLAP-GIZLE-FIX)</span>':'<span class="badge danger">Eski Sürüm Bağlı — Güncelleme Gerekli</span>'}</h2><p>Kodu kopyalayıp Apps Script’te kaydettikten sonra <b>Dağıt → Dağıtımları yönet → Kalem (Düzenle) → Sürüm: Yeni sürüm → Dağıt</b> yapın (PDF mail izni için bir kez <code>TEST_MAIL_IZNI</code> çalıştırın).</p></div><button class="btn ghost" data-action="copy-gas">${ic('copy','ic-sm')} Kodu Kopyala</button></div><pre><code>${esc(code)}</code></pre></section>`;}
 
 let cameraStream=null,cameraTimer=null,cameraCanvas=null,cameraCtx=null;
 async function decodeScannerPhoto(file){
