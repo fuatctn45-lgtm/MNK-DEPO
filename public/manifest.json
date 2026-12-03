@@ -1,14 +1,14 @@
 {
   "id": "./",
   "name": "Mekanik + İSG Depo",
-  "short_name": "Depo QR",
-  "description": "Mekanik ve İSG depoları için mobil QR okuyucu ve stok yönetim uygulaması.",
+  "short_name": "Mekanik Depo",
+  "description": "Mekanik ve İSG depoları için rol bazlı stok, bakım, onay ve sipariş yönetim sistemi.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "theme_color": "#0F172A",
-  "background_color": "#0F172A",
+  "theme_color": "#0082E6",
+  "background_color": "#EDF6FE",
   "icons": [
     {
       "src": "./pwa-192x192.png",

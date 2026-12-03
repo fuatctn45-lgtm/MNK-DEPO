@@ -1,22 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0F172A"/>
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#1E293B" stroke-width="8"/>
-  <!-- Outer QR scanner corner brackets -->
-  <path d="M104 176V128a24 24 0 0 1 24-24h48M336 104h48a24 24 0 0 1 24 24v48M408 336v48a24 24 0 0 1-24 24h-48M176 408h-48a24 24 0 0 1-24-24v-48" fill="none" stroke="#EA580C" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Top-left QR finder -->
-  <rect x="148" y="148" width="84" height="84" rx="14" fill="none" stroke="#F8FAFC" stroke-width="18"/>
-  <rect x="176" y="176" width="28" height="28" rx="6" fill="#F8FAFC"/>
-  <!-- Top-right QR finder -->
-  <rect x="280" y="148" width="84" height="84" rx="14" fill="none" stroke="#F8FAFC" stroke-width="18"/>
-  <rect x="308" y="176" width="28" height="28" rx="6" fill="#F8FAFC"/>
-  <!-- Bottom-left QR finder -->
-  <rect x="148" y="280" width="84" height="84" rx="14" fill="none" stroke="#F8FAFC" stroke-width="18"/>
-  <rect x="176" y="308" width="28" height="28" rx="6" fill="#F8FAFC"/>
-  <!-- Bottom-right QR data modules -->
-  <rect x="276" y="276" width="36" height="36" rx="8" fill="#EA580C"/>
-  <rect x="330" y="276" width="34" height="34" rx="8" fill="#F8FAFC"/>
-  <rect x="276" y="330" width="34" height="34" rx="8" fill="#F8FAFC"/>
-  <rect x="330" y="330" width="34" height="34" rx="8" fill="#EA580C"/>
-  <!-- Scan laser bar -->
-  <rect x="112" y="248" width="288" height="16" rx="8" fill="#EA580C"/>
+  <defs>
+    <linearGradient id="depoBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0082E6"/>
+      <stop offset="100%" stop-color="#0B3B75"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#depoBg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="8"/>
+  <!-- Warehouse roof -->
+  <path d="M96 226L256 112L416 226" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Warehouse walls -->
+  <path d="M132 214V382C132 394 142 404 154 404H358C370 404 380 394 380 382V214" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Storage shelves / boxes inside -->
+  <rect x="176" y="242" width="160" height="44" rx="10" fill="#FFFFFF"/>
+  <rect x="176" y="308" width="72" height="60" rx="10" fill="#BAE6FD"/>
+  <rect x="264" y="308" width="72" height="60" rx="10" fill="#FFFFFF"/>
 </svg>

@@ -1,11 +1,11 @@
 {
-  "id": "./qr-terminal.html",
-  "name": "Operatör QR & Sipariş",
+  "id": "./qr/",
+  "name": "Operatör QR Okuyucu",
   "short_name": "Operatör QR",
-  "description": "Operatörler için Android ve iOS uyumlu hızlı QR malzeme çıkışı ve satın alma sipariş uygulaması.",
+  "description": "Operatörler için Android ve iOS uyumlu bağımsız QR malzeme çıkışı ve satın alma sipariş uygulaması.",
   "lang": "tr",
-  "start_url": "./qr-terminal.html",
-  "scope": "./",
+  "start_url": "./qr/",
+  "scope": "./qr/",
   "display": "standalone",
   "orientation": "any",
   "theme_color": "#0F172A",
@@ -13,19 +13,19 @@
   "categories": ["business", "productivity", "utilities"],
   "icons": [
     {
-      "src": "./pwa-192x192.png",
+      "src": "./qr/qr-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./pwa-512x512.png",
+      "src": "./qr/qr-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./pwa-maskable-512x512.png",
+      "src": "./qr/qr-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
