@@ -4,7 +4,7 @@
   "short_name": "Operatör QR",
   "description": "Operatörler için Android ve iOS uyumlu bağımsız QR malzeme çıkışı ve satın alma sipariş uygulaması.",
   "lang": "tr",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

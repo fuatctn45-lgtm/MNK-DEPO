@@ -1529,7 +1529,7 @@ function releaseWakeLock() {
 
 // PWA Service Worker & Install Lifecycle
 if (/\/qr$/i.test(location.pathname)) {
-  location.replace(location.pathname + '/' + location.search + location.hash);
+  location.replace(location.pathname + '/index.html' + location.search + location.hash);
 }
 if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
   navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => {
@@ -1588,7 +1588,7 @@ async function triggerInstallPwa() {
     } catch {}
   }
   const body = $('#installModalBody');
-  const fullUrl = new URL('./', location.href).href;
+  const fullUrl = new URL('./index.html', location.href).href;
   if (isIOS()) {
     body.innerHTML = `
       <p style="margin:0;font-size:13.5px;color:var(--ink-2)">iPhone veya iPad’de <b>Operatör QR</b>’ı tam ekran uygulama gibi ana ekrana eklemek için:</p>

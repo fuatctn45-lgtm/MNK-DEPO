@@ -54,6 +54,27 @@ export default defineConfig(() => {
           enabled: false,
         },
       }),
+      {
+        name: 'qr-subpath-index',
+        configureServer(server) {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url && /^\/qr\/?(\?.*)?$/i.test(req.url)) {
+              const qIdx = req.url.indexOf('?');
+              req.url = '/qr/index.html' + (qIdx >= 0 ? req.url.slice(qIdx) : '');
+            }
+            next();
+          });
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use((req, _res, next) => {
+            if (req.url && /^\/qr\/?(\?.*)?$/i.test(req.url)) {
+              const qIdx = req.url.indexOf('?');
+              req.url = '/qr/index.html' + (qIdx >= 0 ? req.url.slice(qIdx) : '');
+            }
+            next();
+          });
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

@@ -5030,7 +5030,7 @@ function isPwaStandalone(){return window.matchMedia('(display-mode: standalone)'
 function isIosDevice(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
 function qrAppUrl(){
  try{
-  const u=new URL('./qr/',location.href);
+  const u=new URL('./qr/index.html',location.href);
   if(state.mode==='direct'&&state.directUrl){
    u.searchParams.set('mode','direct');
    u.searchParams.set('gas',state.directUrl);
@@ -5039,7 +5039,7 @@ function qrAppUrl(){
   }
   if(state.pendingQr)u.searchParams.set('qr',state.pendingQr);
   return u.href;
- }catch{return'./qr/';}
+ }catch{return'./qr/index.html';}
 }
 function syncPwaUi(){
  const bar=$('#offlineBanner');if(bar)bar.hidden=navigator.onLine;
