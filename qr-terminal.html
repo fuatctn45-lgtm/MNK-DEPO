@@ -1698,7 +1698,7 @@ async function api(action, payload = {}, sessionOverride = null) {
     if (!res.ok || !out.ok) {
       const msg = out.error || ('HTTP ' + res.status);
       if (action === 'purchaseOrderEmail' && /Bilinmeyen işlem/i.test(msg)) {
-        throw new Error('Canlı Apps Script sürümü PDF mail desteklemiyor. Ana paneldeki Bağlantı sekmesinden güncel Kod.gs (V8.9.4-HIZ-OPT) sürümünü dağıtın.');
+        throw new Error('Canlı Apps Script sürümü PDF mail desteklemiyor. Ana paneldeki Bağlantı sekmesinden güncel Kod.gs (V8.9.6-DOLAP-GIZLE-FIX) sürümünü dağıtın.');
       }
       throw new Error(msg);
     }
@@ -1721,7 +1721,7 @@ function warmupGas() {
 
 async function demoApi(action, p = {}) {
   await new Promise(r => setTimeout(r, 15));
-  if (action === 'health') return {service:'DEMO', time: nowStr(), apiVersion:'V8.9.4-HIZ-OPT'};
+  if (action === 'health') return {service:'DEMO', time: nowStr(), apiVersion:'V8.9.6-DOLAP-GIZLE-FIX'};
   if (action === 'auth' || action === 'authBootstrap') {
     const clean = String(p.pin || '').replace(/\s+/g, '').trim();
     if (!/^\d{4,8}$/.test(clean)) throw new Error('PIN 4-8 rakam olmalıdır.');
@@ -1761,7 +1761,7 @@ async function demoApi(action, p = {}) {
       stock: (DEMO.opCabinet?.stock || []).filter(x => !isOp || norm(x.operator) === norm(state.user.name)).map(x => ({...x})),
       history: []
     };
-    return {user:state.user, stock, isgStock, opCabinet, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}, apiVersion:'V8.9.4-HIZ-OPT'};
+    return {user:state.user, stock, isgStock, opCabinet, lists:{machines: DEMO.machines, costCenters: DEMO.costCenters, machineCostCenters: DEMO.machineCostCenters}, apiVersion:'V8.9.6-DOLAP-GIZLE-FIX'};
   }
   if (action === 'checkout') {
     let item = DEMO.stock.find(x => x.id === p.itemId || norm(x.code) === norm(p.code));
@@ -3390,7 +3390,7 @@ function openOrderEmailModal(order, sessionOverride = null) {
         <textarea class="input" id="ordMailMsg" rows="4" style="min-height:92px">${esc(defaultMsg)}</textarea>
       </label>
     </form>
-    ${state.mode !== 'demo' && state.apiVersion && !['V8.8.3-MAIL','V8.8.4-OP-LOCK','V8.8.5-OP-DOLAP','V8.8.6-OP-DOLAP','V8.8.7-STOK-SIL','V8.8.8-KKD-MAIL','V8.8.9-DOLAP-KOD','V8.9.0-SIPARIS-SIL','V8.9.1-KKD-IMZA','V8.9.2-CIFT-IMZA','V8.9.3-BIREYSEL-DOLAP','V8.9.4-HIZ-OPT'].includes(state.apiVersion) ? `<div class="callout amber" style="margin-top:8px;margin-bottom:0">${ic('alert','ic-sm')}<div><b>Not</b>Canlı PDF mail gönderimi için ana paneldeki Bağlantı sekmesinden güncel <b>Kod.gs (V8.9.4-HIZ-OPT)</b> sürümünü dağıtmanız gerekir.</div></div>` : ''}`,
+    ${state.mode !== 'demo' && state.apiVersion && !/^V(8\.(8\.[3-9]|8\.\d{2,}|9|\d{2,})|9|\d{2,})/i.test(state.apiVersion) ? `<div class="callout amber" style="margin-top:8px;margin-bottom:0">${ic('alert','ic-sm')}<div><b>Not</b>Canlı PDF mail gönderimi için ana paneldeki Bağlantı sekmesinden güncel <b>Kod.gs (V8.9.6-DOLAP-GIZLE-FIX)</b> sürümünü dağıtmanız gerekir.</div></div>` : ''}`,
     `<button type="button" class="btn ghost" data-action="close-qr-modal">Vazgeç</button>
      <button type="button" class="btn ghost" data-action="ord-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
      <button type="button" class="btn primary" data-action="ord-email-send">${ic('mail','ic-sm')} PDF Olarak Gönder</button>`
