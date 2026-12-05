@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" onerror="var s=document.createElement('script');s.src='https://unpkg.com/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s)"></script>
+<script>(function(){try{if(localStorage.getItem('depo.theme')==='night'){document.documentElement.dataset.theme='night';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#06090c');}}catch(e){}})();</script>
 <style>
 :root{
   --bg:#F1F5F9;
@@ -982,6 +983,155 @@ body.busy .busy-bar{display:block}
   .keypad button{height:46px;font-size:19px}
   .btn-row{grid-template-columns:1fr}
 }
+
+/* Theme Switcher & Gece Modu (Obsidian & Electric Cyan) */
+.theme-icon-btn{
+  width:34px;height:34px;border-radius:9px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);
+  color:#F1F5F9;display:inline-grid;place-items:center;flex:none;
+}
+.theme-icon-btn:active{transform:scale(.94);background:rgba(255,255,255,.18)}
+.theme-seg{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+  padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);
+}
+.theme-seg button{
+  min-height:42px;padding:6px 10px;border:1px solid transparent;border-radius:9px;
+  background:transparent;color:var(--muted);font-size:13px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.theme-seg button.active{
+  background:var(--surface);color:var(--ink);border-color:var(--border);
+  box-shadow:0 1px 3px rgba(15,23,42,.1);
+}
+:root[data-theme="night"]{
+  color-scheme:dark;
+  --bg:#06090C;
+  --surface:#11151A;
+  --surface-2:#161C23;
+  --ink:#F3F7FB;
+  --ink-2:#CBD5E1;
+  --muted:#8392A2;
+  --border:#232B35;
+  --border-strong:#2E3845;
+  --orange:#22B8E6;
+  --orange-hover:#38BDF8;
+  --orange-soft:rgba(34,184,230,.12);
+  --orange-line:rgba(34,184,230,.34);
+  --green:#34D399;
+  --green-soft:rgba(16,185,129,.14);
+  --green-line:rgba(52,211,153,.34);
+  --amber:#FBBF24;
+  --amber-soft:rgba(245,158,11,.14);
+  --amber-line:rgba(251,191,36,.34);
+  --blue:#38BDF8;
+  --blue-soft:rgba(56,189,248,.13);
+  --blue-line:rgba(56,189,248,.34);
+  --red:#F87171;
+  --red-soft:rgba(239,68,68,.14);
+  --red-line:rgba(248,113,113,.36);
+  --shadow:0 6px 20px rgba(0,0,0,.45);
+}
+:root[data-theme="night"] body{
+  background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(20,152,198,.14),transparent 65%),#06090C;
+  background-attachment:fixed;
+}
+:root[data-theme="night"] .topbar{background:rgba(9,13,18,.94);border-bottom-color:#1E2630}
+:root[data-theme="night"] .brand-mark{background:#22B8E6;color:#04131C}
+:root[data-theme="night"] .install-pill{background:#22B8E6;color:#04131C}
+:root[data-theme="night"] .theme-icon-btn{border-color:rgba(34,184,230,.38);background:rgba(34,184,230,.14);color:#38BDF8}
+:root[data-theme="night"] .bottom-nav{background:rgba(10,14,19,.94);border-top-color:#1E2630}
+:root[data-theme="night"] .bnav-badge{background:#22B8E6;color:#04131C}
+:root[data-theme="night"] .bnav-btn.active .bnav-badge{background:#38BDF8;color:#04131C}
+:root[data-theme="night"] .theme-seg{background:#0C1015;border-color:#232B35}
+:root[data-theme="night"] .theme-seg button.active{
+  background:rgba(34,184,230,.16);color:#38BDF8;border-color:rgba(34,184,230,.4);box-shadow:none;
+}
+:root[data-theme="night"] .install-card,
+:root[data-theme="night"] .scan-card,
+:root[data-theme="night"] .scan-foot,
+:root[data-theme="night"] .qr-banner,
+:root[data-theme="night"] .mpo-grand-bar{background:#0D1218;border-color:#232B35}
+:root[data-theme="night"] .install-card-ic,
+:root[data-theme="night"] .guide-step i,
+:root[data-theme="night"] .step.active i{background:#22B8E6;border-color:#22B8E6;color:#04131C}
+:root[data-theme="night"] .step.done{color:#6EE7B7}
+:root[data-theme="night"] .step.done i{color:#04131C}
+:root[data-theme="night"] .switch{background:#25303D}
+:root[data-theme="night"] .switch.on{background:#22B8E6}
+:root[data-theme="night"] .pin-box.filled,
+:root[data-theme="night"] .keypad button,
+:root[data-theme="night"] .input,
+:root[data-theme="night"] select.input,
+:root[data-theme="night"] .qty-wrap input,
+:root[data-theme="night"] .cab-item,
+:root[data-theme="night"] .demo-chip,
+:root[data-theme="night"] .po-search-box,
+:root[data-theme="night"] .po-picker-row,
+:root[data-theme="night"] .mail-chip,
+:root[data-theme="night"] .mpo-field input,
+:root[data-theme="night"] .mpo-field select,
+:root[data-theme="night"] .mpo-field textarea,
+:root[data-theme="night"] .mpo-item-card,
+:root[data-theme="night"] .mpo-sig-row{
+  background:#151B22;border-color:#283340;color:#F3F7FB;
+}
+:root[data-theme="night"] .keypad button.fn{background:#11161D;color:#CBD5E1}
+:root[data-theme="night"] .input:focus,
+:root[data-theme="night"] .qty-wrap input:focus,
+:root[data-theme="night"] .mpo-field input:focus,
+:root[data-theme="night"] .mpo-field select:focus,
+:root[data-theme="night"] .mpo-field textarea:focus{
+  border-color:#22B8E6;box-shadow:0 0 0 3px rgba(34,184,230,.18);
+}
+:root[data-theme="night"] .mpo-field input[readonly]{background:#0E1319;color:#8392A2;border-color:#232B35}
+:root[data-theme="night"] .btn.primary{background:#22B8E6;color:#04131C}
+:root[data-theme="night"] .btn.primary:hover:not(:disabled){background:#38BDF8}
+:root[data-theme="night"] .btn.success{background:#059669;color:#fff}
+:root[data-theme="night"] .btn.blue{background:#0284C7;color:#fff}
+:root[data-theme="night"] .btn.dark{background:#1C242E;border-color:#2E3A48;color:#F3F7FB}
+:root[data-theme="night"] .btn.ghost,
+:root[data-theme="night"] .link-btn,
+:root[data-theme="night"] .icon-btn{background:#161C23;border-color:#283340;color:#E2E8F0}
+:root[data-theme="night"] .btn.danger-outline,
+:root[data-theme="night"] .order-item-del{background:#161C23;border-color:rgba(248,113,113,.4);color:#FCA5A5}
+:root[data-theme="night"] .op-avatar{background:#1D2733;color:#38BDF8;border:1px solid rgba(34,184,230,.34)}
+:root[data-theme="night"] .op-lock-box small{color:#7DD3FC}
+:root[data-theme="night"] .op-lock-box b{color:#F3F7FB}
+:root[data-theme="night"] .order-item-num{color:#7DD3FC}
+:root[data-theme="night"] .order-cta-bar{
+  background:linear-gradient(135deg,#0B2738 0%,#0E425D 100%);
+  border-color:rgba(34,184,230,.38);box-shadow:0 8px 22px rgba(0,0,0,.45);
+}
+:root[data-theme="night"] .tag.green{color:#6EE7B7}
+:root[data-theme="night"] .tag.amber{color:#FCD34D}
+:root[data-theme="night"] .tag.blue{color:#7DD3FC}
+:root[data-theme="night"] .tag.red{color:#FCA5A5}
+:root[data-theme="night"] .callout.green{color:#A7F3D0}
+:root[data-theme="night"] .callout.amber{color:#FDE68A}
+:root[data-theme="night"] .callout.red{color:#FECACA}
+:root[data-theme="night"] .seg-tabs button.active,
+:root[data-theme="night"] .mpo-view-switch button.active{
+  background:#1A222C;color:#38BDF8;border:1px solid rgba(34,184,230,.35);box-shadow:none;
+}
+:root[data-theme="night"] .modal-back{background:rgba(2,5,9,.8)}
+:root[data-theme="night"] .modal{background:#11151A;border:1px solid #26303C}
+:root[data-theme="night"] .akg-wrap{background:#161C23;border-color:#26303C}
+:root[data-theme="night"] .po-scroll-hint{color:#7DD3FC}
+:root[data-theme="night"] .mail-chip.active{color:#38BDF8}
+:root[data-theme="night"] .mpo-grand-bar strong{color:#38BDF8}
+:root[data-theme="night"] .cam-laser{background:linear-gradient(90deg,transparent,#22B8E6,#7DD3FC,#22B8E6,transparent);box-shadow:0 0 14px #22B8E6}
+:root[data-theme="night"] .cam-fallback-ic,:root[data-theme="night"] .qr-badge-ic{background:rgba(34,184,230,.16);color:#38BDF8;border-color:rgba(34,184,230,.35)}
+:root[data-theme="night"] .cam-tool-btn.on{background:#22B8E6;border-color:#22B8E6;color:#04131C}
+:root[data-theme="night"] .save-bar{background:#0B1117;border-bottom-color:#1E2833}
+:root[data-theme="night"] .save-bar .sb-spin{border-top-color:#38BDF8}
+:root[data-theme="night"] .save-bar .sb-track::after{background:linear-gradient(90deg,#0284C7,#38BDF8,#0284C7)}
+:root[data-theme="night"] .po-field-err{background:rgba(239,68,68,.16)!important}
+@media print{
+  :root[data-theme="night"]{color-scheme:light;--bg:#fff;--surface:#fff;--ink:#0F172A}
+  :root[data-theme="night"] body{background:#fff!important;color:#0F172A!important}
+}
 </style>
 </head>
 <body>
@@ -997,6 +1147,9 @@ body.busy .busy-bar{display:block}
         </div>
       </div>
       <div class="top-right">
+        <button class="theme-icon-btn" type="button" data-action="toggle-theme" id="themeTopBtn" aria-label="Tema değiştir" title="Ana Tasarım / Gece Modu">
+          <span class="ic ic-sm"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+        </button>
         <button class="install-pill" type="button" data-action="install-pwa" id="installTopBtn" hidden>
           <span class="ic ic-sm"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
           <span>Kur</span>
@@ -1118,7 +1271,31 @@ function mergeBootStock(boot) {
 const num = v => new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(Number(v)||0);
 const uid = p => p + '-' + Math.random().toString(36).slice(2,8).toUpperCase();
 const nowStr = () => new Date().toLocaleString('tr-TR');
+const THEME_KEY = 'depo.theme';
 const PREFS_KEY = 'depo.qr.prefs';
+function getTheme() { try { return localStorage.getItem(THEME_KEY) === 'night' ? 'night' : 'light'; } catch { return 'light'; } }
+function isNightTheme() { return getTheme() === 'night'; }
+function syncThemeUi() {
+  const night = isNightTheme();
+  const topBtn = $('#themeTopBtn');
+  if (topBtn) topBtn.innerHTML = ic(night ? 'moon' : 'sun', 'ic-sm');
+  $$('[data-action="set-theme"]').forEach(btn => {
+    const active = (btn.dataset.theme === 'night') === night;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+function applyTheme(mode, announce = false) {
+  const next = mode === 'night' ? 'night' : 'light';
+  const night = next === 'night';
+  try { localStorage.setItem(THEME_KEY, next); } catch {}
+  if (night) document.documentElement.dataset.theme = 'night';
+  else document.documentElement.removeAttribute('data-theme');
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', night ? '#06090c' : '#0F172A');
+  syncThemeUi();
+  if (announce) toast(night ? 'Gece Modu etkinleştirildi' : 'Ana Tasarım etkinleştirildi');
+}
 const HIST_KEY = 'depo.qr.history';
 const STOCK_CACHE_KEY = 'depo.qr.stockCache';
 const LOCAL_ORDERS_KEY = 'depo.localOrders';
@@ -1349,9 +1526,12 @@ const SVG = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
-  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>'
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
 };
 const ic = (name, cls='') => `<span class="ic ${cls}" aria-hidden="true"><svg viewBox="0 0 24 24">${SVG[name]||''}</svg></span>`;
+syncThemeUi();
 
 const ROLE_LABEL = {
   OP: 'Bakım Operatörü',
@@ -2416,7 +2596,24 @@ function renderHistory() {
 
 function renderSettings() {
   const needsSetup = state.mode === 'demo' && !state.directUrl;
+  const night = isNightTheme();
   return `
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Görünüm Teması</h2>
+        <p>Ana Tasarım ve Gece Modu arasında geçiş yapın</p>
+      </div>
+      <span class="tag blue">${night ? 'Gece Modu' : 'Ana Tasarım'}</span>
+    </div>
+    <div class="card-body">
+      <div class="theme-seg" role="group" aria-label="Tema seçimi">
+        <button type="button" class="${!night ? 'active' : ''}" data-action="set-theme" data-theme="light" aria-pressed="${!night}">${ic('sun','ic-sm')} Ana Tasarım</button>
+        <button type="button" class="${night ? 'active' : ''}" data-action="set-theme" data-theme="night" aria-pressed="${night}">${ic('moon','ic-sm')} Gece Modu</button>
+      </div>
+    </div>
+  </section>
+
   <section class="card">
     <div class="card-head">
       <div>
@@ -4265,7 +4462,8 @@ document.addEventListener('click', async e => {
     return;
   }
 
-  const act = e.target.closest('[data-action]')?.dataset.action;
+  const actBtn = e.target.closest('[data-action]');
+  const act = actBtn?.dataset.action;
   if (!act) return;
 
   if (act === 'install-pwa') return triggerInstallPwa();
@@ -4285,6 +4483,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if (act === 'open-settings') { state.tab = 'settings'; render(); return; }
+  if (act === 'toggle-theme') { vibrate(10); applyTheme(isNightTheme() ? 'light' : 'night', true); if (state.tab === 'settings') render(); return; }
+  if (act === 'set-theme') { vibrate(10); applyTheme(actBtn.dataset.theme === 'night' ? 'night' : 'light', true); if (state.tab === 'settings') render(); return; }
   if (act === 'start-cam') return startCamera(false);
   if (act === 'stop-cam') return closeCameraByUser();
   if (act === 'exit-terminal') return exitTerminal();
