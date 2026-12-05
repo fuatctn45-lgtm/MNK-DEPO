@@ -1248,8 +1248,10 @@ body.win-touch.vk-open .modal-body{padding-bottom:260px}
 .theme-seg button{border:1px solid transparent;border-radius:9px;min-height:38px;padding:6px 10px;background:transparent;color:var(--muted);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
 .theme-seg button:hover{color:var(--ink)}
 .theme-seg button.active{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:0 1px 3px rgba(15,23,42,.08)}
-.nav-theme-btn{height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e2e8f0;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
-.nav-theme-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+.nav-refresh-btn{height:34px;padding:0 11px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#f8fafc;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.nav-refresh-btn:hover:not(:disabled){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);color:#fff}
+.nav-refresh-btn .nav-refresh-time{font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#cbd5e1;padding-left:7px;border-left:1px solid rgba(255,255,255,.16);font-variant-numeric:tabular-nums}
+.nav-refresh-btn.loading .ic svg{animation:spin .7s linear infinite}
 .nav-theme-row{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
 .nav-theme-row .nav-theme-head{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#94a3b8;margin-bottom:6px;padding:0 2px}
 .nav-theme-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:3px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
@@ -1259,7 +1261,7 @@ body.win-touch.vk-open .modal-body{padding-bottom:260px}
 .pwa-hero-box.depot{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:1px solid #93c5fd;margin-bottom:12px}
 .pwa-hero-box.depot b{color:#0b3b75}
 .pwa-hero-box.depot p{color:#1e3a5f}
-@media (max-width:540px){.nav-theme-btn span:not(.ic){display:none}.nav-theme-btn{padding:0 8px}}
+@media (max-width:540px){.nav-refresh-btn{padding:0 9px;gap:5px;font-size:12px}.nav-refresh-btn .nav-refresh-time{padding-left:5px;font-size:11px}}
 
 /* Gece Modu — Obsidian & Electric Cyan */
 :root[data-theme="night"]{
@@ -1368,8 +1370,10 @@ body.win-touch.vk-open .modal-body{padding-bottom:260px}
 :root[data-theme="night"] .nav-item.active .ic{color:#38bdf8}
 :root[data-theme="night"] .nav-item em{background:#22b8e6;color:#04131c}
 :root[data-theme="night"] .avatar{background:rgba(34,184,230,.16);border-color:rgba(34,184,230,.38);color:#38bdf8}
-:root[data-theme="night"] .nav-theme-btn{border-color:rgba(34,184,230,.35);background:rgba(34,184,230,.12);color:#38bdf8}
-:root[data-theme="night"] .nav-theme-btn:hover{background:rgba(34,184,230,.2);color:#e6f8ff}
+:root[data-theme="night"] .nav-refresh-btn{border-color:rgba(34,184,230,.36);background:rgba(34,184,230,.12);color:#e6f7fd}
+:root[data-theme="night"] .nav-refresh-btn:hover:not(:disabled){background:rgba(34,184,230,.22);border-color:#38bdf8;color:#fff}
+:root[data-theme="night"] .nav-refresh-btn .ic,:root[data-theme="night"] .nav-refresh-btn .nav-refresh-time{color:#38bdf8}
+:root[data-theme="night"] .nav-refresh-btn .nav-refresh-time{border-left-color:rgba(34,184,230,.3)}
 :root[data-theme="night"] .nav-theme-seg button.active{
   background:rgba(34,184,230,.18);color:#38bdf8;border-color:rgba(34,184,230,.42);
 }
@@ -4698,6 +4702,7 @@ function loadBootCache(role){
   if(!hasGasAtLeast(raw.data.apiVersion,'V8.8.2-MALIYET')||!Object.keys(raw.data.lists?.machineCostCenters||{}).length)return null;
   if(Date.now()-(raw.ts||0)>4*60*60*1000)return null;
   if(Array.isArray(raw.data.orders))raw.data.orders=mergeOrdersWithLocal(raw.data.orders,false);
+  if(raw.ts)state.lastRefreshAt=raw.ts;
   return raw.data;
  }catch{return null;}
 }
@@ -5492,13 +5497,38 @@ function installAppModal(){
  modal('Uygulama Kurulumu (Depo ve Operatör QR Ayrı)',`<div class="pwa-hero-box depot"><div><b>1. Mekanik + İSG Depo Paneli (Mavi Simge)</b><p>Depocu ve yöneticiler içindir. Operatör QR’dan tamamen bağımsız ayrı uygulama olarak kurulur.</p></div>${depotInstalled?`<span class="badge success">Bu Cihazda Kurulu ✓</span>`:`<button type="button" class="btn primary" data-action="install-depot-pwa" data-depot-install-btn>${ic('phone','ic-sm')} Depo’yu Kur</button>`}</div><div class="pwa-hero-box"><div><b>2. Operatör QR Okuyucu (Turuncu Simge)</b><p>Operatörler ana depo paneline hiç girmeden, kendi ayrı <span class="mono">/qr/</span> uygulaması üzerinden QR okutup parça düşer.</p></div><a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">${ic('qr','ic-sm')} Operatör QR’ı Aç</a></div>${isLive?`<div class="notice" style="background:var(--green-soft);border-color:var(--green-border);color:var(--green);margin-bottom:12px"><b>✓ Canlı Google Sheets bağlantısı QR linkine otomatik eklendi.</b> Operatör bu linki açınca ayar yapmadan doğrudan kullanır.</div>`:`<div class="notice" style="margin-bottom:12px"><b>Demo modundasınız.</b> Canlı tablonuza bağlı operatör linki için önce Bağlantı Ayarı’ndan Google Apps Script adresinizi kaydedin.</div>`}<div class="field"><span>Operatör telefonuna göndereceğiniz bağımsız QR kurulum linki</span><div class="pwa-url-row"><input id="qrAppUrlInput" value="${esc(url)}" readonly><button type="button" class="btn ghost sm" data-action="copy-qr-url">${ic('copy','ic-sm')} Kopyala</button><button type="button" class="btn primary sm" data-action="share-qr-url">Paylaş</button></div></div><div class="pwa-steps-grid"><div class="pwa-step-card ${!ios?'active':''}"><h4>Android (Chrome)</h4><ol><li>Önce eski kurulu simgeler varsa telefondan kaldırın.</li><li><b>Depo</b> için bu sayfadan <b>Depo’yu Kur</b>’a; <b>QR</b> için yukarıdaki <b>Operatör QR’ı Aç</b> linkinden turuncu <b>Kur</b> butonuna basın.</li><li>Ana ekranda <b>Mekanik Depo</b> (mavi) ve <b>Operatör QR</b> (turuncu) iki ayrı program olarak çalışır.</li></ol></div><div class="pwa-step-card ${ios?'active':''}"><h4>iPhone / iPad (Safari)</h4><ol><li>Her uygulama kendi adresinde (<b>Depo</b> veya <b>Operatör QR</b>) Safari’de açılır.</li><li>Alt çubuktaki <b>Paylaş (↑) → Ana Ekrana Ekle</b> adımıyla ayrı ayrı eklenir.</li><li>Mavi <b>Mekanik Depo</b> ve turuncu <b>Operatör QR</b> simgeleri birbirine karışmadan açılır.</li></ol></div></div>`,`<button class="btn ghost" data-close>Kapat</button><button class="btn ghost" data-action="copy-qr-url">${ic('copy','ic-sm')} QR Linkini Kopyala</button><a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">${ic('qr','ic-sm')} Operatör QR’ı Aç</a>`);
 }
 
+function formatRefreshTime(ts){
+ if(!ts)return'—';
+ const d=new Date(ts);
+ return isNaN(d.getTime())?'—':d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+function renderLastRefreshTime(){
+ const el=$('#navRefreshTime');
+ if(!el)return;
+ const t=formatRefreshTime(state.lastRefreshAt);
+ el.textContent=t==='—'?'—':'Son: '+t;
+ const btn=$('#navRefreshBtn');
+ if(btn)btn.title=t==='—'?'Verileri güncelle':`Verileri güncelle (Son güncelleme: ${t})`;
+}
+function markDataUpdated(ts=Date.now()){
+ state.lastRefreshAt=ts;
+ renderLastRefreshTime();
+}
+function setRefreshBusy(busy){
+ const btn=$('#navRefreshBtn');
+ if(!btn)return;
+ btn.classList.toggle('loading',!!busy);
+ btn.disabled=!!busy;
+ const lbl=btn.querySelector('.nav-refresh-lbl');
+ if(lbl)lbl.textContent=busy?'Güncelleniyor...':'Güncelle';
+}
 function syncThemeColor(hex){const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',isNightTheme()?'#06090c':hex);}
 function renderShell(){
  if(!state.user||state.user.role==='OP'){state.user=null;state.session='';document.body.classList.remove('logged');renderLogin();return;}
  syncThemeColor('#0f172a');
- const night=isNightTheme();
- const app=$('#app');app.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız. Canlı stok işlemleri için bağlantı gerekir.</div><header class="sidebar"><div class="nav-top"><div class="nav-left"><div class="brand"><span class="brand-mark">M</span><div><b>Mekanik + İSG Depo</b><small>Depo 2027 · V8.7</small></div></div><button class="nav-menu-btn" id="navMenuBtn" type="button" data-action="menu" aria-haspopup="true" aria-expanded="false">${ic('menu','ic-sm')}<span>Menü</span><span class="nav-menu-cur" id="navMenuCur"></span><em class="nav-menu-badge" id="navMenuBadge" hidden>0</em><i class="nav-caret">▾</i></button></div><div class="nav-right"><button type="button" class="nav-theme-btn" data-action="toggle-theme" title="Tema değiştir (Ana Tasarım / Gece Modu)">${ic(night?'moon':'sun','ic-sm')}<span>${night?'Gece Modu':'Ana Tasarım'}</span></button><button type="button" class="sync-pill idle" id="syncQueueBtn" data-action="sync-queue-modal" title="Kayıt kuyruğu"></button><span class="connection ${state.mode}"><i></i>${state.mode==='demo'?'Demo Modu':state.mode==='proxy'?'Canlı Bağlantı':'Doğrudan GAS'}</span><div class="side-foot"><div class="avatar">${esc(state.user.name[0])}</div><div><b>${esc(state.user.name)}</b><small>${esc(ROLE_LABEL[state.user.role])}</small></div><button class="icon-btn" data-action="logout" title="Çıkış" aria-label="Çıkış">${ic('logout')}</button></div></div></div><nav id="nav" class="nav-dropdown"></nav></header><main class="main"><div class="topbar"><div class="topbar-left"><span class="crumb" id="pageCrumb"></span><h1 id="pageTitle"></h1><p id="pageSub"></p></div><div class="top-actions" id="pageActions"></div></div><div id="content"></div></main>`;
- renderNav();renderSyncIndicator();applyWinTouch(isWinTouch(),false);showPage(state.page,false);
+ if(!state.lastRefreshAt)state.lastRefreshAt=Date.now();
+ const app=$('#app');app.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız. Canlı stok işlemleri için bağlantı gerekir.</div><header class="sidebar"><div class="nav-top"><div class="nav-left"><div class="brand"><span class="brand-mark">M</span><div><b>Mekanik + İSG Depo</b><small>Depo 2027 · V8.7</small></div></div><button class="nav-menu-btn" id="navMenuBtn" type="button" data-action="menu" aria-haspopup="true" aria-expanded="false">${ic('menu','ic-sm')}<span>Menü</span><span class="nav-menu-cur" id="navMenuCur"></span><em class="nav-menu-badge" id="navMenuBadge" hidden>0</em><i class="nav-caret">▾</i></button></div><div class="nav-right"><button type="button" class="nav-refresh-btn" id="navRefreshBtn" data-action="refresh" title="Verileri güncelle">${ic('refresh','ic-sm')}<span class="nav-refresh-lbl">Güncelle</span><span class="nav-refresh-time" id="navRefreshTime"></span></button><div class="side-foot"><div class="avatar">${esc(state.user.name[0])}</div><div><b>${esc(state.user.name)}</b><small>${esc(ROLE_LABEL[state.user.role])}</small></div><button class="icon-btn" data-action="logout" title="Çıkış" aria-label="Çıkış">${ic('logout')}</button></div></div></div><nav id="nav" class="nav-dropdown"></nav></header><main class="main"><div class="topbar"><div class="topbar-left"><span class="crumb" id="pageCrumb"></span><h1 id="pageTitle"></h1><p id="pageSub"></p></div><div class="top-actions" id="pageActions"></div></div><div id="content"></div></main>`;
+ renderNav();renderLastRefreshTime();renderSyncIndicator();applyWinTouch(isWinTouch(),false);showPage(state.page,false);
 }
 function pendingPpeCount(){return(state.data?.ppeForms||[]).filter(x=>x.status==='İMZA BEKLİYOR').length;}
 function pendingOrdersCount(){return(state.data?.orders||[]).filter(x=>x.status==='TALEP_OLUSTURULDU').length;}
@@ -5517,7 +5547,7 @@ function renderNav(){
 }
 function approvalStatus(x){const s=norm(x?.status);return(s==='ONAYLANDI'||s==='ONAY')?'ONAYLANDI':(s==='REDDEDILDI'||s==='REDDET'||s==='IPTAL')?'REDDEDILDI':'BEKLIYOR';}
 function pendingCount(){return state.data?.approvals?.filter(x=>approvalStatus(x)==='BEKLIYOR').length||0;}
-async function bootstrap(){state.data=await api('bootstrap');state.analysis=null;state.ppe=null;state.cost=null;saveBootCache(state.user?.role,state.data);}
+async function bootstrap(){state.data=await api('bootstrap');state.analysis=null;state.ppe=null;state.cost=null;saveBootCache(state.user?.role,state.data);markDataUpdated();}
 function pageActionHtml(p){
  if(p==='dashboard'&&allowed('qr'))return`<button class="btn ghost" data-action="order-new">${ic('fileText','ic-sm')} Sipariş Formu</button><button class="btn primary" data-page="qr">${ic('scan','ic-sm')} Hızlı QR Çıkış</button>`;
  if(p==='stock')return`<button class="btn ghost" data-action="order-from-missing">${ic('fileText','ic-sm')} Eksiklerden Sipariş</button><button class="btn ghost" data-action="stock-print-modal">${ic('print','ic-sm')} Yazdır</button><button class="btn primary" data-action="new-item">${ic('plus','ic-sm')} Yeni Stok Kartı</button>`;
@@ -8812,9 +8842,43 @@ async function login(e){
    return;
   }
   state.user=r.user;state.session=r.session;
-  if(preloadedBoot){
-   state.data=preloadedBoot;state.analysis=null;state.ppe=null;state.cost=null;
-   saveBootCache(r.user.role,preloadedBoot);
+   if(preloadedBoot){
+    state.data=preloadedBoot;state.analysis=null;state.ppe=null;state.cost=null;
+    saveBootCache(r.user.role,preloadedBoot);
+    markDataUpdated();
+    state.page=defaultPage();
+    savePanelSession();
+    document.body.classList.add('logged');
+    document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
+    renderShell();
+    endSave(true,'Giriş yapıldı ✓');
+    if(state.pendingQr){const code=state.pendingQr;state.pendingQr='';setTimeout(()=>handleQr(code),120);}
+    return;
+   }
+   const cached=loadBootCache(r.user.role);
+   if(cached){
+    state.data=cached;state.analysis=null;state.ppe=null;state.cost=null;
+    state.page=defaultPage();
+    savePanelSession();
+    document.body.classList.add('logged');
+    document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
+    renderShell();
+    showSaveBar('saving','Canlı veriler güncelleniyor...');
+    if(state.pendingQr){const code=state.pendingQr;state.pendingQr='';setTimeout(()=>handleQr(code),120);}
+    const sess=r.session, role=r.user.role;
+    api('bootstrap',{},sess).then(fresh=>{
+     if(state.session!==sess)return;
+     state.data=fresh;state.analysis=null;state.ppe=null;state.cost=null;
+     saveBootCache(role,fresh);
+     markDataUpdated();
+     renderNav();
+     if($('#modalRoot')?.hidden)showPage(state.page,false);
+     endSave(true,'Veriler güncel ✓');
+    }).catch(()=>{endSave(true,'Önbellekten açıldı');});
+    return;
+   }
+   showSaveBar('saving','Depo verileri yükleniyor...');
+   await bootstrap();
    state.page=defaultPage();
    savePanelSession();
    document.body.classList.add('logged');
@@ -8822,52 +8886,20 @@ async function login(e){
    renderShell();
    endSave(true,'Giriş yapıldı ✓');
    if(state.pendingQr){const code=state.pendingQr;state.pendingQr='';setTimeout(()=>handleQr(code),120);}
-   return;
+  }catch(err){
+   state.user=null;state.session='';
+   if(/Operatör \(OP\)|OP_PANEL_BLOCKED|depo sistemine giriş yapamaz/i.test(String(err.message||''))){
+    showOpBlockedBanner(err.message);
+   }
+   endSave(false,err.message);toast(err.message,'error');
   }
-  const cached=loadBootCache(r.user.role);
-  if(cached){
-   state.data=cached;state.analysis=null;state.ppe=null;state.cost=null;
-   state.page=defaultPage();
-   savePanelSession();
-   document.body.classList.add('logged');
-   document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
-   renderShell();
-   showSaveBar('saving','Canlı veriler güncelleniyor...');
-   if(state.pendingQr){const code=state.pendingQr;state.pendingQr='';setTimeout(()=>handleQr(code),120);}
-   const sess=r.session, role=r.user.role;
-   api('bootstrap',{},sess).then(fresh=>{
-    if(state.session!==sess)return;
-    state.data=fresh;state.analysis=null;state.ppe=null;state.cost=null;
-    saveBootCache(role,fresh);
-    renderNav();
-    if($('#modalRoot')?.hidden)showPage(state.page,false);
-    endSave(true,'Veriler güncel ✓');
-   }).catch(()=>{endSave(true,'Önbellekten açıldı');});
-   return;
-  }
-  showSaveBar('saving','Depo verileri yükleniyor...');
-  await bootstrap();
-  state.page=defaultPage();
-  savePanelSession();
-  document.body.classList.add('logged');
-  document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
-  renderShell();
-  endSave(true,'Giriş yapıldı ✓');
-  if(state.pendingQr){const code=state.pendingQr;state.pendingQr='';setTimeout(()=>handleQr(code),120);}
- }catch(err){
-  state.user=null;state.session='';
-  if(/Operatör \(OP\)|OP_PANEL_BLOCKED|depo sistemine giriş yapamaz/i.test(String(err.message||''))){
-   showOpBlockedBanner(err.message);
-  }
-  endSave(false,err.message);toast(err.message,'error');
  }
-}
 
-async function actionHandler(e){const page=e.target.closest('[data-page]')?.dataset.page;if(page)return showPage(page);if(e.target.closest('[data-close]'))return closeModal();const actEl=e.target.closest('[data-action]'), a=actEl?.dataset.action;if(a){
-  if(a==='toggle-win-touch')return toggleWinTouch();
-  if(a==='set-theme')return applyTheme(actEl.dataset.theme==='night'?'night':'light',true);
-  if(a==='toggle-theme')return toggleTheme();
-  if(a==='logout')return logout();if(a==='menu'){const sb=$('.sidebar');const open=sb?.classList.toggle('open');$('#navMenuBtn')?.setAttribute('aria-expanded',open?'true':'false');return;}if(a==='refresh'){$('.sidebar')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');beginSave('Veriler yenileniyor...');try{await refreshData();endSave(true,'Veriler güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}
+ async function actionHandler(e){const page=e.target.closest('[data-page]')?.dataset.page;if(page)return showPage(page);if(e.target.closest('[data-close]'))return closeModal();const actEl=e.target.closest('[data-action]'), a=actEl?.dataset.action;if(a){
+   if(a==='toggle-win-touch')return toggleWinTouch();
+   if(a==='set-theme')return applyTheme(actEl.dataset.theme==='night'?'night':'light',true);
+   if(a==='toggle-theme')return toggleTheme();
+   if(a==='logout')return logout();if(a==='menu'){const sb=$('.sidebar');const open=sb?.classList.toggle('open');$('#navMenuBtn')?.setAttribute('aria-expanded',open?'true':'false');return;}if(a==='refresh'){$('.sidebar')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');setRefreshBusy(true);beginSave('Veriler yenileniyor...');try{await refreshData();endSave(true,'Veriler güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}finally{setRefreshBusy(false);}return;}
   if(a==='new-item')return newItemModal();if(a==='stock-show-all'){state.stockShowAll=true;return renderStockRowsOnly();}if(a==='scan')return openScanner();if(a==='manual-qr')return modal('QR Kodunu Elle Gir',field('Kod','<input id="manualQr" placeholder="RUL-6205 veya ISG-DOLAP">'),'<button class="btn ghost" data-close>Vazgeç</button><button class="btn primary" data-action="manual-go">Devam Et</button>');if(a==='manual-go')return handleQr($('#manualQr').value);if(a==='scan-manual-go')return handleQr($('#scanManual').value);if(a==='cabinet')return cabinetModal();
   if(a==='sig-clear'){const cid=actEl?.dataset.sigClear;if(cid&&sigPads.has(cid))sigPads.get(cid).clear();else activeSigPad?.clear();return;}
   if(a==='ppe-create')return ppeCreateModal();
@@ -9464,6 +9496,7 @@ async function bootApp(){
    if(state.session!==sess)return;
    state.data=fresh;state.analysis=null;state.ppe=null;state.cost=null;
    saveBootCache(role,fresh);
+   markDataUpdated();
    renderNav();
    if($('#modalRoot')?.hidden)showPage(state.page,false);
   }).catch(err=>{
