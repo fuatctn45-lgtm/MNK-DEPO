@@ -1072,8 +1072,52 @@ mark.search-hl{background:#FFE600;color:#0F172A;font-weight:700;padding:0 3px;bo
 .mail-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#fff;color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;transition:all .12s}
 .mail-chip:hover{border-color:var(--orange);color:var(--orange)}
 .mail-chip.active{background:var(--orange-soft);border-color:var(--orange);color:#c2410c}
-@media (max-width:1100px){.po-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:640px){.po-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.quote-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.quote-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(360px,.95fr);gap:16px;align-items:start}
+.quote-sticky{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px}
+.quote-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface-alt)}
+.quote-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border)}
+.quote-filters .search{flex:1;min-width:210px}
+.quote-filters select{height:38px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;max-width:220px}
+.quote-list{max-height:62vh;overflow:auto}
+.quote-item-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line-soft);cursor:pointer;transition:background .12s}
+.quote-item-row:hover{background:var(--surface-alt)}
+.quote-item-row.selected{background:var(--orange-soft)}
+.quote-item-row input[type="checkbox"]{width:18px;height:18px;accent-color:var(--orange);cursor:pointer}
+.quote-item-main{min-width:0}
+.quote-item-main b{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quote-item-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:3px;font-size:12px;color:var(--muted)}
+.quote-item-right{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.quote-stock-pill{display:inline-flex;flex-direction:column;align-items:flex-end;font-size:11.5px;line-height:1.25;white-space:nowrap}
+.quote-stock-pill strong{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.quote-stock-pill.low strong{color:var(--red)}
+.quote-qty-wrap{display:inline-flex;align-items:center;gap:4px}
+.quote-qty-in{width:74px;height:34px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.quote-qty-in:focus{outline:none;border-color:var(--orange)}
+.quote-selected-list{display:flex;flex-direction:column;gap:7px;max-height:240px;overflow:auto;padding-right:2px}
+.quote-sel-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:10px;background:var(--surface-alt)}
+.quote-sel-card>div{min-width:0;flex:1}
+.quote-sel-card b{display:block;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quote-sel-card small{display:block;font-size:11.5px;color:var(--muted)}
+.quote-sel-ctrl{display:flex;align-items:center;gap:6px;flex:none}
+.quote-sel-ctrl input{width:64px;height:30px;padding:0 6px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;text-align:right}
+.quote-sel-del{width:28px;height:28px;border-radius:7px;border:1px solid rgba(220,38,38,.25);background:#fff;color:var(--red);font-weight:800;cursor:pointer;display:grid;place-items:center}
+.quote-sel-del:hover{background:#fef2f2}
+.quote-custom-add{display:grid;grid-template-columns:1.3fr .7fr .55fr auto;gap:6px;margin-top:8px}
+.quote-custom-add input{height:34px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12.5px}
+.quote-sup-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quote-sup-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:11.5px;font-weight:700;cursor:pointer;transition:all .12s}
+.quote-sup-chip:hover,.quote-sup-chip.active{border-color:var(--orange);background:var(--orange-soft);color:#c2410c}
+.quote-sup-chip small{font-weight:500;color:var(--muted)}
+.quote-mail-box{display:grid;gap:10px}
+.quote-mail-actions{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+.quote-mail-actions .btn.primary{flex:1;min-width:190px;justify-content:center}
+.quote-hist-list{display:grid;gap:10px}
+.quote-hist-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.quote-hist-card b{display:block;font-size:13.5px;color:var(--ink)}
+.quote-hist-card small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+@media (max-width:1100px){.po-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.quote-layout{grid-template-columns:1fr}.quote-sticky{position:static}}
+@media (max-width:640px){.po-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.quote-kpis{grid-template-columns:1fr}.quote-custom-add{grid-template-columns:1fr 1fr}}
 .op-block-notice{margin-bottom:14px;padding:12px 14px;border-radius:12px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;font-size:13px;line-height:1.45}
 .op-block-notice b{display:block;margin-bottom:4px;font-size:13.5px}
 .op-block-notice .btn{margin-top:10px}
@@ -1558,6 +1602,21 @@ body.win-touch.vk-open .modal-body{padding-bottom:260px}
 :root[data-theme="night"] .opcab-role-tag{background:rgba(99,102,241,.16);color:#c7d2fe;border-color:rgba(129,140,248,.35)}
 :root[data-theme="night"] .opcab-role-tag.isg{background:rgba(34,184,230,.15);color:#7dd3fc;border-color:rgba(34,184,230,.36)}
 :root[data-theme="night"] .opcab-hide-btn:hover{background:rgba(239,68,68,.16);border-color:rgba(248,113,113,.4);color:#fca5a5}
+:root[data-theme="night"] .quote-toolbar{background:#0e1218;border-color:#222a34}
+:root[data-theme="night"] .quote-filters{border-color:#222a34}
+:root[data-theme="night"] .quote-filters select,
+:root[data-theme="night"] .quote-qty-in,
+:root[data-theme="night"] .quote-sel-ctrl input,
+:root[data-theme="night"] .quote-custom-add input{background:#0b0f14;border-color:#26303c;color:#f1f5f9}
+:root[data-theme="night"] .quote-item-row{border-color:#1e2630}
+:root[data-theme="night"] .quote-item-row:hover{background:#151b23}
+:root[data-theme="night"] .quote-item-row.selected{background:rgba(34,184,230,.12)}
+:root[data-theme="night"] .quote-sel-card,
+:root[data-theme="night"] .quote-hist-card{background:#141a21;border-color:#252f3b}
+:root[data-theme="night"] .quote-sel-del{background:rgba(239,68,68,.14);border-color:rgba(248,113,113,.38);color:#fca5a5}
+:root[data-theme="night"] .quote-sup-chip{background:#141a21;border-color:#252f3b;color:#cbd5e1}
+:root[data-theme="night"] .quote-sup-chip:hover,
+:root[data-theme="night"] .quote-sup-chip.active{border-color:#22b8e6;background:rgba(34,184,230,.14);color:#38bdf8}
 
 @media print{
   :root[data-theme="night"]{
@@ -1593,7 +1652,7 @@ const CFG = Object.freeze({
     log: 'LOG', faults: 'Açık Arizalar'
   },
   spreadsheetId: '1AtCrVmav8bIQno5aeP-sFtS3L90KwdipMpZtFeP1KT4',
-  apiVersion: 'V8.9.7-RECETE-SIL',
+  apiVersion: 'V8.9.8-TEKLIF',
   sessionHours: 8,
   roles: ['OP', 'MEK_ADMIN', 'ISG_ADMIN', 'YONETICI'],
   periods: ['AYLIK', '3 AYLIK', '6 AYLIK', 'YILLIK']
@@ -1676,7 +1735,8 @@ function route_(action, p, token) {
     purchaseOrderUpdate: () => purchaseOrderUpdate_(user, p),
     purchaseOrderStatus: () => purchaseOrderStatus_(user, p),
     purchaseOrderDelete: () => purchaseOrderDelete_(user, p),
-    purchaseOrderEmail: () => purchaseOrderEmail_(user, p)
+    purchaseOrderEmail: () => purchaseOrderEmail_(user, p),
+    quoteRequestEmail: () => quoteRequestEmail_(user, p)
   };
   if (!write[action]) throw new Error('Bilinmeyen işlem: ' + action);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -2223,11 +2283,31 @@ function dataLists_() {
     try { stock_().forEach(x => { if (x && x.depot !== 'ISG') pushMac(x.machine); }); } catch (e) {}
     try { if (sheetOrNull_(CFG.sheets.recipes)) objects_(CFG.sheets.recipes).forEach(o => pushMac(o.MAKINE)); } catch (e) {}
   }
+  const compCol = colIdx('FİRMA BİLGİLERİ','FİRMA','TEDARİKÇİ');
+  const mailCol = colIdx('MAİL ADRESİ','MAIL ADRESI','E-POSTA','EPOSTA','EMAIL','MAİL');
+  const contactCol = colIdx('İLGİLİ KİŞİ','ILGILI KISI','YETKİLİ');
+  const telCol = colIdx('TEL','TELEFON');
+  const companyContacts = [];
+  const ccSeen = {};
+  if (compCol >= 0 || mailCol >= 0) {
+    body.forEach(r => {
+      const comp = compCol >= 0 ? clean(r[compCol]) : '';
+      const mail = mailCol >= 0 ? clean(r[mailCol]) : '';
+      const contact = contactCol >= 0 ? clean(r[contactCol]) : '';
+      const phone = telCol >= 0 ? clean(r[telCol]) : '';
+      if (!comp && !mail) return;
+      const key = norm_(comp) + '|' + mail.toLowerCase();
+      if (ccSeen[key]) return;
+      ccSeen[key] = true;
+      companyContacts.push({ company: comp, email: mail, contact: contact, phone: phone });
+    });
+  }
   const allUsers = users_();
   c.dataLists = {
     types:get('MALZEME TÜR','MALZEME TÜRÜ','KATEGORİ'), companies:get('FİRMA BİLGİLERİ','FİRMA'), units:get('BİRİM'),
     usage:get('MALZEME DEPO ŞEKLİ'), shelves:get('RAFNO','RAF NO'), machines:machineList,
     costCenters:costCenters, machineCostCenters:machineCostCenters,
+    companyContacts:companyContacts,
     _meta:{headerRow:hdrRow + 1, macCol:macCol + 1, mcCol:mcCol + 1, headers:(v[hdrRow] || []).slice(0, 16)},
     operators:allUsers.filter(x => x.role === 'OP').map(x => x.name),
     cabinetUsers:allUsers.map(x => ({name:x.name, role:x.role}))
@@ -3545,6 +3625,175 @@ function purchaseOrderEmail_(u, p) {
   log_(u, 'SIPARIS_MAIL_GONDERILDI', cleanOrder.formNo, { to: toList, cc: ccList, fileName: pdfName });
   return { sent: true, to: toList, cc: ccList, fileName: pdfName, remainingQuota: MailApp.getRemainingDailyQuota() };
 }
+function buildQuotePdfHtml_(quote, logoDataUrl) {
+  const items = Array.isArray(quote.items) ? quote.items : [];
+  const safeLogo = (typeof logoDataUrl === 'string' && logoDataUrl.length < 180000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(logoDataUrl))
+    ? '<img src="' + logoDataUrl + '" style="height:36px;width:auto;display:block;margin:0 auto" />'
+    : '<span style="font-size:22px;font-weight:900;font-style:italic;color:#0077d6;letter-spacing:-1px">AKG</span>';
+  const rowsHtml = items.map((it, i) =>
+    '<tr>' +
+      '<td class="c">' + (i + 1) + '</td>' +
+      '<td class="mono c">' + escHtml_(it.code || '—') + '</td>' +
+      '<td><b>' + escHtml_(it.name || '') + '</b>' + (it.note ? '<div style="font-size:9px;color:#475569;margin-top:2px">' + escHtml_(it.note) + '</div>' : '') + '</td>' +
+      '<td class="c b">' + fmtTrNum_(it.qty, (n_(it.qty) % 1) ? 2 : 0) + '</td>' +
+      '<td class="c">' + escHtml_(it.unit || 'AD') + '</td>' +
+      '<td class="c" style="color:#94a3b8"></td>' +
+      '<td class="c" style="color:#94a3b8"></td>' +
+      '<td class="c" style="color:#94a3b8"></td>' +
+    '</tr>'
+  ).join('');
+  const isInternal = quote.recipientType === 'internal';
+  const docTitle = isInternal ? 'TEKLİF / TEDARİK TALEBİ (ŞİRKET İÇİ)' : 'FİYAT TEKLİF TALEBİ / REQUEST FOR QUOTATION';
+  const targetLabel = isInternal ? 'İlgili Amir / Bölüm' : (quote.recipientType === 'both' ? 'Tedarikçi / Amir' : 'Tedarikçi Firma');
+  const targetDefault = isInternal ? 'Şirket İçi Amir / Satın Alma' : 'İlgili Tedarikçi';
+  const footText = isInternal
+    ? 'Şirket içi teklif ve tedarik onayı amacıyla hazırlanmıştır. Eksik stok kalemleri ve talep miktarları yukarıda belirtilmiştir.'
+    : 'Lütfen teklifinizde KDV hariç birim fiyat, para birimi, stok durumu, teslim süresi ve ödeme koşullarını belirtiniz.';
+  return '<!DOCTYPE html><meta charset="utf-8" />' +
+    '<style>' +
+    '@page{size:A4 portrait;margin:11mm 11mm}' +
+    '*{box-sizing:border-box}' +
+    'body{margin:0;padding:0;background:#fff;color:#0f172a;font-family:Arial,Helvetica,sans-serif;font-size:10.5px;line-height:1.4}' +
+    '.doc{border:1.5px solid #0f172a;padding:16px 18px}' +
+    '.hdr{width:100%;border-collapse:collapse;border-bottom:2px solid #0f172a;margin-bottom:12px}' +
+    '.hdr td{padding:0 0 10px 0;vertical-align:middle}' +
+    '.hdr h1{margin:0;font-size:16px;font-weight:800;color:#0f172a}' +
+    '.hdr p{margin:3px 0 0;font-size:10px;color:#475569}' +
+    '.meta{width:100%;border-collapse:collapse;margin-bottom:12px}' +
+    '.meta td{padding:6px 8px;border:1px solid #cbd5e1;font-size:10.5px}' +
+    '.meta .ml{background:#f8fafc;color:#475569;font-weight:700;width:18%}' +
+    '.meta .mv{font-weight:700;color:#0f172a;width:32%}' +
+    '.itbl{width:100%;border-collapse:collapse;margin-bottom:12px}' +
+    '.itbl th{background:#f1f5f9;border:1px solid #0f172a;padding:6px 5px;font-size:9.5px;font-weight:700;text-align:center}' +
+    '.itbl td{border:1px solid #475569;padding:6px 6px;font-size:10px;vertical-align:middle}' +
+    '.c{text-align:center}.b{font-weight:700}.mono{font-family:monospace}' +
+    '.note{background:#f8fafc;border:1px solid #cbd5e1;padding:10px 12px;font-size:10px;color:#1e293b;margin-bottom:10px}' +
+    '.foot{font-size:9.5px;color:#475569;border-top:1px solid #cbd5e1;padding-top:8px}' +
+    '</style>' +
+    '<div class="doc">' +
+      '<table class="hdr"><tr>' +
+        '<td style="width:120px">' + safeLogo + '</td>' +
+        '<td><h1>' + docTitle + '</h1><p>AKG Termoteknik Sistemler · Mekanik &amp; İSG Depo Yönetimi</p></td>' +
+        '<td style="text-align:right;white-space:nowrap"><b class="mono" style="font-size:13px">' + escHtml_(quote.quoteNo || '') + '</b><div style="font-size:10px;color:#475569;margin-top:2px">' + escHtml_(quote.requestDate || '') + '</div></td>' +
+      '</tr></table>' +
+      '<table class="meta">' +
+        '<tr><td class="ml">' + targetLabel + '</td><td class="mv">' + escHtml_(quote.supplier || targetDefault) + '</td><td class="ml">Talep Eden</td><td class="mv">' + escHtml_(quote.requestedBy || '') + '</td></tr>' +
+        '<tr><td class="ml">Teklif Son Tarihi</td><td class="mv">' + escHtml_(quote.deadline || 'En kısa sürede') + '</td><td class="ml">Toplam Kalem</td><td class="mv">' + items.length + ' kalem</td></tr>' +
+      '</table>' +
+      '<table class="itbl">' +
+        '<colgroup><col style="width:28px" /><col style="width:16%" /><col style="width:32%" /><col style="width:9%" /><col style="width:8%" /><col style="width:12%" /><col style="width:11%" /><col style="width:12%" /></colgroup>' +
+        '<thead><tr><th>#</th><th>Parça Kodu</th><th>Malzeme Tanımı</th><th>Miktar</th><th>Birim</th><th>Birim Fiyat</th><th>Teslim Süresi</th><th>Not / Marka</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+      (quote.notes ? '<div class="note"><b>Açıklama / Teklif Şartları:</b><br />' + escHtml_(quote.notes).replace(/\n/g, '<br />') + '</div>' : '') +
+      '<div class="foot">' + footText + '</div>' +
+    '</div>';
+}
+function quoteRequestEmail_(u, p) {
+  requireRole_(u, ['MEK_ADMIN','ISG_ADMIN','YONETICI']);
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const parseEmails = raw => String(raw || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+  const toList = parseEmails(p.to);
+  if (!toList.length) throw new Error('En az bir alıcı e-posta adresi girin.');
+  const badTo = toList.find(x => !emailRe.test(x));
+  if (badTo) throw new Error('Geçersiz alıcı e-posta adresi: ' + badTo);
+  const ccList = parseEmails(p.cc);
+  const badCc = ccList.find(x => !emailRe.test(x));
+  if (badCc) throw new Error('Geçersiz CC e-posta adresi: ' + badCc);
+
+  const rawItems = Array.isArray(p.items) ? p.items : [];
+  const items = rawItems.map(it => ({
+    itemId: s_(it.itemId),
+    code: s_(it.code).trim(),
+    name: s_(it.name).trim(),
+    qty: Math.max(0, n_(it.qty)),
+    unit: s_(it.unit).trim() || 'AD',
+    note: s_(it.note).trim()
+  })).filter(it => (it.name || it.code) && it.qty > 0);
+  if (!items.length) throw new Error('Teklif talebi için en az bir malzeme seçin.');
+
+  const quoteNo = s_(p.quoteNo).trim() || ('TEK-' + Utilities.formatDate(new Date(), scriptTz_(), 'yyyyMMdd-HHmm'));
+  const reqDate = s_(p.requestDate).trim() || Utilities.formatDate(new Date(), scriptTz_(), 'dd.MM.yyyy');
+  const supplier = s_(p.supplier).trim();
+  const recipientType = s_(p.recipientType).trim() || 'supplier';
+  const deadline = s_(p.deadline).trim();
+  const notes = s_(p.notes).trim();
+  const quoteObj = {
+    quoteNo: quoteNo, requestDate: reqDate, requestedBy: s_(p.requestedBy).trim() || u.name,
+    supplier: supplier, recipientType: recipientType, deadline: deadline, notes: notes, items: items
+  };
+  const targetMetaLbl = recipientType === 'internal' ? 'İlgili Amir / Bölüm' : (recipientType === 'both' ? 'Tedarikçi / Amir' : 'Tedarikçi Firma');
+
+  const pdfName = quoteNo.replace(/[^A-Za-z0-9_-]/g, '_') + '_AKG_Teklif_Talebi.pdf';
+  const pdfHtml = buildQuotePdfHtml_(quoteObj, p.logoDataUrl || '');
+  const pdfBlob = Utilities.newBlob(pdfHtml, 'text/html', pdfName.replace(/\.pdf$/i, '.html'))
+    .getAs('application/pdf').setName(pdfName);
+
+  const subject = s_(p.subject).trim() || ((recipientType === 'internal' ? 'Şirket İçi Teklif Talebi - ' : 'Fiyat Teklif Talebi - ') + quoteNo + (supplier ? ' (' + supplier + ')' : '') + ' · ' + items.length + ' Kalem');
+  const customMsg = s_(p.message).trim() || (recipientType === 'internal'
+    ? 'Merhaba,\n\nAşağıda ve ekli PDF belgede listelenen eksik/talep edilen malzemeler için teklif alınması ve onayınızı bilgilerinize sunarız.'
+    : 'Merhaba,\n\nAşağıda ve ekli PDF belgede listelenen malzemeler için güncel fiyat, stok durumu ve teslim süresi teklifinizi rica ederiz.');
+  const linesText = items.map((it, i) => (i + 1) + '. ' + it.name + (it.code ? ' (' + it.code + ')' : '') + ' — ' + fmtTrNum_(it.qty, (it.qty % 1) ? 2 : 0) + ' ' + it.unit).join('\n');
+  const plainBody = [
+    customMsg,
+    '',
+    'Teklif Talep No: ' + quoteNo,
+    'Tarih: ' + reqDate,
+    'Talep Eden: ' + quoteObj.requestedBy,
+    supplier ? (targetMetaLbl + ': ' + supplier) : '',
+    deadline ? ('Teklif Son Tarihi: ' + deadline) : '',
+    '',
+    'Teklif İstenen Malzemeler:',
+    linesText,
+    notes ? ('\nNotlar: ' + notes) : ''
+  ].filter(x => x !== '').join('\n');
+
+  const htmlRows = items.map((it, i) =>
+    '<tr>' +
+      '<td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:center">' + (i + 1) + '</td>' +
+      '<td style="padding:6px 8px;border:1px solid #cbd5e1;font-family:monospace">' + escHtml_(it.code || '—') + '</td>' +
+      '<td style="padding:6px 8px;border:1px solid #cbd5e1;font-weight:700">' + escHtml_(it.name) + '</td>' +
+      '<td style="padding:6px 8px;border:1px solid #cbd5e1;text-align:right;font-weight:700">' + fmtTrNum_(it.qty, (it.qty % 1) ? 2 : 0) + ' ' + escHtml_(it.unit) + '</td>' +
+    '</tr>'
+  ).join('');
+  const htmlBody = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#0f172a;line-height:1.5">' +
+    '<p>' + escHtml_(customMsg).replace(/\n/g, '<br />') + '</p>' +
+    '<table style="border-collapse:collapse;margin:10px 0;font-size:12.5px">' +
+      '<tr><td style="padding:3px 10px 3px 0;color:#64748b;font-weight:700">Teklif No:</td><td style="padding:3px 0;font-weight:700">' + escHtml_(quoteNo) + '</td></tr>' +
+      '<tr><td style="padding:3px 10px 3px 0;color:#64748b;font-weight:700">Talep Eden:</td><td style="padding:3px 0">' + escHtml_(quoteObj.requestedBy) + '</td></tr>' +
+      (supplier ? '<tr><td style="padding:3px 10px 3px 0;color:#64748b;font-weight:700">' + targetMetaLbl + ':</td><td style="padding:3px 0">' + escHtml_(supplier) + '</td></tr>' : '') +
+      (deadline ? '<tr><td style="padding:3px 10px 3px 0;color:#64748b;font-weight:700">Son Tarih:</td><td style="padding:3px 0">' + escHtml_(deadline) + '</td></tr>' : '') +
+    '</table>' +
+    '<table style="border-collapse:collapse;width:100%;max-width:680px;margin:12px 0;font-size:12.5px">' +
+      '<thead><tr style="background:#f1f5f9"><th style="padding:7px 8px;border:1px solid #cbd5e1;width:36px">#</th><th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:left">Parça Kodu</th><th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:left">Malzeme Tanımı</th><th style="padding:7px 8px;border:1px solid #cbd5e1;text-align:right">Miktar</th></tr></thead>' +
+      '<tbody>' + htmlRows + '</tbody>' +
+    '</table>' +
+    (notes ? '<p style="background:#f8fafc;border:1px solid #e2e8f0;padding:8px 10px;border-radius:6px;font-size:12px"><b>Not:</b> ' + escHtml_(notes).replace(/\n/g, '<br />') + '</p>' : '') +
+    '<p style="color:#64748b;font-size:12px">Ekli PDF: <b>' + escHtml_(pdfName) + '</b></p>' +
+  '</div>';
+
+  const mailOpts = {
+    to: toList.join(','),
+    subject: subject,
+    body: plainBody,
+    htmlBody: htmlBody,
+    name: 'AKG Depo - Teklif Talebi Sistemi',
+    attachments: [pdfBlob]
+  };
+  if (ccList.length) mailOpts.cc = ccList.join(',');
+
+  try {
+    MailApp.sendEmail(mailOpts);
+  } catch (err) {
+    const m = String((err && err.message) || err);
+    if (/permission|yetki|authorize|MailApp/i.test(m)) {
+      throw new Error('Apps Script mail gönderme izni henüz verilmemiş. Apps Script editöründe TEST_MAIL_IZNI fonksiyonunu bir kez çalıştırıp izin verin.');
+    }
+    throw new Error('E-posta gönderilemedi: ' + m);
+  }
+  log_(u, 'TEKLIF_MAIL_GONDERILDI', quoteNo, { to: toList, cc: ccList, supplier: supplier, count: items.length, fileName: pdfName });
+  return { sent: true, quoteNo: quoteNo, to: toList, cc: ccList, fileName: pdfName, remainingQuota: MailApp.getRemainingDailyQuota() };
+}
 function fmtTrDateTime_(v) {
   if (!v) return '—';
   const d = parseDate_(v);
@@ -4369,6 +4618,7 @@ const NAV=[
  ['stock','boxes','Stok Yönetimi',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
  ['opCabinet','shield','OP Dolap',['ISG_ADMIN','YONETICI']],
  ['orders','fileText','Sipariş Sayfası',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
+ ['quotes','mail','Teklif Al',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
  ['movements','arrows','Hareketler',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
  ['approvals','checkCircle','Onay Bekleyenler',['MEK_ADMIN','ISG_ADMIN','YONETICI']],
  ['maintenance','wrench','Planlı Bakım',['MEK_ADMIN','YONETICI']],
@@ -4416,7 +4666,7 @@ const DEMO={
    {itemId:'ISG-0004',code:'KUL-SNR32',name:'Kulak Koruyucu SNR 32',qty:1,unit:'AD',exitId:'CIK-D009'}
   ]}
  ],
- lists:{types:['RULMAN','KAYIŞ','SENSÖR','YAĞ','KİMYASAL','İSG MALZEME'],companies:['SKF','Optibelt','Omron','3M','Beybi','Uvex','ÜNLÜ TEKNİK'],units:['AD','ÇİFT','LİTRE','KG','MT'],usage:['BAKIM SARF','PLANLI BAKIM','KRİTİK MALZEME','İSG / KKD'],shelves:['A-01','A-04','E-03','Y-02','K-02','İSG-01','İSG-02','İSG-03','İSG-04'],machines:['PLANLI BAKIMLAR','KOMPRESÖR KAİSER','Kondanser Boru Makinesi','Paketleme Makinesi','Dolum Makinesi','Kompresör','Kazan Dairesi','ARÇELİK KLİMA 18000BTU KLİMA DEPO OFİS','DEPO ISITMA SİSTEMİ','16-351110-Blok Dizme (Alu)'],costCenters:['01-350522-Bakim ve Onarim & Üretim','03-350600-Satinalma ve Lojistik','16-351110-Blok Dizme (Alu)'],machineCostCenters:{'PLANLI BAKIMLAR':'01-350522-Bakim ve Onarim & Üretim','KOMPRESÖR KAİSER':'01-350522-Bakim ve Onarim & Üretim','Kondanser Boru Makinesi':'01-350522-Bakim ve Onarim & Üretim','Paketleme Makinesi':'01-350522-Bakim ve Onarim & Üretim','Dolum Makinesi':'01-350522-Bakim ve Onarim & Üretim','Kompresör':'01-350522-Bakim ve Onarim & Üretim','Kazan Dairesi':'01-350522-Bakim ve Onarim & Üretim','ARÇELİK KLİMA 18000BTU KLİMA DEPO OFİS':'03-350600-Satinalma ve Lojistik','DEPO ISITMA SİSTEMİ':'03-350600-Satinalma ve Lojistik','16-351110-Blok Dizme (Alu)':'16-351110-Blok Dizme (Alu)'},operators:['Bakım Operatörü','Engin Vardar','Murat Kaya','Ayşe Demir','HÜSEYİN YAVUZ']},
+ lists:{types:['RULMAN','KAYIŞ','SENSÖR','YAĞ','KİMYASAL','İSG MALZEME'],companies:['SKF','Optibelt','Omron','3M','Beybi','Uvex','ÜNLÜ TEKNİK'],companyContacts:[{company:'ÜNLÜ TEKNİK',email:'satis@unluteknik.com.tr',contact:'Satış Ekibi',phone:'0232 458 00 00'},{company:'SKF',email:'teklif@skf-tedarik.com',contact:'Rulman Satış',phone:''},{company:'Optibelt',email:'satis@optibelt-tr.com',contact:'Kayış Satış',phone:''},{company:'3M',email:'isg@3m-tedarik.com',contact:'İSG Temsilcisi',phone:''}],units:['AD','ÇİFT','LİTRE','KG','MT'],usage:['BAKIM SARF','PLANLI BAKIM','KRİTİK MALZEME','İSG / KKD'],shelves:['A-01','A-04','E-03','Y-02','K-02','İSG-01','İSG-02','İSG-03','İSG-04'],machines:['PLANLI BAKIMLAR','KOMPRESÖR KAİSER','Kondanser Boru Makinesi','Paketleme Makinesi','Dolum Makinesi','Kompresör','Kazan Dairesi','ARÇELİK KLİMA 18000BTU KLİMA DEPO OFİS','DEPO ISITMA SİSTEMİ','16-351110-Blok Dizme (Alu)'],costCenters:['01-350522-Bakim ve Onarim & Üretim','03-350600-Satinalma ve Lojistik','16-351110-Blok Dizme (Alu)'],machineCostCenters:{'PLANLI BAKIMLAR':'01-350522-Bakim ve Onarim & Üretim','KOMPRESÖR KAİSER':'01-350522-Bakim ve Onarim & Üretim','Kondanser Boru Makinesi':'01-350522-Bakim ve Onarim & Üretim','Paketleme Makinesi':'01-350522-Bakim ve Onarim & Üretim','Dolum Makinesi':'01-350522-Bakim ve Onarim & Üretim','Kompresör':'01-350522-Bakim ve Onarim & Üretim','Kazan Dairesi':'01-350522-Bakim ve Onarim & Üretim','ARÇELİK KLİMA 18000BTU KLİMA DEPO OFİS':'03-350600-Satinalma ve Lojistik','DEPO ISITMA SİSTEMİ':'03-350600-Satinalma ve Lojistik','16-351110-Blok Dizme (Alu)':'16-351110-Blok Dizme (Alu)'},operators:['Bakım Operatörü','Engin Vardar','Murat Kaya','Ayşe Demir','HÜSEYİN YAVUZ']},
  orders:[
   {
    formNo:'SAT-2026-001',docCode:'IZM_350600_LJT_001',requestDate:'28.11.2026',requestedBy:'HÜSEYİN YAVUZ',requestedByRole:'OP',
@@ -4553,7 +4803,7 @@ function mergeOpCabinetWithLocal(serverData){
  }
  return loc||serverData||{mins:{},byOperator:{},hiddenOperators:[],customOperators:[],stock:[],history:[]};
 }
-const state={user:null,session:'',page:'dashboard',data:null,mode:localStorage.getItem('depo.mode')||'demo',directUrl:localStorage.getItem('depo.directUrl')||'',busy:false,stockFilter:{depot:'TUMU',query:'',status:'TUMU',category:'',usage:''},opCabinetFilter:{status:'TUMU',query:''},opCabinetSelected:'',orderFilter:{status:'TUMU',query:''},orderView:'list',orderDraft:null,movQuery:'',analysis:null,ppe:null,ppeTab:'analysis',ppeRange:'30d',ppeStart:'',ppeEnd:'',ppeUsageQuery:'',ppeFilter:{status:'TUMU',query:'',range:'all',start:'',end:''},cost:null,costFilter:{range:'year',depot:'TUMU',group:'machine',query:'',sort:'cost'},labelCfg:loadLabelCfg(),pendingQr:new URLSearchParams(location.search).get('qr')||''};
+const state={user:null,session:'',page:'dashboard',data:null,mode:localStorage.getItem('depo.mode')||'demo',directUrl:localStorage.getItem('depo.directUrl')||'',busy:false,stockFilter:{depot:'TUMU',query:'',status:'TUMU',category:'',usage:''},opCabinetFilter:{status:'TUMU',query:''},opCabinetSelected:'',orderFilter:{status:'TUMU',query:''},orderView:'list',orderDraft:null,quoteTab:'create',quoteFilter:{mode:'missing',depot:'TUMU',company:'',query:''},quoteSelected:{},quoteCustomItems:[],quoteDraft:null,movQuery:'',analysis:null,ppe:null,ppeTab:'analysis',ppeRange:'30d',ppeStart:'',ppeEnd:'',ppeUsageQuery:'',ppeFilter:{status:'TUMU',query:'',range:'all',start:'',end:''},cost:null,costFilter:{range:'year',depot:'TUMU',group:'machine',query:'',sort:'cost'},labelCfg:loadLabelCfg(),pendingQr:new URLSearchParams(location.search).get('qr')||''};
 
 const inFlightReads=new Map();
 async function api(action,payload={},sessionOverride=null){
@@ -4572,6 +4822,7 @@ async function api(action,payload={},sessionOverride=null){
    if(/Bilinmeyen işlem:\s*ppeForm/i.test(msg))throw Error('Canlı Kod.gs henüz KKD Zimmet sürümüne (V8.7-KKD) güncellenmemiş. Yönetici olarak Bağlantı sekmesinden yeni Kod.gs’yi dağıtın.');
    if(/Bilinmeyen işlem:\s*itemDelete/i.test(msg))throw Error('Canlı Kod.gs henüz Stok Kartı Silme sürümüne (V8.8.7-STOK-SIL) güncellenmemiş. Bağlantı sekmesinden güncel Kod.gs’yi Apps Script’e dağıtın.');
    if(/Bilinmeyen işlem:\s*ppeEmail/i.test(msg))throw Error('Canlı Kod.gs henüz KKD PDF Mail sürümüne (V8.8.8-KKD-MAIL) güncellenmemiş. Bağlantı sekmesinden güncel Kod.gs’yi Apps Script’e dağıtın.');
+   if(/Bilinmeyen işlem:\s*quoteRequestEmail/i.test(msg))throw Error('Canlı Kod.gs henüz Teklif Maili sürümüne (V8.9.8-TEKLIF) güncellenmemiş. Bağlantı sekmesinden güncel Kod.gs’yi Apps Script’e dağıtın veya "Mail Uygulaması (mailto)" seçeneğini kullanın.');
    if(/Bilinmeyen işlem:\s*purchaseOrder/i.test(msg)){
     return localOrderFallback(action,payload);
    }
@@ -4708,7 +4959,7 @@ function warmupGas(){
  if(!endpoint)return;
  fetch(endpoint,{method:'POST',headers:{'Content-Type':state.mode==='direct'?'text/plain;charset=utf-8':'application/json'},body:JSON.stringify({action:'health',payload:{},session:''})}).catch(()=>{});
 }
-const LATEST_GAS_VERSION='V8.9.7-RECETE-SIL';
+const LATEST_GAS_VERSION='V8.9.8-TEKLIF';
 function gasVerScore(v){const m=String(v||'').match(/^V(\d+)\.(\d+)(?:\.(\d+))?/i);return m?(Number(m[1])*10000+Number(m[2])*100+Number(m[3]||0)):0;}
 function hasGasAtLeast(ver,minVer){
  if(state.mode==='demo')return true;
@@ -5040,6 +5291,12 @@ async function demoApi(action,p={}){
   if(!toList.length)throw Error('En az bir alıcı e-posta adresi girin.');
   const formNo=String(p.formNo||'SAT-DEMO').trim();
   return{sent:true,demo:true,to:toList,fileName:`Satinalma_Talep_${formNo}.pdf`};
+ }
+ if(action==='quoteRequestEmail'){
+  const toList=String(p.to||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
+  if(!toList.length)throw Error('En az bir alıcı e-posta adresi girin.');
+  const qNo=String(p.quoteNo||'TEK-DEMO').trim();
+  return{sent:true,demo:true,quoteNo:qNo,to:toList,fileName:`${qNo}_AKG_Teklif_Talebi.pdf`};
  }
  if(action==='ppeEmail'){
   const toList=String(p.to||'').split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
@@ -5577,7 +5834,7 @@ function pendingCount(){return state.data?.approvals?.filter(x=>approvalStatus(x
 async function bootstrap(){state.data=await api('bootstrap');state.analysis=null;state.ppe=null;state.cost=null;saveBootCache(state.user?.role,state.data);markDataUpdated();}
 function pageActionHtml(p){
  if(p==='dashboard'&&allowed('qr'))return`<button class="btn ghost" data-action="order-new">${ic('fileText','ic-sm')} Sipariş Formu</button><button class="btn primary" data-page="qr">${ic('scan','ic-sm')} Hızlı QR Çıkış</button>`;
- if(p==='stock')return`<button class="btn ghost" data-action="order-from-missing">${ic('fileText','ic-sm')} Eksiklerden Sipariş</button><button class="btn ghost" data-action="stock-print-modal">${ic('print','ic-sm')} Yazdır</button><button class="btn primary" data-action="new-item">${ic('plus','ic-sm')} Yeni Stok Kartı</button>`;
+ if(p==='stock')return`<button class="btn ghost" data-page="quotes">${ic('mail','ic-sm')} Teklif Al</button><button class="btn ghost" data-action="order-from-missing">${ic('fileText','ic-sm')} Eksiklerden Sipariş</button><button class="btn ghost" data-action="stock-print-modal">${ic('print','ic-sm')} Yazdır</button><button class="btn primary" data-action="new-item">${ic('plus','ic-sm')} Yeni Stok Kartı</button>`;
  if(p==='opCabinet'){
   if(state.opCabinetSelected)return`<button class="btn ghost" data-action="opcab-back">← Tüm Operatörler</button><button class="btn ghost" data-action="opcab-mins-modal">${ic('settings','ic-sm')} Ortak Şablon</button><button class="btn primary" data-action="opcab-op-mins-modal">${ic('plus','ic-sm')} Bu Dolaba Malzeme Ekle / Sil</button>`;
   const hidCnt=getOpCabinetHiddenPeople().length;
@@ -5585,7 +5842,10 @@ function pageActionHtml(p){
  }
  if(p==='orders'){
   if(state.orderView==='editor')return`<button class="btn ghost" data-action="order-back-list">← Sipariş Listesi</button><button class="btn primary" data-action="order-save">${ic('check','ic-sm')} Formu Kaydet</button>`;
-  return`${state.user?.role!=='OP'?`<button class="btn ghost" data-action="order-from-missing">${ic('alert','ic-sm')} Eksiklerden Form Oluştur</button>`:''}<button class="btn primary" data-action="order-new">${ic('plus','ic-sm')} Yeni Sipariş Formu</button>`;
+  return`<button class="btn ghost" data-page="quotes">${ic('mail','ic-sm')} Teklif Al</button>${state.user?.role!=='OP'?`<button class="btn ghost" data-action="order-from-missing">${ic('alert','ic-sm')} Eksiklerden Form Oluştur</button>`:''}<button class="btn primary" data-action="order-new">${ic('plus','ic-sm')} Yeni Sipariş Formu</button>`;
+ }
+ if(p==='quotes'){
+  return`<button class="btn ghost" data-action="quote-select-missing">${ic('alert','ic-sm')} Tüm Eksikleri Seç</button><button class="btn primary" data-action="quote-send-email">${ic('mail','ic-sm')} Teklif Maili Gönder</button>`;
  }
  if(p==='movements')return`<button class="btn ghost" data-action="print-movements">${ic('print','ic-sm')} Yazdır</button>`;
  if(p==='ppe'){
@@ -5619,7 +5879,7 @@ async function showPage(page,update=true){
   await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
   if(mySeq!==pageNavSeq)return;
  }
- const fn={dashboard:renderDashboard,qr:renderQr,stock:renderStock,opCabinet:renderOpCabinet,orders:renderOrders,movements:renderMovements,approvals:renderApprovals,maintenance:renderMaintenance,ppe:renderPpe,analysis:renderAnalysis,costs:renderCosts,labels:renderLabels,connection:renderConnection}[page];
+ const fn={dashboard:renderDashboard,qr:renderQr,stock:renderStock,opCabinet:renderOpCabinet,orders:renderOrders,quotes:renderQuotes,movements:renderMovements,approvals:renderApprovals,maintenance:renderMaintenance,ppe:renderPpe,analysis:renderAnalysis,costs:renderCosts,labels:renderLabels,connection:renderConnection}[page];
  try{
   await fn();
   if(mySeq===pageNavSeq&&update&&savePending===0){
@@ -5633,7 +5893,7 @@ async function showPage(page,update=true){
   }
  }
 }
-function pageSub(p){const r=state.user?.role;return {dashboard:r==='MEK_ADMIN'?'Mekanik deponun canlı durumu, kritik stoklar ve hızlı erişim':(r==='ISG_ADMIN'?'İSG deposunun canlı durumu, kritik stoklar ve hızlı erişim':'İki deponun canlı durumu, kritik stoklar ve hızlı erişim'),qr:'QR okutun, PIN ile doğrulayın, malzeme çıkışı yapın veya sipariş formu oluşturun',stock:r==='MEK_ADMIN'?'Canlı mekanik depo stok kartları':(r==='ISG_ADMIN'?'Canlı İSG depo stok kartları':'Yetkinize göre canlı mekanik ve İSG stok kartları'),opCabinet:'Tüm operatörlerin İSG dolap stokları, ortak minimum limitleri ve ana depodan dolaba transfer',orders:r==='OP'?'Kendi adınıza oluşturduğunuz AKG Satın Alma Talep Formları ve durumları':'AKG Satın Alma Talep Formu (IZM_350600_LJT_001) oluşturma, takip ve A4 resmi baskı',movements:'Giriş, çıkış ve sayım hareketlerinin tam dökümü',approvals:'Depocu veya yönetici kararı bekleyen malzeme çıkış talepleri',maintenance:'Periyot bazlı bakım reçeteleri ve tek tuşla toplu set çıkışı',ppe:r==='OP'?'6331 sayılı İSG Kanunu kapsamında adınıza düzenlenen KKD teslim ve imza formları':'6331 sayılı İSG Kanunu kapsamında imzalı KKD teslim tutanakları ve personel kullanımı',analysis:'Sıklık, miktar, makine dağılımı ve ABC tüketim sınıflandırması',costs:'Makine ve bölüm bazında tüketim maliyetleri, aylık harcama trendi ve stok değeri',labels:r==='MEK_ADMIN'?'Mekanik parçalar için yazdırılabilir QR etiketleri':(r==='ISG_ADMIN'?'İSG dolabı ve KKD ekipmanları için yazdırılabilir QR etiketleri':'Mekanik parçalar ve İSG dolabı için yazdırılabilir QR etiketleri'),connection:'Güvenli API bağlantısı, Apps Script (Kod.gs) ve tek HTML dışa aktarım'}[p]||'';}
+function pageSub(p){const r=state.user?.role;return {dashboard:r==='MEK_ADMIN'?'Mekanik deponun canlı durumu, kritik stoklar ve hızlı erişim':(r==='ISG_ADMIN'?'İSG deposunun canlı durumu, kritik stoklar ve hızlı erişim':'İki deponun canlı durumu, kritik stoklar ve hızlı erişim'),qr:'QR okutun, PIN ile doğrulayın, malzeme çıkışı yapın veya sipariş formu oluşturun',stock:r==='MEK_ADMIN'?'Canlı mekanik depo stok kartları':(r==='ISG_ADMIN'?'Canlı İSG depo stok kartları':'Yetkinize göre canlı mekanik ve İSG stok kartları'),opCabinet:'Tüm operatörlerin İSG dolap stokları, ortak minimum limitleri ve ana depodan dolaba transfer',orders:r==='OP'?'Kendi adınıza oluşturduğunuz AKG Satın Alma Talep Formları ve durumları':'AKG Satın Alma Talep Formu (IZM_350600_LJT_001) oluşturma, takip ve A4 resmi baskı',quotes:'Eksik veya seçilen malzemeler için tedarikçilerden PDF ekli fiyat teklifi isteme ve mail takibi',movements:'Giriş, çıkış ve sayım hareketlerinin tam dökümü',approvals:'Depocu veya yönetici kararı bekleyen malzeme çıkış talepleri',maintenance:'Periyot bazlı bakım reçeteleri ve tek tuşla toplu set çıkışı',ppe:r==='OP'?'6331 sayılı İSG Kanunu kapsamında adınıza düzenlenen KKD teslim ve imza formları':'6331 sayılı İSG Kanunu kapsamında imzalı KKD teslim tutanakları ve personel kullanımı',analysis:'Sıklık, miktar, makine dağılımı ve ABC tüketim sınıflandırması',costs:'Makine ve bölüm bazında tüketim maliyetleri, aylık harcama trendi ve stok değeri',labels:r==='MEK_ADMIN'?'Mekanik parçalar için yazdırılabilir QR etiketleri':(r==='ISG_ADMIN'?'İSG dolabı ve KKD ekipmanları için yazdırılabilir QR etiketleri':'Mekanik parçalar ve İSG dolabı için yazdırılabilir QR etiketleri'),connection:'Güvenli API bağlantısı, Apps Script (Kod.gs) ve tek HTML dışa aktarım'}[p]||'';}
 function kpi(label,value,note,icon,tone='orange'){return`<article class="kpi ${tone}"><div class="kpi-head"><small>${label}</small><span class="kpi-icon">${ic(icon)}</span></div><strong>${value}</strong><p>${note}</p></article>`;}
 function renderDashboard(){
  const role=state.user?.role, isMek=role==='MEK_ADMIN', isIsgOnly=role==='ISG_ADMIN';
@@ -5646,7 +5906,7 @@ function renderDashboard(){
   :(isIsgOnly
     ?`<p><i class="blue"></i>İSG Depo <b>${isg.length}</b></p><p><i class="orange"></i>Yeterli Stok <b>${okCount}</b></p><p><i class="red"></i>Eksik / Kritik <b>${low.length}</b></p>`
     :`<p><i class="orange"></i>Mekanik Depo <b>${mech.length}</b></p><p><i class="blue"></i>İSG Depo <b>${isg.length}</b></p><p><i class="red"></i>Eksik / Kritik <b>${low.length}</b></p>`);
- $('#content').innerHTML=`<section class="kpi-grid">${kpi1}${kpi2}${kpi('Kritik / Eksik',low.length,'Sipariş noktasında veya altında','alert','red')}${kpi('Onay Bekleyen',pending,'Karar bekleyen çıkış talebi','checkCircle','green')}</section><section class="split"><article class="panel"><div class="panel-head"><div><h2>Kritik stoklar</h2><p>Öncelikli tedarik veya ikmal gerektiren kartlar</p></div><button class="link" data-page="stock">Tüm stokları gör →</button></div>${low.length?`<div class="critical-list">${low.map(x=>{const pct=x.min>0?Math.min(100,Math.round((x.stock/x.min)*100)):0;return`<button data-item="${x.id}"><div class="crit-info"><b>${esc(x.name)}</b><small><span class="mono">${esc(x.code)}</span> · Raf ${esc(x.shelf)}</small></div><div class="crit-meter"><div class="crit-bar"><i style="width:${pct}%"></i></div><small>Min ${num(x.min)} ${esc(x.unit)}</small></div><strong>${num(x.stock)} <small>${esc(x.unit)}</small></strong></button>`;}).join('')}</div>`:'<div class="empty good">Tüm stok kalemleri minimum seviyenin üzerinde.</div>'}</article><article class="panel"><div class="panel-head"><div><h2>Depo dağılımı</h2><p>Yetkiniz dahilindeki stok kartı özeti</p></div></div><div class="donut-wrap"><div class="donut" style="--p:${donutPct}"><span>${s.length}<small>Toplam Kart</small></span></div><div class="legend">${legendHtml}</div></div></article></section><section class="panel"><div class="panel-head"><div><h2>Hızlı işlemler</h2><p>Rolünüze göre sık kullanılan kısayollar</p></div></div><div class="quick">${allowed('qr')?`<button data-page="qr"><b>${ic('scan')}</b><span>QR Çıkış<small>Operatör malzeme düşümü</small></span></button>`:''}${allowed('orders')?`<button data-action="order-new"><b>${ic('fileText')}</b><span>Sipariş Formu<small>AKG Satın Alma Talebi</small></span></button>`:''}${allowed('stock')?`<button data-action="new-item"><b>${ic('plus')}</b><span>Yeni Stok Kartı<small>Malzeme ve ilk giriş kaydı</small></span></button>`:''}${allowed('labels')?`<button data-page="labels"><b>${ic('qr')}</b><span>QR Etiketleri<small>${isMek?'Yazdırılabilir mekanik raf QR':'Yazdırılabilir raf ve dolap QR'}</small></span></button>`:''}</div></section>`;
+ $('#content').innerHTML=`<section class="kpi-grid">${kpi1}${kpi2}${kpi('Kritik / Eksik',low.length,'Sipariş noktasında veya altında','alert','red')}${kpi('Onay Bekleyen',pending,'Karar bekleyen çıkış talebi','checkCircle','green')}</section><section class="split"><article class="panel"><div class="panel-head"><div><h2>Kritik stoklar</h2><p>Öncelikli tedarik veya ikmal gerektiren kartlar</p></div><button class="link" data-page="stock">Tüm stokları gör →</button></div>${low.length?`<div class="critical-list">${low.map(x=>{const pct=x.min>0?Math.min(100,Math.round((x.stock/x.min)*100)):0;return`<button data-item="${x.id}"><div class="crit-info"><b>${esc(x.name)}</b><small><span class="mono">${esc(x.code)}</span> · Raf ${esc(x.shelf)}</small></div><div class="crit-meter"><div class="crit-bar"><i style="width:${pct}%"></i></div><small>Min ${num(x.min)} ${esc(x.unit)}</small></div><strong>${num(x.stock)} <small>${esc(x.unit)}</small></strong></button>`;}).join('')}</div>`:'<div class="empty good">Tüm stok kalemleri minimum seviyenin üzerinde.</div>'}</article><article class="panel"><div class="panel-head"><div><h2>Depo dağılımı</h2><p>Yetkiniz dahilindeki stok kartı özeti</p></div></div><div class="donut-wrap"><div class="donut" style="--p:${donutPct}"><span>${s.length}<small>Toplam Kart</small></span></div><div class="legend">${legendHtml}</div></div></article></section><section class="panel"><div class="panel-head"><div><h2>Hızlı işlemler</h2><p>Rolünüze göre sık kullanılan kısayollar</p></div></div><div class="quick">${allowed('qr')?`<button data-page="qr"><b>${ic('scan')}</b><span>QR Çıkış<small>Operatör malzeme düşümü</small></span></button>`:''}${allowed('quotes')?`<button data-page="quotes"><b>${ic('mail')}</b><span>Teklif Al<small>Eksiklerden tedarikçi teklifi & mail</small></span></button>`:''}${allowed('orders')?`<button data-action="order-new"><b>${ic('fileText')}</b><span>Sipariş Formu<small>AKG Satın Alma Talebi</small></span></button>`:''}${allowed('stock')?`<button data-action="new-item"><b>${ic('plus')}</b><span>Yeni Stok Kartı<small>Malzeme ve ilk giriş kaydı</small></span></button>`:''}${allowed('labels')?`<button data-page="labels"><b>${ic('qr')}</b><span>QR Etiketleri<small>${isMek?'Yazdırılabilir mekanik raf QR':'Yazdırılabilir raf ve dolap QR'}</small></span></button>`:''}</div></section>`;
 }
 
 function renderQr(){
@@ -7833,6 +8093,931 @@ async function submitOrderEmail(){
   toast(err.message,'error');
  }
 }
+function loadQuoteHistory(){
+ try{const a=JSON.parse(localStorage.getItem('depo.quoteHistory')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
+}
+function saveQuoteHistory(list){
+ try{localStorage.setItem('depo.quoteHistory',JSON.stringify((Array.isArray(list)?list:[]).slice(0,60)));}catch{}
+}
+function loadQuoteEmailDefaults(){
+ try{
+  const raw=localStorage.getItem('depo.quoteEmailDefaults');
+  if(raw===null){const od=loadOrderEmailDefaults();return{to:'',cc:od.cc||''};}
+  return Object.assign({to:'',cc:''},JSON.parse(raw||'{}'));
+ }catch{return{to:'',cc:''};}
+}
+function saveQuoteEmailDefaults(obj){
+ try{localStorage.setItem('depo.quoteEmailDefaults',JSON.stringify({to:String(obj?.to||'').trim(),cc:String(obj?.cc||'').trim()}));}catch{}
+}
+function loadSavedSupplierContacts(){
+ try{const a=JSON.parse(localStorage.getItem('depo.quoteSupplierContacts')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
+}
+function saveSavedSupplierContacts(list){
+ try{localStorage.setItem('depo.quoteSupplierContacts',JSON.stringify((Array.isArray(list)?list:[]).slice(0,120)));}catch{}
+}
+function getAllSupplierContacts(){
+ const map=new Map();
+ const add=(company,email,contact,phone,source)=>{
+  const comp=String(company||'').trim();
+  const em=String(email||'').trim();
+  if(!comp&&!em)return;
+  const k=norm(comp||em);
+  const prev=map.get(k)||{company:comp||em,email:'',contact:'',phone:'',source:source||''};
+  if(comp&&(!prev.company||prev.company===prev.email))prev.company=comp;
+  if(em&&!prev.email)prev.email=em;
+  if(contact&&!prev.contact)prev.contact=String(contact).trim();
+  if(phone&&!prev.phone)prev.phone=String(phone).trim();
+  if(source==='local'&&em)prev.email=em;
+  map.set(k,prev);
+ };
+ (state.data?.lists?.companyContacts||[]).forEach(c=>add(c.company,c.email,c.contact,c.phone,'sheet'));
+ loadSavedSupplierContacts().forEach(c=>add(c.company,c.email,c.contact,c.phone,'local'));
+ (state.data?.stock||[]).forEach(it=>{if(it.company)add(it.company,'','','','stock');});
+ return [...map.values()].sort((a,b)=>{
+  const ae=a.email?0:1, be=b.email?0:1;
+  if(ae!==be)return ae-be;
+  return a.company.localeCompare(b.company,'tr');
+ });
+}
+function loadSavedInternalContacts(){
+ try{const a=JSON.parse(localStorage.getItem('depo.quoteInternalContacts')||'[]');return Array.isArray(a)?a:[];}catch{return[];}
+}
+function saveSavedInternalContacts(list){
+ try{localStorage.setItem('depo.quoteInternalContacts',JSON.stringify((Array.isArray(list)?list:[]).slice(0,80)));}catch{}
+}
+function getAllInternalContacts(){
+ const map=new Map();
+ const defaults=[
+  {name:'Fuat Çetin (Amir)',email:'fuat.cetin@akg-turkey.com'},
+  {name:'Aykut Öz (Amir)',email:'aykut.oz@akg-turkey.com'},
+  {name:'AKG Bakım (Şirket İçi)',email:'akgbkm@outlook.com'}
+ ];
+ const add=(name,email)=>{
+  const em=String(email||'').trim();
+  if(!em)return;
+  const k=em.toLowerCase();
+  if(!map.has(k))map.set(k,{name:String(name||'').trim()||em,email:em});
+  else if(name&&map.get(k).name===em)map.get(k).name=String(name).trim();
+ };
+ defaults.forEach(c=>add(c.name,c.email));
+ PRESET_ORDER_EMAILS.forEach(em=>add('',em));
+ loadSavedInternalContacts().forEach(c=>add(c.name||c.company,c.email));
+ return [...map.values()];
+}
+function defaultQuoteMessage(recipientType){
+ return recipientType==='internal'
+  ?'Merhaba,\n\nAşağıda ve ekli PDF belgede listelenen eksik/talep edilen malzemeler için fiyat teklifi alınması ve onayınızı bilgilerinize sunarız.'
+  :'Merhaba,\n\nAşağıda ve ekli PDF belgede listelenen malzemeler için güncel fiyat (KDV hariç), stok durumu ve teslim süresi teklifinizi rica ederiz.';
+}
+function defaultQuoteNotes(recipientType){
+ return recipientType==='internal'
+  ?'Eksik stok veya bakım ihtiyacı kapsamında teklif / tedarik onayı için gönderilmiştir.'
+  :'KDV hariç birim fiyat, teslim süresi ve ödeme vadesini teklifinizde belirtiniz.';
+}
+function nextQuoteNo(){
+ const yr=new Date().getFullYear();
+ let maxSeq=0;
+ loadQuoteHistory().forEach(h=>{
+  const m=String(h.quoteNo||'').match(/TEK-(\d{4})-(\d+)/i);
+  if(m&&Number(m[1])===yr)maxSeq=Math.max(maxSeq,Number(m[2])||0);
+ });
+ return `TEK-${yr}-${String(maxSeq+1).padStart(3,'0')}`;
+}
+function defaultQuoteDeadline(){
+ const d=new Date(Date.now()+3*86400000);
+ return formatTrDate(d);
+}
+function buildQuoteSubject(d,itemCount){
+ const no=d?.quoteNo||nextQuoteNo();
+ const sup=String(d?.supplier||'').trim();
+ const prefix=d?.recipientType==='internal'?'Şirket İçi Teklif Talebi':'Fiyat Teklif Talebi';
+ return `${prefix} - ${no}${sup?' ('+sup+')':''}${itemCount?` · ${itemCount} Kalem`:''}`;
+}
+function ensureQuoteDraft(){
+ if(!state.quoteDraft){
+  const defs=loadQuoteEmailDefaults();
+  const qNo=nextQuoteNo();
+  state.quoteDraft={
+   quoteNo:qNo,
+   requestDate:formatTrDate(new Date()),
+   deadline:defaultQuoteDeadline(),
+   recipientType:'supplier',
+   supplier:'',
+   to:defs.to||'',
+   cc:defs.cc||'',
+   subject:'',
+   subjectTouched:false,
+   messageTouched:false,
+   notesTouched:false,
+   message:defaultQuoteMessage('supplier'),
+   notes:defaultQuoteNotes('supplier')
+  };
+ }
+ if(!state.quoteDraft.recipientType)state.quoteDraft.recipientType='supplier';
+ if(!state.quoteDraft.subjectTouched){
+  state.quoteDraft.subject=buildQuoteSubject(state.quoteDraft,getQuoteSelectedItems().length);
+ }
+ return state.quoteDraft;
+}
+function quoteSuggestedQty(it){
+ const min=Number(it?.min)||0, st=Math.max(0,Number(it?.stock)||0);
+ if(st<=min)return Math.max(1,Math.ceil(min-st)||1);
+ return Math.max(1,Math.ceil(min)||1);
+}
+function quoteStockPool(){
+ const all=state.data?.stock||[];
+ const dep=state.quoteFilter?.depot||'TUMU';
+ if(dep==='MEKANIK'||dep==='ISG')return all.filter(x=>x.depot===dep);
+ return all;
+}
+function quoteMissingItems(pool){
+ return (pool||quoteStockPool())
+  .filter(x=>Number(x.stock)<=Number(x.min))
+  .sort((a,b)=>{
+   const az=Number(a.stock)<=0?0:1, bz=Number(b.stock)<=0?0:1;
+   if(az!==bz)return az-bz;
+   const da=(Number(a.min)||0)-(Number(a.stock)||0), db=(Number(b.min)||0)-(Number(b.stock)||0);
+   if(db!==da)return db-da;
+   return String(a.name||'').localeCompare(String(b.name||''),'tr');
+  });
+}
+function getQuoteSelectedItems(){
+ const stockMap=new Map((state.data?.stock||[]).map(x=>[x.id,x]));
+ const list=[];
+ Object.entries(state.quoteSelected||{}).forEach(([id,entry])=>{
+  if(!entry)return;
+  const live=stockMap.get(id);
+  list.push({
+   key:id,
+   isCustom:false,
+   itemId:id,
+   code:live?.code||entry.code||'',
+   name:live?.name||entry.name||'',
+   company:live?.company||entry.company||'',
+   unit:live?.unit||entry.unit||'AD',
+   stock:live!=null?Number(live.stock):entry.stock,
+   min:live!=null?Number(live.min):entry.min,
+   unitPrice:live!=null?Number(live.unitPrice)||0:Number(entry.unitPrice)||0,
+   machine:live?.machine||entry.machine||'',
+   qty:Math.max(0.01,Number(entry.qty)||1)
+  });
+ });
+ (state.quoteCustomItems||[]).forEach(c=>{
+  if(!c||(!c.name&&!c.code))return;
+  list.push({
+   key:c.key,
+   isCustom:true,
+   itemId:'',
+   code:c.code||'',
+   name:c.name||'',
+   company:c.company||'',
+   unit:c.unit||'AD',
+   stock:null,
+   min:null,
+   unitPrice:0,
+   machine:'',
+   qty:Math.max(0.01,Number(c.qty)||1)
+  });
+ });
+ return list;
+}
+function getFilteredQuotePickerItems(){
+ const f=state.quoteFilter||{mode:'missing',depot:'TUMU',company:'',query:''};
+ const pool=quoteStockPool();
+ let rows=f.mode==='missing'
+  ?quoteMissingItems(pool)
+  :(f.mode==='selected'
+   ?pool.filter(x=>!!state.quoteSelected?.[x.id])
+   :[...pool].sort((a,b)=>{
+    const al=Number(a.stock)<=Number(a.min)?0:1, bl=Number(b.stock)<=Number(b.min)?0:1;
+    if(al!==bl)return al-bl;
+    return String(a.name||'').localeCompare(String(b.name||''),'tr');
+   }));
+ if(f.company)rows=rows.filter(x=>norm(x.company||'')===norm(f.company));
+ const q=norm(f.query||'');
+ if(q){
+  rows=rows.filter(x=>norm(`${x.name||''} ${x.code||''} ${x.company||''} ${x.category||''} ${x.shelf||''} ${x.machine||''}`).includes(q));
+ }
+ return rows;
+}
+function syncQuoteDraftFromDom(){
+ const d=ensureQuoteDraft();
+ if($('#quoteNo'))d.quoteNo=$('#quoteNo').value.trim()||d.quoteNo;
+ if($('#quoteDeadline'))d.deadline=$('#quoteDeadline').value.trim();
+ if($('#quoteSupplier'))d.supplier=$('#quoteSupplier').value.trim();
+ if($('#quoteMailTo'))d.to=$('#quoteMailTo').value.trim();
+ if($('#quoteMailCc'))d.cc=$('#quoteMailCc').value.trim();
+ if($('#quoteMailSubj'))d.subject=$('#quoteMailSubj').value.trim();
+ if($('#quoteMailMsg'))d.message=$('#quoteMailMsg').value;
+ if($('#quoteNotes'))d.notes=$('#quoteNotes').value;
+ return d;
+}
+function refreshQuoteAutoSubject(){
+ const d=ensureQuoteDraft();
+ if(!d.subjectTouched){
+  d.subject=buildQuoteSubject(d,getQuoteSelectedItems().length);
+  const el=$('#quoteMailSubj');
+  if(el)el.value=d.subject;
+ }
+}
+function syncQuoteMailChipsUi(){
+ const toSet=parseMailAddresses($('#quoteMailTo')?.value??state.quoteDraft?.to??'').map(x=>x.toLowerCase());
+ const ccSet=parseMailAddresses($('#quoteMailCc')?.value??state.quoteDraft?.cc??'').map(x=>x.toLowerCase());
+ $$('[data-quote-sup-chip]').forEach(btn=>{
+  const em=String(btn.dataset.quoteSupEmail||'').toLowerCase();
+  const on=!!em&&toSet.includes(em);
+  btn.classList.toggle('active',on);
+ });
+ $$('[data-quote-int-to]').forEach(btn=>{
+  const em=String(btn.dataset.quoteIntTo||'').toLowerCase();
+  const on=!!em&&toSet.includes(em);
+  btn.classList.toggle('active',on);
+  const mark=btn.querySelector('i');
+  if(mark)mark.textContent=on?'✓':'+';
+ });
+ const intAllBtn=$('[data-action="quote-int-all-to"]');
+ if(intAllBtn){
+  const internals=getAllInternalContacts().map(c=>c.email.toLowerCase());
+  const allOn=internals.length&&internals.every(em=>toSet.includes(em));
+  intAllBtn.textContent=allOn?'Amirleri Çıkar':'Tüm Amirleri Seç';
+ }
+ $$('[data-quote-cc-chip]').forEach(btn=>{
+  const em=String(btn.dataset.quoteCcChip||'').toLowerCase();
+  const on=ccSet.includes(em);
+  btn.classList.toggle('active',on);
+  const mark=btn.querySelector('i');
+  if(mark)mark.textContent=on?'✓':'+';
+ });
+}
+function renderQuotePickerRowsHtml(){
+ const rows=getFilteredQuotePickerItems();
+ if(!rows.length){
+  const isMiss=(state.quoteFilter?.mode||'missing')==='missing';
+  return`<div class="empty" style="padding:26px 16px">${isMiss&&!state.quoteFilter?.query&&!state.quoteFilter?.company?'Şu an kritik / eksik ürün bulunmuyor. Üstten "Tüm Stoklar" sekmesine geçerek istediğiniz ürünü seçebilirsiniz.':'Arama veya filtreye uyan malzeme bulunamadı.'}</div>`;
+ }
+ return rows.slice(0,250).map(it=>{
+  const sel=state.quoteSelected?.[it.id];
+  const isLow=Number(it.stock)<=Number(it.min);
+  const qtyVal=sel?sel.qty:quoteSuggestedQty(it);
+  const deficit=Math.max(0,(Number(it.min)||0)-Math.max(0,Number(it.stock)||0));
+  return`<div class="quote-item-row ${sel?'selected':''}" data-quote-row="${esc(it.id)}">
+   <input type="checkbox" data-quote-toggle="${esc(it.id)}" ${sel?'checked':''} aria-label="${esc(it.name)}">
+   <div class="quote-item-main">
+    <b title="${esc(it.name)}">${esc(it.name)}</b>
+    <div class="quote-item-meta">
+     <span class="mono">${esc(it.code||'—')}</span>
+     ${it.company?`<span>· ${esc(it.company)}</span>`:''}
+     ${it.shelf?`<span>· Raf ${esc(it.shelf)}</span>`:''}
+     ${state.user?.role==='YONETICI'?`<span class="badge ${it.depot==='ISG'?'blue':'orange'}">${it.depot==='ISG'?'İSG':'MEK'}</span>`:''}
+     ${isLow?`<span class="badge red">Eksik${deficit>0?': '+num(deficit)+' '+esc(it.unit||'AD'):''}</span>`:''}
+    </div>
+   </div>
+   <div class="quote-item-right">
+    <div class="quote-stock-pill ${isLow?'low':''}">
+     <strong>${num(it.stock)} ${esc(it.unit||'AD')}</strong>
+     <span>Min ${num(it.min)}</span>
+    </div>
+    <div class="quote-qty-wrap" onclick="event.stopPropagation()">
+     <input class="quote-qty-in" type="number" min="0.01" step="any" value="${qtyVal}" data-quote-qty="${esc(it.id)}" title="Teklif istenecek miktar">
+     <span style="font-size:11.5px;color:var(--muted);min-width:24px">${esc(it.unit||'AD')}</span>
+    </div>
+   </div>
+  </div>`;
+ }).join('')+(rows.length>250?`<div class="empty" style="padding:10px;font-size:12px">İlk 250 kayıt gösteriliyor (${rows.length} sonuç). Arama yaparak daraltabilirsiniz.</div>`:'');
+}
+function renderQuoteSelectedPanelHtml(){
+ const items=getQuoteSelectedItems();
+ if(!items.length){
+  return`<div class="empty" style="padding:18px 12px;font-size:12.5px">Henüz malzeme seçilmedi. Soldan eksik ürünleri işaretleyin, "Tüm Eksikleri Seç" butonuna basın veya aşağıdan özel kalem ekleyin.</div>`;
+ }
+ return`<div class="quote-selected-list">${items.map(it=>`
+  <div class="quote-sel-card">
+   <div>
+    <b title="${esc(it.name)}">${esc(it.name)}</b>
+    <small>${it.code?`<span class="mono">${esc(it.code)}</span>`:''}${it.company?` · ${esc(it.company)}`:''}${it.isCustom?' · <em>Özel kalem</em>':''}</small>
+   </div>
+   <div class="quote-sel-ctrl">
+    <input type="number" min="0.01" step="any" value="${it.qty}" data-quote-sel-qty="${esc(it.key)}" data-quote-sel-custom="${it.isCustom?'1':'0'}" aria-label="Miktar">
+    <span style="font-size:11.5px;color:var(--muted);min-width:24px">${esc(it.unit||'AD')}</span>
+    <button type="button" class="quote-sel-del" data-quote-remove="${esc(it.key)}" data-quote-remove-custom="${it.isCustom?'1':'0'}" title="Listeden çıkar">×</button>
+   </div>
+  </div>
+ `).join('')}</div>`;
+}
+function updateQuoteDomCountsAndPanels(refreshPicker=true){
+ const pool=quoteStockPool();
+ const missingCount=quoteMissingItems(pool).length;
+ const selItems=getQuoteSelectedItems();
+ const selStockCount=Object.keys(state.quoteSelected||{}).length;
+ const kpiSel=$('#quoteKpiSelected');if(kpiSel)kpiSel.textContent=String(selItems.length);
+ const kpiMiss=$('#quoteKpiMissing');if(kpiMiss)kpiMiss.textContent=String(missingCount);
+ const badgeSel=$('#quoteSelCountBadge');if(badgeSel)badgeSel.textContent=`${selItems.length} kalem`;
+ const tabMiss=$('[data-quote-mode="missing"]');if(tabMiss)tabMiss.textContent=`Eksik Ürünler (${missingCount})`;
+ const tabAll=$('[data-quote-mode="all"]');if(tabAll)tabAll.textContent=`Tüm Stoklar (${pool.length})`;
+ const tabSel=$('[data-quote-mode="selected"]');if(tabSel)tabSel.textContent=`Seçilenler (${selStockCount})`;
+ if(refreshPicker){
+  const list=$('#quotePickerList');
+  if(list)list.innerHTML=renderQuotePickerRowsHtml();
+ }
+ const selWrap=$('#quoteSelectedWrap');
+ if(selWrap)selWrap.innerHTML=renderQuoteSelectedPanelHtml();
+ refreshQuoteAutoSubject();
+}
+function autoSuggestSupplierForItem(it){
+ if(!it||!it.company)return;
+ const d=syncQuoteDraftFromDom();
+ const contacts=getAllSupplierContacts();
+ const hit=contacts.find(c=>norm(c.company)===norm(it.company));
+ if(!d.supplier){
+  d.supplier=it.company;
+  if($('#quoteSupplier'))$('#quoteSupplier').value=d.supplier;
+ }
+ if(hit?.email&&!d.to){
+  d.to=hit.email;
+  if($('#quoteMailTo'))$('#quoteMailTo').value=d.to;
+  syncQuoteMailChipsUi();
+ }
+}
+function toggleQuoteItem(itemId,forceVal){
+ const it=(state.data?.stock||[]).find(x=>x.id===itemId);
+ if(!it)return;
+ if(!state.quoteSelected)state.quoteSelected={};
+ const exists=!!state.quoteSelected[itemId];
+ const next=typeof forceVal==='boolean'?forceVal:!exists;
+ const wasEmpty=getQuoteSelectedItems().length===0;
+ if(next){
+  const qtyInp=$(`[data-quote-qty="${CSS.escape(itemId)}"]`);
+  const qty=Math.max(0.01,Number(qtyInp?.value)||quoteSuggestedQty(it));
+  state.quoteSelected[itemId]={itemId:it.id,code:it.code||'',name:it.name||'',company:it.company||'',unit:it.unit||'AD',stock:Number(it.stock)||0,min:Number(it.min)||0,unitPrice:Number(it.unitPrice)||0,machine:it.machine||'',qty};
+  if(wasEmpty)autoSuggestSupplierForItem(it);
+ }else{
+  delete state.quoteSelected[itemId];
+ }
+ const row=$(`[data-quote-row="${CSS.escape(itemId)}"]`);
+ if(row){
+  row.classList.toggle('selected',next);
+  const cb=row.querySelector('[data-quote-toggle]');
+  if(cb)cb.checked=next;
+ }
+ updateQuoteDomCountsAndPanels(state.quoteFilter?.mode==='selected');
+}
+function selectAllMissingForQuote(){
+ state.quoteTab='create';
+ const missing=quoteMissingItems(quoteStockPool());
+ if(!missing.length)return toast('Eksik / kritik stok kalemi bulunamadı.');
+ if(!state.quoteSelected)state.quoteSelected={};
+ missing.forEach(it=>{
+  if(!state.quoteSelected[it.id]){
+   state.quoteSelected[it.id]={itemId:it.id,code:it.code||'',name:it.name||'',company:it.company||'',unit:it.unit||'AD',stock:Number(it.stock)||0,min:Number(it.min)||0,unitPrice:Number(it.unitPrice)||0,machine:it.machine||'',qty:quoteSuggestedQty(it)};
+  }
+ });
+ if(state.page==='quotes')renderQuotes();
+ toast(`${missing.length} eksik ürün teklif listesine eklendi.`);
+}
+function selectVisibleForQuote(){
+ const rows=getFilteredQuotePickerItems();
+ if(!rows.length)return toast('Seçilecek ürün bulunamadı.');
+ if(!state.quoteSelected)state.quoteSelected={};
+ rows.forEach(it=>{
+  const qtyInp=$(`[data-quote-qty="${CSS.escape(it.id)}"]`);
+  const qty=Math.max(0.01,Number(qtyInp?.value)||quoteSuggestedQty(it));
+  state.quoteSelected[it.id]={itemId:it.id,code:it.code||'',name:it.name||'',company:it.company||'',unit:it.unit||'AD',stock:Number(it.stock)||0,min:Number(it.min)||0,unitPrice:Number(it.unitPrice)||0,machine:it.machine||'',qty};
+ });
+ updateQuoteDomCountsAndPanels(true);
+ toast(`${rows.length} görünen ürün teklif listesine eklendi.`);
+}
+function clearQuoteSelection(){
+ state.quoteSelected={};
+ state.quoteCustomItems=[];
+ updateQuoteDomCountsAndPanels(true);
+ toast('Teklif malzeme seçimi temizlendi.');
+}
+function addCustomQuoteItem(){
+ const name=($('#quoteCustName')?.value||'').trim();
+ const code=($('#quoteCustCode')?.value||'').trim();
+ const qty=Math.max(0.01,Number($('#quoteCustQty')?.value)||1);
+ const unit=($('#quoteCustUnit')?.value||'AD').trim()||'AD';
+ if(!name)return toast('Özel kalem için malzeme adı girin.','error');
+ if(!Array.isArray(state.quoteCustomItems))state.quoteCustomItems=[];
+ state.quoteCustomItems.push({key:'cust_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name,code,qty,unit});
+ if($('#quoteCustName'))$('#quoteCustName').value='';
+ if($('#quoteCustCode'))$('#quoteCustCode').value='';
+ if($('#quoteCustQty'))$('#quoteCustQty').value='1';
+ updateQuoteDomCountsAndPanels(false);
+ $('#quoteCustName')?.focus();
+}
+function removeQuoteSelectedItem(key,isCustom){
+ if(isCustom){
+  state.quoteCustomItems=(state.quoteCustomItems||[]).filter(x=>x.key!==key);
+ }else if(state.quoteSelected){
+  delete state.quoteSelected[key];
+ }
+ updateQuoteDomCountsAndPanels(true);
+}
+function pickQuoteSupplierChip(company,email){
+ const d=syncQuoteDraftFromDom();
+ const supEl=$('#quoteSupplier');
+ const toEl=$('#quoteMailTo');
+ if(company&&supEl){supEl.value=company;d.supplier=company;}
+ if(email&&toEl){
+  const list=parseMailAddresses(toEl.value);
+  const low=email.toLowerCase();
+  const idx=list.findIndex(x=>x.toLowerCase()===low);
+  if(idx>=0)list.splice(idx,1);else list.push(email);
+  toEl.value=list.join(', ');
+  d.to=toEl.value;
+ }
+ refreshQuoteAutoSubject();
+ syncQuoteMailChipsUi();
+}
+function setQuoteRecipientType(nextType){
+ const d=syncQuoteDraftFromDom();
+ const prevType=d.recipientType||'supplier';
+ d.recipientType=['supplier','internal','both'].includes(nextType)?nextType:'supplier';
+ if(!d.subjectTouched)d.subject=buildQuoteSubject(d,getQuoteSelectedItems().length);
+ if(!d.messageTouched||d.message===defaultQuoteMessage(prevType))d.message=defaultQuoteMessage(d.recipientType);
+ if(!d.notesTouched||d.notes===defaultQuoteNotes(prevType))d.notes=defaultQuoteNotes(d.recipientType);
+ renderQuotes();
+}
+function toggleQuoteInternalToChip(email,name){
+ const d=syncQuoteDraftFromDom();
+ const toEl=$('#quoteMailTo');
+ if(!toEl)return;
+ const list=parseMailAddresses(toEl.value);
+ const low=String(email||'').toLowerCase();
+ const idx=list.findIndex(x=>x.toLowerCase()===low);
+ if(idx>=0)list.splice(idx,1);else list.push(email);
+ toEl.value=list.join(', ');
+ d.to=toEl.value;
+ if(d.recipientType==='internal'&&!d.supplier&&name&&$('#quoteSupplier')){
+  $('#quoteSupplier').value=name;
+  d.supplier=name;
+ }
+ refreshQuoteAutoSubject();
+ syncQuoteMailChipsUi();
+}
+function toggleAllInternalToQuote(){
+ const d=syncQuoteDraftFromDom();
+ const toEl=$('#quoteMailTo');
+ if(!toEl)return;
+ const internals=getAllInternalContacts().map(c=>c.email);
+ const list=parseMailAddresses(toEl.value);
+ const lower=list.map(x=>x.toLowerCase());
+ const allOn=internals.length&&internals.every(em=>lower.includes(em.toLowerCase()));
+ const next=allOn
+  ?list.filter(x=>!internals.some(p=>p.toLowerCase()===x.toLowerCase()))
+  :[...list,...internals.filter(p=>!lower.includes(p.toLowerCase()))];
+ toEl.value=next.join(', ');
+ d.to=toEl.value;
+ syncQuoteMailChipsUi();
+}
+function toggleQuoteCcChip(email){
+ const ccEl=$('#quoteMailCc');
+ if(!ccEl)return;
+ const list=parseMailAddresses(ccEl.value);
+ const low=email.toLowerCase();
+ const idx=list.findIndex(x=>x.toLowerCase()===low);
+ if(idx>=0)list.splice(idx,1);else list.push(email);
+ ccEl.value=list.join(', ');
+ if(state.quoteDraft)state.quoteDraft.cc=ccEl.value;
+ syncQuoteMailChipsUi();
+}
+function saveCurrentSupplierContact(){
+ const d=syncQuoteDraftFromDom();
+ const comp=String(d.supplier||'').trim();
+ const firstEmail=parseMailAddresses(d.to)[0]||'';
+ const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ if(d.recipientType==='internal'){
+  if(!emailRe.test(firstEmail))return toast('Amir rehberine kaydetmek için geçerli bir Alıcı E-posta adresi girin.','error');
+  const label=comp||firstEmail;
+  const list=loadSavedInternalContacts();
+  const idx=list.findIndex(x=>String(x.email||'').toLowerCase()===firstEmail.toLowerCase());
+  const rec={name:label,email:firstEmail};
+  if(idx>=0)list[idx]=rec;else list.unshift(rec);
+  saveSavedInternalContacts(list);
+  renderQuotes();
+  return toast(`${label} (${firstEmail}) şirket içi amir rehberine kaydedildi.`);
+ }
+ if(!comp)return toast('Önce Tedarikçi Firma adını yazın.','error');
+ if(!emailRe.test(firstEmail))return toast('Kaydetmek için geçerli bir Alıcı E-posta adresi girin.','error');
+ const list=loadSavedSupplierContacts();
+ const idx=list.findIndex(x=>norm(x.company)===norm(comp));
+ const rec={company:comp,email:firstEmail,contact:'',phone:''};
+ if(idx>=0)list[idx]=rec;else list.unshift(rec);
+ saveSavedSupplierContacts(list);
+ renderQuotes();
+ toast(`${comp} (${firstEmail}) tedarikçi rehberine kaydedildi.`);
+}
+function buildCurrentQuotePayload(){
+ const d=syncQuoteDraftFromDom();
+ const items=getQuoteSelectedItems();
+ return{
+  quoteNo:d.quoteNo||nextQuoteNo(),
+  requestDate:d.requestDate||formatTrDate(new Date()),
+  requestedBy:state.user?.name||'',
+  recipientType:d.recipientType||'supplier',
+  supplier:d.supplier||'',
+  deadline:d.deadline||'',
+  to:d.to||'',
+  cc:d.cc||'',
+  subject:d.subject||buildQuoteSubject(d,items.length),
+  message:d.message||'',
+  notes:d.notes||'',
+  items:items.map(it=>({itemId:it.itemId||'',code:it.code||'',name:it.name||'',company:it.company||'',qty:Number(it.qty)||1,unit:it.unit||'AD',unitPrice:Number(it.unitPrice)||0,machine:it.machine||''}))
+ };
+}
+function formatQuotePlainText(qObj){
+ if(!qObj)return'';
+ const items=qObj.items||[];
+ const isInt=qObj.recipientType==='internal';
+ const targetLbl=isInt?'İLGİLİ AMİR / BÖLÜM':(qObj.recipientType==='both'?'TEDARİKÇİ / AMİR':'TEDARİKÇİ FİRMA');
+ return[
+  qObj.message||defaultQuoteMessage(qObj.recipientType),
+  '',
+  `TEKLİF TALEP NO: ${qObj.quoteNo||''}`,
+  `TARİH: ${qObj.requestDate||formatTrDate(new Date())} | TALEP EDEN: ${qObj.requestedBy||state.user?.name||''}`,
+  qObj.supplier?`${targetLbl}: ${qObj.supplier}`:'',
+  qObj.deadline?`TEKLİF SON TARİHİ: ${qObj.deadline}`:'',
+  '---',
+  ...items.map((it,i)=>`${i+1}. ${it.name}${it.code?' ('+it.code+')':''} — ${fmtQty1(it.qty)} ${it.unit||'AD'}`),
+  '---',
+  qObj.notes?`NOTLAR: ${qObj.notes}`:''
+ ].filter(x=>x!==null&&x!==undefined&&x!=='').join('\n');
+}
+function printQuoteRequest(qObj){
+ const q=qObj||buildCurrentQuotePayload();
+ if(!(q.items||[]).length)return toast('PDF / yazdırma için en az bir malzeme seçin.','error');
+ const isInt=q.recipientType==='internal';
+ const titleMain=isInt?'TEKLİF / TEDARİK TALEBİ':'FİYAT TEKLİF TALEBİ';
+ const titleSub=isInt?'ŞİRKET İÇİ AMİR ONAY & TEKLİF LİSTESİ':'REQUEST FOR QUOTATION (RFQ)';
+ const targetLbl=isInt?'İlgili Amir / Bölüm':(q.recipientType==='both'?'Tedarikçi / Amir':'Tedarikçi Firma');
+ const footTxt=isInt
+  ?'Şirket içi teklif ve tedarik onayı amacıyla hazırlanmıştır. Eksik stok kalemleri ve talep miktarları yukarıda belirtilmiştir.'
+  :'Lütfen teklifinizde KDV hariç birim fiyat, para birimi, stok durumu, teslim süresi ve ödeme koşullarını belirtiniz.';
+ const rows=q.items.map((it,i)=>`<tr>
+  <td class="c">${i+1}</td>
+  <td class="mono">${esc(it.code||'—')}</td>
+  <td><b>${esc(it.name)}</b></td>
+  <td class="r b">${fmtQty1(it.qty)}</td>
+  <td class="c">${esc(it.unit||'AD')}</td>
+  <td></td>
+  <td></td>
+ </tr>`).join('');
+ const docHtml=`<!doctype html><meta charset="utf-8"><title>${esc(q.quoteNo||'Fiyat Teklif Talebi')}</title><style>@page{size:A4 portrait;margin:10mm 11mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;background:#fff;color:#0f172a;font-family:Arial,Helvetica,sans-serif;font-size:11px}.sheet{border:1.5px solid #0f172a;padding:14px 16px}.hdr{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:12px}.hdr-mid{text-align:center;flex:1}.hdr-mid h1{margin:0;font-size:18px;letter-spacing:.3px}.hdr-mid p{margin:3px 0 0;font-size:10.5px;color:#475569;font-weight:700}.hdr-no{text-align:right;font-family:monospace;font-size:12px;font-weight:800}.meta{width:100%;border-collapse:collapse;margin-bottom:12px}.meta td{border:1px solid #cbd5e1;padding:6px 8px;font-size:11px}.ml{width:18%;background:#f8fafc;color:#475569;font-weight:700}.itbl{width:100%;border-collapse:collapse;margin-bottom:12px}.itbl th{background:#0f172a;color:#fff;border:1px solid #0f172a;padding:7px 6px;font-size:10px;text-align:left}.itbl td{border:1px solid #cbd5e1;padding:7px 6px;font-size:11px;vertical-align:middle}.c{text-align:center}.r{text-align:right}.b{font-weight:700}.mono{font-family:monospace}.note{border:1px solid #cbd5e1;background:#f8fafc;padding:9px 10px;font-size:11px;line-height:1.45;margin-bottom:10px}.foot{font-size:10px;color:#475569;border-top:1px dashed #94a3b8;padding-top:8px;line-height:1.45}</style><div class="sheet"><div class="hdr"><div>${akgLogoSvg(34)}</div><div class="hdr-mid"><h1>${titleMain}</h1><p>${titleSub}</p></div><div class="hdr-no">${esc(q.quoteNo||'')}</div></div><table class="meta"><tr><td class="ml">Tarih</td><td><b>${esc(q.requestDate||formatTrDate(new Date()))}</b></td><td class="ml">Talep Eden</td><td><b>${esc(q.requestedBy||state.user?.name||'')}</b></td></tr><tr><td class="ml">${targetLbl}</td><td><b>${esc(q.supplier||'—')}</b></td><td class="ml">Teklif Son Tarihi</td><td><b>${esc(q.deadline||'En kısa sürede')}</b></td></tr></table><table class="itbl"><thead><tr><th class="c" style="width:30px">#</th><th style="width:18%">Parça Kodu</th><th>Malzeme Tanımı</th><th class="r" style="width:11%">Miktar</th><th class="c" style="width:9%">Birim</th><th class="c" style="width:15%">Birim Fiyat<br>(KDV Hariç)</th><th class="c" style="width:13%">Teslim Süresi</th></tr></thead><tbody>${rows}</tbody></table>${q.notes?`<div class="note"><b>Açıklama / Teklif Şartları:</b><br>${esc(q.notes).replace(/\n/g,'<br>')}</div>`:''}<div class="foot">${footTxt}</div></div>`;
+ let frame=$('#orderPrintFrame');
+ if(!frame){frame=document.createElement('iframe');frame.id='orderPrintFrame';frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';document.body.appendChild(frame);}
+ const doc=frame.contentDocument||frame.contentWindow.document;
+ doc.open();doc.write(docHtml);doc.close();
+ const runPrint=()=>{try{frame.contentWindow.focus();frame.contentWindow.print();}catch{toast('Yazdırma penceresi açılamadı.','error');}};
+ const logoImg=doc.querySelector('img');
+ if(logoImg&&!logoImg.complete){let done=false;const go=()=>{if(done)return;done=true;setTimeout(runPrint,60);};logoImg.onload=go;logoImg.onerror=go;setTimeout(go,500);}
+ else setTimeout(runPrint,120);
+}
+function copyQuoteSummary(qObj){
+ const q=qObj||buildCurrentQuotePayload();
+ if(!(q.items||[]).length)return toast('Kopyalamak için en az bir malzeme seçin.','error');
+ navigator.clipboard.writeText(formatQuotePlainText(q)).then(()=>toast('Teklif talebi metni panoya kopyalandı.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));
+}
+function exportQuoteCsv(qObj){
+ const q=qObj||buildCurrentQuotePayload();
+ if(!(q.items||[]).length)return toast('CSV için en az bir malzeme seçin.','error');
+ const cell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ const lines=[
+  ['Teklif Talep No','Tarih','Talep Eden','Tedarikçi Firma','Teklif Son Tarihi','Alıcı Mail'].map(cell).join(';'),
+  [q.quoteNo,q.requestDate,q.requestedBy,q.supplier,q.deadline,q.to].map(cell).join(';'),
+  '',
+  ['#','Parça Kodu','Malzeme Tanımı','Miktar','Birim','Birim Fiyat (KDV Hariç)','Teslim Süresi'].map(cell).join(';'),
+  ...q.items.map((it,i)=>[i+1,it.code,it.name,fmtQty1(it.qty),it.unit,'',''].map(cell).join(';'))
+ ];
+ const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=`${(q.quoteNo||'Teklif_Talebi').replace(/[^A-Za-z0-9_-]/g,'_')}.csv`;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function recordQuoteHistoryEntry(q,channel){
+ const hist=loadQuoteHistory();
+ hist.unshift({
+  id:'qh_'+Date.now(),
+  quoteNo:q.quoteNo,
+  requestDate:q.requestDate,
+  sentAt:new Date().toLocaleString('tr-TR'),
+  requestedBy:q.requestedBy||state.user?.name||'',
+  recipientType:q.recipientType||'supplier',
+  supplier:q.supplier||'',
+  deadline:q.deadline||'',
+  to:q.to||'',
+  cc:q.cc||'',
+  subject:q.subject||'',
+  message:q.message||'',
+  notes:q.notes||'',
+  channel:channel||'GAS PDF Mail',
+  items:q.items||[]
+ });
+ saveQuoteHistory(hist);
+}
+function openQuoteMailto(qObj){
+ const q=qObj||buildCurrentQuotePayload();
+ if(!(q.items||[]).length)return toast('Mail açmak için en az bir malzeme seçin.','error');
+ const toList=parseMailAddresses(q.to);
+ const ccList=parseMailAddresses(q.cc);
+ if(toList.length||ccList.length)saveQuoteEmailDefaults({to:toList.join(', '),cc:ccList.join(', ')});
+ const body=formatQuotePlainText(q);
+ const params=[];
+ if(ccList.length)params.push('cc='+encodeURIComponent(ccList.join(',')));
+ params.push('subject='+encodeURIComponent(q.subject||buildQuoteSubject(q,q.items.length)));
+ params.push('body='+encodeURIComponent(body));
+ const href=`mailto:${encodeURIComponent(toList.join(','))}?${params.join('&')}`;
+ const a=document.createElement('a');
+ a.href=href;
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ recordQuoteHistoryEntry(q,'Mail Uygulaması (mailto)');
+ toast('Varsayılan mail uygulamanız teklif taslağıyla açıldı.');
+}
+function convertQuoteToOrder(qObj){
+ const q=qObj||buildCurrentQuotePayload();
+ if(!(q.items||[]).length)return toast('Sipariş formuna aktarmak için en az bir malzeme seçin.','error');
+ const stockMap=new Map((state.data?.stock||[]).map(x=>[x.id,x]));
+ const seeds=q.items.map(it=>{
+  const live=it.itemId?stockMap.get(it.itemId):null;
+  return{
+   itemId:it.itemId||'',
+   name:it.name||'',
+   code:it.code||'',
+   supplier:q.supplier||live?.company||it.company||'',
+   qty:Math.max(1,Number(it.qty)||1),
+   unit:it.unit||live?.unit||'AD',
+   unitPrice:Number(live?.unitPrice||it.unitPrice)||0,
+   currency:'TL',
+   deliveryDate:formatTrDate(new Date())
+  };
+ });
+ const firstMac=(q.items.map(it=>it.machine||stockMap.get(it.itemId)?.machine||'').find(Boolean)||'').split('|')[0].trim();
+ openOrderEditor(null,seeds,firstMac);
+ toast(`${seeds.length} malzeme AKG Sipariş Formuna aktarıldı.`);
+}
+function loadQuoteFromHistory(histId){
+ const h=loadQuoteHistory().find(x=>x.id===histId);
+ if(!h)return;
+ state.quoteSelected={};
+ state.quoteCustomItems=[];
+ const stockMap=new Map((state.data?.stock||[]).map(x=>[x.id,x]));
+ (h.items||[]).forEach((it,i)=>{
+  if(it.itemId&&stockMap.has(it.itemId)){
+   const live=stockMap.get(it.itemId);
+   state.quoteSelected[it.itemId]={itemId:live.id,code:live.code,name:live.name,company:live.company||'',unit:live.unit||'AD',stock:Number(live.stock)||0,min:Number(live.min)||0,unitPrice:Number(live.unitPrice)||0,machine:live.machine||'',qty:Number(it.qty)||1};
+  }else{
+   state.quoteCustomItems.push({key:'cust_'+Date.now()+'_'+i,name:it.name||'',code:it.code||'',qty:Number(it.qty)||1,unit:it.unit||'AD'});
+  }
+ });
+ state.quoteDraft={
+  quoteNo:nextQuoteNo(),
+  requestDate:formatTrDate(new Date()),
+  deadline:defaultQuoteDeadline(),
+  recipientType:h.recipientType||'supplier',
+  supplier:h.supplier||'',
+  to:h.to||'',
+  cc:h.cc||'',
+  subject:buildQuoteSubject({quoteNo:nextQuoteNo(),recipientType:h.recipientType||'supplier',supplier:h.supplier||''},(h.items||[]).length),
+  subjectTouched:false,
+  messageTouched:!!h.message,
+  notesTouched:!!h.notes,
+  message:h.message||defaultQuoteMessage(h.recipientType||'supplier'),
+  notes:h.notes||defaultQuoteNotes(h.recipientType||'supplier')
+ };
+ state.quoteTab='create';
+ renderQuotes();
+ toast(`${h.quoteNo} kalemleri yeni teklif taslağına yüklendi.`);
+}
+async function submitQuoteEmail(){
+ const q=buildCurrentQuotePayload();
+ if(!(q.items||[]).length)return toast('Mail göndermek için önce teklif istenecek malzemeleri seçin.','error');
+ const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+ const toList=parseMailAddresses(q.to);
+ if(!toList.length){$('#quoteMailTo')?.focus();return toast('En az bir alıcı e-posta adresi girin veya yukarıdan tedarikçi / amir seçin.','error');}
+ const badTo=toList.find(x=>!emailRe.test(x));
+ if(badTo){$('#quoteMailTo')?.focus();return toast('Geçersiz alıcı e-posta adresi: '+badTo,'error');}
+ const ccList=parseMailAddresses(q.cc);
+ const badCc=ccList.find(x=>!emailRe.test(x));
+ if(badCc){$('#quoteMailCc')?.focus();return toast('Geçersiz CC e-posta adresi: '+badCc,'error');}
+ saveQuoteEmailDefaults({to:toList.join(', '),cc:ccList.join(', ')});
+ beginSave('Teklif PDF hazırlanıyor ve mail gönderiliyor...');
+ try{
+  const logoDataUrl=await akgLogoPngDataUrl();
+  const r=await api('quoteRequestEmail',{
+   quoteNo:q.quoteNo,
+   requestDate:q.requestDate,
+   requestedBy:q.requestedBy,
+   recipientType:q.recipientType||'supplier',
+   supplier:q.supplier,
+   deadline:q.deadline,
+   notes:q.notes,
+   items:q.items,
+   to:toList.join(','),
+   cc:ccList.join(','),
+   subject:q.subject,
+   message:q.message,
+   logoDataUrl
+  });
+  recordQuoteHistoryEntry({...q,to:toList.join(', '),cc:ccList.join(', ')},r?.demo?'Demo Simülasyon':'GAS PDF Mail');
+  if(state.quoteDraft){
+   state.quoteDraft.quoteNo=nextQuoteNo();
+   state.quoteDraft.subjectTouched=false;
+   state.quoteDraft.subject=buildQuoteSubject(state.quoteDraft,getQuoteSelectedItems().length);
+  }
+  endSave(true,'Teklif maili gönderildi ✓');
+  toast(r?.demo?`Demo modu: ${r.fileName} için teklif maili simüle edildi (gerçek mail için canlı GAS gerekir).`:`PDF ekli teklif maili gönderildi → ${toList.join(', ')} (${r?.fileName||'PDF'})`);
+  renderQuotes();
+ }catch(err){
+  endSave(false,err.message);
+  if(/V8\.9\.8-TEKLIF|quoteRequestEmail/i.test(String(err?.message||''))){
+   modal('Canlı Kod.gs Güncellemesi Gerekiyor',`
+    <div class="notice" style="margin-bottom:12px"><b>Bilgi:</b> Doğrudan PDF ekli teklif maili göndermek için <b>Bağlantı</b> sekmesinden <b>Kod.gs (${LATEST_GAS_VERSION})</b> sürümünü Apps Script’e yapıştırıp <b>Dağıt → Dağıtımları yönet → Yeni sürüm</b> yapmanız gerekir.</div>
+    <p style="font-size:13px;color:var(--muted);margin:0">İsterseniz şimdi güncelleme beklemeden bilgisayarınızdaki mail uygulamasını taslakla açabilir veya PDF çıktısı alabilirsiniz.</p>
+   `,`
+    <button type="button" class="btn ghost" data-close>Kapat</button>
+    <button type="button" class="btn ghost" data-action="quote-print">${ic('print','ic-sm')} PDF / Yazdır</button>
+    <button type="button" class="btn primary" data-action="quote-mailto">${ic('mail','ic-sm')} Mail Uygulamasında Aç</button>
+   `);
+  }else{
+   toast(err.message,'error');
+  }
+ }
+}
+function renderQuotes(){
+ const d=ensureQuoteDraft();
+ const pool=quoteStockPool();
+ const missingCount=quoteMissingItems(pool).length;
+ const selItems=getQuoteSelectedItems();
+ const selStockCount=Object.keys(state.quoteSelected||{}).length;
+ const contacts=getAllSupplierContacts();
+ const emailContacts=contacts.filter(c=>c.email);
+ const internalContacts=getAllInternalContacts();
+ const hist=loadQuoteHistory();
+ const tab=state.quoteTab||'create';
+ const rType=d.recipientType||'supplier';
+ const companies=[...new Set((state.data?.stock||[]).map(x=>String(x.company||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+ const gasNeedsUpdate=state.mode!=='demo'&&!hasGasAtLeast(state.data?.apiVersion,'V8.9.8-TEKLIF');
+ const toListLow=parseMailAddresses(d.to).map(x=>x.toLowerCase());
+ const ccListLow=parseMailAddresses(d.cc).map(x=>x.toLowerCase());
+ const allIntOn=internalContacts.length&&internalContacts.every(c=>toListLow.includes(c.email.toLowerCase()));
+
+ $('#pageActions').innerHTML=pageActionHtml('quotes');
+ const subTabs=`<div class="segmented" style="margin-bottom:14px">
+  <button type="button" class="${tab==='create'?'active':''}" data-quote-tab="create">Teklif Talebi Oluştur</button>
+  <button type="button" class="${tab==='history'?'active':''}" data-quote-tab="history">Gönderilen Teklifler (${hist.length})</button>
+ </div>`;
+
+ if(tab==='history'){
+  $('#content').innerHTML=`${subTabs}
+   <article class="panel">
+    <div class="panel-head">
+     <div><h2>Gönderilen Teklif Talepleri</h2><p>Bu cihazdan tedarikçilere veya şirket içi amirlere gönderilen teklif talepleri</p></div>
+     <button type="button" class="btn primary sm" data-quote-tab="create">${ic('plus','ic-sm')} Yeni Teklif Talebi</button>
+    </div>
+    <div class="panel-body">
+     ${hist.length?`<div class="quote-hist-list">${hist.map(h=>{
+      const tBadge=h.recipientType==='internal'?'<span class="badge orange" style="margin-left:6px">Şirket İçi Amir</span>':(h.recipientType==='both'?'<span class="badge green" style="margin-left:6px">Tedarikçi + Amir</span>':'<span class="badge blue" style="margin-left:6px">Tedarikçi</span>');
+      return`
+      <div class="quote-hist-card">
+       <div>
+        <b>${esc(h.quoteNo)} · ${esc(h.supplier||(h.recipientType==='internal'?'Şirket İçi Amir':'Genel Tedarikçi'))}${tBadge}<span class="badge blue" style="margin-left:6px">${(h.items||[]).length} kalem</span></b>
+        <small>${esc(h.sentAt||h.requestDate||'')} · Alıcı: <span class="mono">${esc(h.to||'—')}</span>${h.cc?` · CC: <span class="mono">${esc(h.cc)}</span>`:''} · ${esc(h.channel||'')}</small>
+        <small style="margin-top:4px">${(h.items||[]).slice(0,4).map(it=>`${esc(it.name)} (${fmtQty1(it.qty)} ${esc(it.unit||'AD')})`).join(', ')}${(h.items||[]).length>4?` +${(h.items||[]).length-4} kalem`:''}</small>
+       </div>`;
+     }).map((headHtml,idx)=>{const h=hist[idx];return headHtml+`
+       <div class="button-row" style="gap:6px">
+        <button type="button" class="btn ghost sm" data-quote-hist-load="${esc(h.id)}">Tekrar Yükle</button>
+        <button type="button" class="btn ghost sm" data-quote-hist-print="${esc(h.id)}">${ic('print','ic-sm')} PDF</button>
+        <button type="button" class="btn ghost sm" data-quote-hist-order="${esc(h.id)}">Siparişe Aktar</button>
+        <button type="button" class="btn danger sm" data-quote-hist-del="${esc(h.id)}">Sil</button>
+       </div>
+      </div>`;}).join('')}</div>`:'<div class="empty">Henüz gönderilmiş teklif talebi kaydı yok.</div>'}
+    </div>
+   </article>`;
+  return;
+ }
+
+ const f=state.quoteFilter||{mode:'missing',depot:'TUMU',company:'',query:''};
+ $('#content').innerHTML=`${subTabs}
+  <section class="quote-kpis">
+   <article class="kpi"><div class="kpi-top"><span>Eksik / Kritik Ürün</span><i class="icon-pill red">${ic('alert','ic-sm')}</i></div><strong id="quoteKpiMissing">${missingCount}</strong><small>Minimum stok seviyesinde veya altında</small></article>
+   <article class="kpi"><div class="kpi-top"><span>Teklife Seçilen</span><i class="icon-pill orange">${ic('checkCircle','ic-sm')}</i></div><strong id="quoteKpiSelected">${selItems.length}</strong><small>Mail ve PDF’e eklenecek kalem sayısı</small></article>
+   <article class="kpi"><div class="kpi-top"><span>Kayıtlı Tedarikçi Maili</span><i class="icon-pill blue">${ic('mail','ic-sm')}</i></div><strong>${emailContacts.length}</strong><small>VERİ tablosu ve yerel rehberden</small></article>
+  </section>
+  ${gasNeedsUpdate?`<div class="notice" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>Not:</b> Doğrudan PDF ekli teklif maili ve <code>VERİ</code> sayfasından otomatik tedarikçi mailleri için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (${LATEST_GAS_VERSION})</b> sürümünü Apps Script’e dağıtın. Bu arada <b>Mail Uygulaması (mailto)</b> ve <b>PDF / Yazdır</b> anında çalışır.</div><button type="button" class="btn ghost sm" data-page="connection">Bağlantı / Kod.gs</button></div>`:''}
+  <section class="quote-layout">
+   <article class="panel">
+    <div class="quote-toolbar">
+     <div class="segmented">
+      <button type="button" class="${f.mode==='missing'?'active':''}" data-quote-mode="missing">Eksik Ürünler (${missingCount})</button>
+      <button type="button" class="${f.mode==='all'?'active':''}" data-quote-mode="all">Tüm Stoklar (${pool.length})</button>
+      <button type="button" class="${f.mode==='selected'?'active':''}" data-quote-mode="selected">Seçilenler (${selStockCount})</button>
+     </div>
+     <div class="button-row" style="gap:6px">
+      <button type="button" class="btn ghost sm" data-action="quote-select-visible">Görünenleri Seç</button>
+      <button type="button" class="btn ghost sm" data-action="quote-clear-selection">Temizle</button>
+     </div>
+    </div>
+    <div class="quote-filters">
+     <div class="search">${ic('search','ic-sm')}<input id="quoteSearch" type="search" value="${esc(f.query||'')}" placeholder="Malzeme adı, parça kodu, firma veya raf ara..."></div>
+     <select id="quoteCompanyFilter" aria-label="Firma filtresi">
+      <option value="">Tüm Firmalar</option>
+      ${companies.map(c=>`<option value="${esc(c)}" ${norm(f.company||'')===norm(c)?'selected':''}>${esc(c)}</option>`).join('')}
+     </select>
+     ${state.user?.role==='YONETICI'?`<select id="quoteDepotFilter" aria-label="Depo filtresi">
+      <option value="TUMU" ${f.depot==='TUMU'?'selected':''}>Tüm Depolar</option>
+      <option value="MEKANIK" ${f.depot==='MEKANIK'?'selected':''}>Mekanik Depo</option>
+      <option value="ISG" ${f.depot==='ISG'?'selected':''}>İSG Deposu</option>
+     </select>`:''}
+    </div>
+    <div id="quotePickerList" class="quote-list">${renderQuotePickerRowsHtml()}</div>
+   </article>
+
+   <div class="quote-sticky">
+    <article class="panel">
+     <div class="panel-head">
+      <div><h2>Seçilen Malzemeler</h2><p>Miktarı düzenleyebilir veya stok dışı özel kalem ekleyebilirsiniz</p></div>
+      <span id="quoteSelCountBadge" class="badge orange">${selItems.length} kalem</span>
+     </div>
+     <div class="panel-body">
+      <div id="quoteSelectedWrap">${renderQuoteSelectedPanelHtml()}</div>
+      <div class="quote-custom-add">
+       <input id="quoteCustName" type="text" placeholder="Özel malzeme adı ekle...">
+       <input id="quoteCustCode" type="text" placeholder="Kod (ops.)">
+       <input id="quoteCustQty" type="number" min="0.01" step="any" value="1" placeholder="Adet">
+       <div style="display:flex;gap:4px">
+        <input id="quoteCustUnit" type="text" value="AD" style="width:48px;text-align:center" placeholder="Birim">
+        <button type="button" class="btn ghost sm" data-action="quote-add-custom" title="Özel kalem ekle">+ Ekle</button>
+       </div>
+      </div>
+     </div>
+    </article>
+
+    <article class="panel">
+     <div class="panel-head">
+      <div><h2>Teklif Talebi & Mail Gönder</h2><p>Tedarikçiye, şirket içi amirinize veya her ikisine PDF ekli teklif maili atın</p></div>
+     </div>
+     <div class="panel-body quote-mail-box">
+      <div class="segmented" style="width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))">
+       <button type="button" class="${rType==='supplier'?'active':''}" data-quote-rtype="supplier">Tedarikçiye</button>
+       <button type="button" class="${rType==='internal'?'active':''}" data-quote-rtype="internal">Şirket İçi Amire</button>
+       <button type="button" class="${rType==='both'?'active':''}" data-quote-rtype="both">Tedarikçi + Amir</button>
+      </div>
+      <div class="form-grid" style="gap:10px">
+       ${field('Teklif Talep No',`<input id="quoteNo" type="text" value="${esc(d.quoteNo)}">`)}
+       ${field('Teklif Son Tarihi',`<input id="quoteDeadline" type="text" value="${esc(d.deadline)}" placeholder="GG.AA.YYYY">`)}
+       <div class="form-span-2">
+        <label class="field">
+         <span>${rType==='internal'?'İlgili Amir / Bölüm (Opsiyonel)':(rType==='both'?'Tedarikçi Firma / Amir':'Tedarikçi Firma')}</span>
+         <div style="display:flex;gap:6px">
+          <input id="quoteSupplier" list="quoteSupplierList" type="text" value="${esc(d.supplier)}" placeholder="${rType==='internal'?'Örn: Fuat Çetin / Bakım Amirliği':'Firma seçin veya yazın'}" style="flex:1">
+          <button type="button" class="btn ghost sm" data-action="quote-save-supplier-mail" title="${rType==='internal'?'Girilen amir adını ve ilk mail adresini amir rehberine kaydet':'Firma ve ilk mail adresini tedarikçi rehberine kaydet'}">${rType==='internal'?'Amir Kaydet':'Rehbere Kaydet'}</button>
+         </div>
+         <datalist id="quoteSupplierList">${(rType==='internal'?internalContacts.map(c=>`<option value="${esc(c.name)}"></option>`):contacts.map(c=>`<option value="${esc(c.company)}"></option>`)).join('')}</datalist>
+        </label>
+        ${rType!=='internal'&&emailContacts.length?`<div class="mail-preset-head" style="margin-top:8px"><span>Tedarikçi Mailleri (Kime ekle)</span></div><div class="quote-sup-chips">${emailContacts.slice(0,18).map(c=>{
+         const on=toListLow.includes(c.email.toLowerCase());
+         const tip=[c.contact,c.phone].filter(Boolean).join(' · ');
+         return`<button type="button" class="quote-sup-chip ${on?'active':''}" data-quote-sup-chip="${esc(c.company)}" data-quote-sup-email="${esc(c.email)}" title="${esc(tip||c.email)}"><span>${esc(c.company)}</span><small>${esc(c.email)}</small></button>`;
+        }).join('')}</div>`:''}
+       </div>
+       <div class="form-span-2">
+        <div class="mail-preset-head">
+         <span>Şirket İçi Amir / Yönetici (Doğrudan <b>Kime</b> ekle)</span>
+         <button type="button" data-action="quote-int-all-to">${allIntOn?'Amirleri Çıkar':'Tüm Amirleri Seç'}</button>
+        </div>
+        <div class="mail-presets">${internalContacts.map(c=>{
+         const on=toListLow.includes(c.email.toLowerCase());
+         return`<button type="button" class="mail-chip ${on?'active':''}" data-quote-int-to="${esc(c.email)}" data-quote-int-name="${esc(c.name)}" title="${esc(c.name)}"><i style="font-style:normal">${on?'✓':'+'}</i><span>${esc(c.name!==c.email?`${c.name} · ${c.email}`:c.email)}</span></button>`;
+        }).join('')}</div>
+        ${field(rType==='internal'?'Alıcı E-posta (Amir / Kime) *':'Alıcı E-posta (Tedarikçi veya Amir / Kime) *',`<input id="quoteMailTo" type="text" value="${esc(d.to)}" placeholder="${rType==='internal'?'fuat.cetin@akg-turkey.com, aykut.oz@akg-turkey.com':'satis@tedarikci.com, fuat.cetin@akg-turkey.com'}">`,'Yukarıdan tedarikçi veya şirket içi amir seçebilir, virgül (,) ile birden fazla alıcı ekleyebilirsiniz.')}
+       </div>
+       <div class="form-span-2">
+        <div class="mail-preset-head"><span>Bilgi / CC (İsteğe bağlı kopya gönder)</span></div>
+        <div class="mail-presets">${internalContacts.map(c=>{
+         const on=ccListLow.includes(c.email.toLowerCase());
+         return`<button type="button" class="mail-chip ${on?'active':''}" data-quote-cc-chip="${esc(c.email)}"><i style="font-style:normal">${on?'✓':'+'}</i><span>${esc(c.email)}</span></button>`;
+        }).join('')}</div>
+        ${field('Bilgi / CC (Opsiyonel)',`<input id="quoteMailCc" type="text" value="${esc(d.cc)}" placeholder="fuat.cetin@akg-turkey.com">`)}
+       </div>
+       <div class="form-span-2">${field('Mail Konusu *',`<input id="quoteMailSubj" type="text" value="${esc(d.subject)}">`)}</div>
+       <div class="form-span-2">${field('Mail Mesajı',`<textarea id="quoteMailMsg" rows="3" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit">${esc(d.message)}</textarea>`)}</div>
+       <div class="form-span-2">${field('PDF Teklif Şartları / Not',`<textarea id="quoteNotes" rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit">${esc(d.notes)}</textarea>`)}</div>
+      </div>
+      <div class="quote-mail-actions">
+       <button type="button" class="btn primary" data-action="quote-send-email">${ic('mail','ic-sm')} PDF Ekli Teklif Maili Gönder</button>
+       <button type="button" class="btn ghost sm" data-action="quote-mailto">${ic('mail','ic-sm')} Mail Uygulaması</button>
+       <button type="button" class="btn ghost sm" data-action="quote-print">${ic('print','ic-sm')} PDF / Yazdır</button>
+       <button type="button" class="btn ghost sm" data-action="quote-copy">Metin Kopyala</button>
+       <button type="button" class="btn ghost sm" data-action="quote-csv">CSV</button>
+       <button type="button" class="btn ghost sm" data-action="quote-to-order">${ic('fileText','ic-sm')} Siparişe Aktar</button>
+      </div>
+     </div>
+    </article>
+   </div>
+  </section>`;
+}
 let activePpeEmailCtx=null;
 function loadPpeEmailDefaults(){
  try{
@@ -9142,6 +10327,18 @@ async function login(e){
   if(a==='order-email-preview')return printPurchaseOrder(activeEmailOrder);
   if(a==='order-email-send')return submitOrderEmail();
   if(a==='order-email-all')return toggleAllMailPresets();
+  if(a==='quote-select-missing')return selectAllMissingForQuote();
+  if(a==='quote-select-visible')return selectVisibleForQuote();
+  if(a==='quote-clear-selection')return clearQuoteSelection();
+  if(a==='quote-add-custom')return addCustomQuoteItem();
+  if(a==='quote-save-supplier-mail')return saveCurrentSupplierContact();
+  if(a==='quote-int-all-to')return toggleAllInternalToQuote();
+  if(a==='quote-send-email')return submitQuoteEmail();
+  if(a==='quote-mailto'){closeModal();return openQuoteMailto();}
+  if(a==='quote-print'){closeModal();return printQuoteRequest();}
+  if(a==='quote-copy')return copyQuoteSummary();
+  if(a==='quote-csv')return exportQuoteCsv();
+  if(a==='quote-to-order')return convertQuoteToOrder();
   if(a==='ppe-email-preview'){
    if(!activePpeEmailCtx)return;
    if(activePpeEmailCtx.kind==='form')return printPpeDocument(activePpeEmailCtx.formNo);
@@ -9202,6 +10399,18 @@ async function login(e){
   if(e.target.closest('[data-opcab-draft-add-custom]'))return addOpCabDraftCustomItem();
   const opcabRem=e.target.closest('[data-opcab-draft-remove]');if(opcabRem)return removeOpCabDraftItem(opcabRem.dataset.opcabDraftRemove);
   const mailPreset=e.target.closest('[data-mail-preset]');if(mailPreset)return toggleMailPreset(mailPreset.dataset.mailPreset);
+  const qTab=e.target.closest('[data-quote-tab]');if(qTab){syncQuoteDraftFromDom();state.quoteTab=qTab.dataset.quoteTab;return renderQuotes();}
+  const qMode=e.target.closest('[data-quote-mode]');if(qMode){state.quoteFilter.mode=qMode.dataset.quoteMode;$$('[data-quote-mode]').forEach(b=>b.classList.toggle('active',b===qMode));return updateQuoteDomCountsAndPanels(true);}
+  const qRow=e.target.closest('[data-quote-row]');if(qRow&&!e.target.closest('input,button')){return toggleQuoteItem(qRow.dataset.quoteRow);}
+  const qRem=e.target.closest('[data-quote-remove]');if(qRem){return removeQuoteSelectedItem(qRem.dataset.quoteRemove,qRem.dataset.quoteRemoveCustom==='1');}
+  const qSup=e.target.closest('[data-quote-sup-chip]');if(qSup){return pickQuoteSupplierChip(qSup.dataset.quoteSupChip,qSup.dataset.quoteSupEmail);}
+  const qRtype=e.target.closest('[data-quote-rtype]');if(qRtype){return setQuoteRecipientType(qRtype.dataset.quoteRtype);}
+  const qIntTo=e.target.closest('[data-quote-int-to]');if(qIntTo){return toggleQuoteInternalToChip(qIntTo.dataset.quoteIntTo,qIntTo.dataset.quoteIntName);}
+  const qCc=e.target.closest('[data-quote-cc-chip]');if(qCc){return toggleQuoteCcChip(qCc.dataset.quoteCcChip);}
+  const qHistLoad=e.target.closest('[data-quote-hist-load]');if(qHistLoad){return loadQuoteFromHistory(qHistLoad.dataset.quoteHistLoad);}
+  const qHistPrint=e.target.closest('[data-quote-hist-print]');if(qHistPrint){const h=loadQuoteHistory().find(x=>x.id===qHistPrint.dataset.quoteHistPrint);if(h)return printQuoteRequest(h);}
+  const qHistOrder=e.target.closest('[data-quote-hist-order]');if(qHistOrder){const h=loadQuoteHistory().find(x=>x.id===qHistOrder.dataset.quoteHistOrder);if(h)return convertQuoteToOrder(h);}
+  const qHistDel=e.target.closest('[data-quote-hist-del]');if(qHistDel){saveQuoteHistory(loadQuoteHistory().filter(x=>x.id!==qHistDel.dataset.quoteHistDel));renderQuotes();return toast('Teklif kaydı silindi.');}
   const sqRetry=e.target.closest('[data-sync-retry]');if(sqRetry)return retrySyncJob(sqRetry.dataset.syncRetry);
   const sqDismiss=e.target.closest('[data-sync-dismiss]');if(sqDismiss)return dismissSyncJob(sqDismiss.dataset.syncDismiss);
   const ordSt=e.target.closest('[data-order-status]');if(ordSt){state.orderFilter.status=ordSt.dataset.orderStatus;return renderOrders();}
@@ -9271,7 +10480,7 @@ async function login(e){
  }
  const ai=e.target.closest('[data-analysis-item]');if(ai)return analysisDetail(ai.dataset.analysisItem);const cg=e.target.closest('[data-cost-group]');if(cg){state.costFilter.group=cg.dataset.costGroup;return renderCosts();}const ck=e.target.closest('[data-cost-key]');if(ck)return costDetailModal(ck.dataset.costKind,ck.dataset.costKey);const q=e.target.closest('[data-qty]');if(q){const i=$('[name=qty]');i.value=Math.max(.01,Number(i.value)+Number(q.dataset.qty));}
 }
-async function changeHandler(e){if(e.target.id==='delRecKomple'||e.target.name==='delRecPeriod'){return syncRecipeDeleteModal(e.target);}if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabModalScope'){return openOpCabinetMinModal(e.target.value||'');}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';const ccEl=$('#poCostCenter');if(cc){state.orderDraft.costCenter=cc;if(ccEl){if(ccEl.tagName==='SELECT'&&![...ccEl.options].some(o=>o.value===cc)){const opt=document.createElement('option');opt.value=cc;opt.textContent=cc;ccEl.appendChild(opt);}ccEl.value=cc;}}else if(!dep){state.orderDraft.costCenter='';if(ccEl)ccEl.value='';}return;}if(e.target.id==='poCostCenter'&&state.orderDraft){state.orderDraft.costCenter=e.target.value.trim();return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){if(e.target.checked)state.lastLabelItemId=e.target.value;return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const op=$('#modalRoot')?.dataset.ppeUsageOp;if(op)ppeOperatorReportModal(op,e.target.value==='now'?'sign':'later',true);return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.name==='editUsageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="editUsageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="editUsageOption"][value="Tekli Makine"]').checked=false;return syncEditItemForm();}if(e.target.name==='editMachineOption'){if(selectedEditUsage().includes('Tekli Makine')&&e.target.checked)$$('#editItemForm [name="editMachineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncEditItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;state.stockShowAll=false;$$('[data-filter-depot]').forEach(b=>b.classList.toggle('active',b.dataset.filterDepot===state.stockFilter.depot));return renderStockRowsOnly();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
+async function changeHandler(e){if(e.target.matches('[data-quote-toggle]')){return toggleQuoteItem(e.target.dataset.quoteToggle,e.target.checked);}if(e.target.id==='quoteCompanyFilter'){state.quoteFilter.company=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='quoteDepotFilter'){state.quoteFilter.depot=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='delRecKomple'||e.target.name==='delRecPeriod'){return syncRecipeDeleteModal(e.target);}if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabModalScope'){return openOpCabinetMinModal(e.target.value||'');}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';const ccEl=$('#poCostCenter');if(cc){state.orderDraft.costCenter=cc;if(ccEl){if(ccEl.tagName==='SELECT'&&![...ccEl.options].some(o=>o.value===cc)){const opt=document.createElement('option');opt.value=cc;opt.textContent=cc;ccEl.appendChild(opt);}ccEl.value=cc;}}else if(!dep){state.orderDraft.costCenter='';if(ccEl)ccEl.value='';}return;}if(e.target.id==='poCostCenter'&&state.orderDraft){state.orderDraft.costCenter=e.target.value.trim();return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){if(e.target.checked)state.lastLabelItemId=e.target.value;return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const op=$('#modalRoot')?.dataset.ppeUsageOp;if(op)ppeOperatorReportModal(op,e.target.value==='now'?'sign':'later',true);return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.name==='editUsageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="editUsageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="editUsageOption"][value="Tekli Makine"]').checked=false;return syncEditItemForm();}if(e.target.name==='editMachineOption'){if(selectedEditUsage().includes('Tekli Makine')&&e.target.checked)$$('#editItemForm [name="editMachineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncEditItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;state.stockShowAll=false;$$('[data-filter-depot]').forEach(b=>b.classList.toggle('active',b.dataset.filterDepot===state.stockFilter.depot));return renderStockRowsOnly();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
 async function clickStockOp(e){
  const b=e.target.closest('[data-stock-op]');if(!b)return;
  const form=$('#stockOpForm');if(form&&!form.reportValidity())return;
@@ -9312,10 +10521,10 @@ async function clickStockOp(e){
  });
 }
 function keepInputFocus(id,fn){const el=$('#'+id),pos=el?.selectionStart;fn();const next=$('#'+id);if(next){next.focus();if(typeof pos==='number')next.setSelectionRange(pos,pos);}}
-function inputHandler(e){if(e.target.id==='opcabAddSearch'){const box=$('#opcabAddSuggest');if(box)box.innerHTML=renderOpCabAddSuggest(e.target.value);return;}if(e.target.matches('[data-opcab-draft-min]')){const i=Number(e.target.dataset.opcabDraftMin);if(opcabDraftItems[i])opcabDraftItems[i].min=Math.max(0,Number(e.target.value)||0);return;}if(e.target.id==='opcabSearch'){state.opCabinetFilter.query=e.target.value;clearTimeout(inputHandler.oct);inputHandler.oct=setTimeout(()=>keepInputFocus('opcabSearch',renderOpCabinet),90);return;}if(e.target.matches('[data-opcab-tr-qty]')){return updateOpCabTransferSummary();}if(e.target.id==='cabModalSearch'){const box=$('#cabModalList');if(box)box.innerHTML=renderCabinetModalRows(getMyCabinetItemsUi(),e.target.value);return;}if(e.target.id==='ordMailTo'){syncMailPresetChips();return;}if(e.target.id==='poDetails'){if(state.orderDraft)state.orderDraft.details=e.target.value;updateOrderDetailsCounterUi();return;}if(e.target.id==='poPickSearch'){const rIdx=Number($('#modalRoot')?.dataset.poPickRow||0);const box=$('#poPickList');if(box)box.innerHTML=renderOrderPickerRows(state.data?.stock||[],rIdx,e.target.value);return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['name','code'].includes(f)&&String(e.target.value||'').trim()&&!String(state.orderDraft.items[idx].deliveryDate||'').trim()){const autoDate=state.orderDraft.requestDate||formatTrDate(new Date());state.orderDraft.items[idx].deliveryDate=autoDate;const dtInp=$(`[data-po-field="deliveryDate"][data-idx="${idx}"]`);if(dtInp&&!dtInp.value.trim())dtInp.value=autoDate;}if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poRequestedBy'&&$('#poSigRequirer')){$('#poSigRequirer').value=e.target.value;return;}if(e.target.id==='orderSearch'){state.orderFilter.query=e.target.value;clearTimeout(inputHandler.ot);inputHandler.ot=setTimeout(()=>keepInputFocus('orderSearch',renderOrders),90);return;}if(e.target.id==='lblWidth'||e.target.id==='lblHeight'||e.target.id==='lblCopies'){const w=Number($('#lblWidth')?.value),h=Number($('#lblHeight')?.value),copies=Number($('#lblCopies')?.value);if(w>=25&&h>=15){saveLabelCfg({...state.labelCfg,w,h,copies:copies>=1?copies:state.labelCfg.copies});updateLabelPreview();}return;}if(e.target.id==='lblFontRange'){const fs={...state.labelCfg.fieldStyles,name:{...(state.labelCfg.fieldStyles?.name||{}),pt:0}};saveLabelCfg({...state.labelCfg,fontPt:Number(e.target.value),fieldStyles:fs});updateLabelPreview();return;}if(e.target.id==='lblCustomText'){saveLabelCfg({...state.labelCfg,customText:e.target.value});updateLabelPreview();return;}if(e.target.id==='itemInitial'||e.target.id==='itemUnitPrice')updateRegistrationTotal();if(e.target.id==='itemMachineSearch')filterRegistrationMachines(e.target.value);if(e.target.id==='editItemMachineSearch')filterEditMachines(e.target.value);if(e.target.id==='stockSearch'){state.stockFilter.query=e.target.value;state.stockShowAll=false;clearTimeout(inputHandler.t);inputHandler.t=setTimeout(renderStockRowsOnly,45);}if(e.target.id==='movSearch'){state.movQuery=e.target.value;clearTimeout(inputHandler.mt);inputHandler.mt=setTimeout(renderMovementsRowsOnly,45);}if(e.target.id==='ppeSearch'){state.ppeFilter.query=e.target.value;clearTimeout(inputHandler.pt);inputHandler.pt=setTimeout(()=>keepInputFocus('ppeSearch',renderPpe),90);}if(e.target.id==='ppeUsageSearch'){state.ppeUsageQuery=e.target.value;clearTimeout(inputHandler.put);inputHandler.put=setTimeout(()=>keepInputFocus('ppeUsageSearch',renderPpe),90);}if(e.target.id==='costSearch'){state.costFilter.query=e.target.value;clearTimeout(inputHandler.ct);inputHandler.ct=setTimeout(()=>keepInputFocus('costSearch',renderCosts),90);}}
+function inputHandler(e){if(e.target.id==='quoteSearch'){state.quoteFilter.query=e.target.value;clearTimeout(inputHandler.qt);inputHandler.qt=setTimeout(()=>{const list=$('#quotePickerList');if(list)list.innerHTML=renderQuotePickerRowsHtml();},50);return;}if(e.target.matches('[data-quote-qty]')){const id=e.target.dataset.quoteQty;const val=Math.max(0.01,Number(e.target.value)||1);if(state.quoteSelected?.[id]){state.quoteSelected[id].qty=val;const selInp=$(`[data-quote-sel-qty="${CSS.escape(id)}"][data-quote-sel-custom="0"]`);if(selInp)selInp.value=String(val);}return;}if(e.target.matches('[data-quote-sel-qty]')){const key=e.target.dataset.quoteSelQty,isCust=e.target.dataset.quoteSelCustom==='1',val=Math.max(0.01,Number(e.target.value)||1);if(isCust){const row=(state.quoteCustomItems||[]).find(x=>x.key===key);if(row)row.qty=val;}else if(state.quoteSelected?.[key]){state.quoteSelected[key].qty=val;const pInp=$(`[data-quote-qty="${CSS.escape(key)}"]`);if(pInp)pInp.value=String(val);}return;}if(['quoteNo','quoteDeadline','quoteSupplier','quoteMailTo','quoteMailCc','quoteMailSubj','quoteMailMsg','quoteNotes'].includes(e.target.id)){const d=syncQuoteDraftFromDom();if(e.target.id==='quoteMailSubj')d.subjectTouched=true;if(e.target.id==='quoteMailMsg')d.messageTouched=true;if(e.target.id==='quoteNotes')d.notesTouched=true;if(e.target.id==='quoteSupplier'||e.target.id==='quoteNo'){refreshQuoteAutoSubject();if(e.target.id==='quoteSupplier'){const hit=d.recipientType==='internal'?getAllInternalContacts().find(c=>norm(c.name)===norm(d.supplier)&&c.email):getAllSupplierContacts().find(c=>norm(c.company)===norm(d.supplier)&&c.email);if(hit&&!d.to&&$('#quoteMailTo')){$('#quoteMailTo').value=hit.email;d.to=hit.email;}}}if(['quoteMailTo','quoteMailCc','quoteSupplier'].includes(e.target.id))syncQuoteMailChipsUi();return;}if(e.target.id==='opcabAddSearch'){const box=$('#opcabAddSuggest');if(box)box.innerHTML=renderOpCabAddSuggest(e.target.value);return;}if(e.target.matches('[data-opcab-draft-min]')){const i=Number(e.target.dataset.opcabDraftMin);if(opcabDraftItems[i])opcabDraftItems[i].min=Math.max(0,Number(e.target.value)||0);return;}if(e.target.id==='opcabSearch'){state.opCabinetFilter.query=e.target.value;clearTimeout(inputHandler.oct);inputHandler.oct=setTimeout(()=>keepInputFocus('opcabSearch',renderOpCabinet),90);return;}if(e.target.matches('[data-opcab-tr-qty]')){return updateOpCabTransferSummary();}if(e.target.id==='cabModalSearch'){const box=$('#cabModalList');if(box)box.innerHTML=renderCabinetModalRows(getMyCabinetItemsUi(),e.target.value);return;}if(e.target.id==='ordMailTo'){syncMailPresetChips();return;}if(e.target.id==='poDetails'){if(state.orderDraft)state.orderDraft.details=e.target.value;updateOrderDetailsCounterUi();return;}if(e.target.id==='poPickSearch'){const rIdx=Number($('#modalRoot')?.dataset.poPickRow||0);const box=$('#poPickList');if(box)box.innerHTML=renderOrderPickerRows(state.data?.stock||[],rIdx,e.target.value);return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['name','code'].includes(f)&&String(e.target.value||'').trim()&&!String(state.orderDraft.items[idx].deliveryDate||'').trim()){const autoDate=state.orderDraft.requestDate||formatTrDate(new Date());state.orderDraft.items[idx].deliveryDate=autoDate;const dtInp=$(`[data-po-field="deliveryDate"][data-idx="${idx}"]`);if(dtInp&&!dtInp.value.trim())dtInp.value=autoDate;}if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poRequestedBy'&&$('#poSigRequirer')){$('#poSigRequirer').value=e.target.value;return;}if(e.target.id==='orderSearch'){state.orderFilter.query=e.target.value;clearTimeout(inputHandler.ot);inputHandler.ot=setTimeout(()=>keepInputFocus('orderSearch',renderOrders),90);return;}if(e.target.id==='lblWidth'||e.target.id==='lblHeight'||e.target.id==='lblCopies'){const w=Number($('#lblWidth')?.value),h=Number($('#lblHeight')?.value),copies=Number($('#lblCopies')?.value);if(w>=25&&h>=15){saveLabelCfg({...state.labelCfg,w,h,copies:copies>=1?copies:state.labelCfg.copies});updateLabelPreview();}return;}if(e.target.id==='lblFontRange'){const fs={...state.labelCfg.fieldStyles,name:{...(state.labelCfg.fieldStyles?.name||{}),pt:0}};saveLabelCfg({...state.labelCfg,fontPt:Number(e.target.value),fieldStyles:fs});updateLabelPreview();return;}if(e.target.id==='lblCustomText'){saveLabelCfg({...state.labelCfg,customText:e.target.value});updateLabelPreview();return;}if(e.target.id==='itemInitial'||e.target.id==='itemUnitPrice')updateRegistrationTotal();if(e.target.id==='itemMachineSearch')filterRegistrationMachines(e.target.value);if(e.target.id==='editItemMachineSearch')filterEditMachines(e.target.value);if(e.target.id==='stockSearch'){state.stockFilter.query=e.target.value;state.stockShowAll=false;clearTimeout(inputHandler.t);inputHandler.t=setTimeout(renderStockRowsOnly,45);}if(e.target.id==='movSearch'){state.movQuery=e.target.value;clearTimeout(inputHandler.mt);inputHandler.mt=setTimeout(renderMovementsRowsOnly,45);}if(e.target.id==='ppeSearch'){state.ppeFilter.query=e.target.value;clearTimeout(inputHandler.pt);inputHandler.pt=setTimeout(()=>keepInputFocus('ppeSearch',renderPpe),90);}if(e.target.id==='ppeUsageSearch'){state.ppeUsageQuery=e.target.value;clearTimeout(inputHandler.put);inputHandler.put=setTimeout(()=>keepInputFocus('ppeUsageSearch',renderPpe),90);}if(e.target.id==='costSearch'){state.costFilter.query=e.target.value;clearTimeout(inputHandler.ct);inputHandler.ct=setTimeout(()=>keepInputFocus('costSearch',renderCosts),90);}}
 
 document.addEventListener('click',e=>{if(!e.target.closest('.sidebar')){$('.sidebar.open')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}if(e.target.closest('#nav [data-action="pwa-install-modal"]')){$('.sidebar.open')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}actionHandler(e);clickStockOp(e);const d=e.target.closest('[data-filter-depot],[data-ppe]');if(d)changeHandler({target:d});if(e.target.closest('[data-action="toggle-pin"]')){const i=$('[name=pin]');i.type=i.type==='password'?'text':'password';}});
-document.addEventListener('change',changeHandler);document.addEventListener('input',inputHandler);document.addEventListener('submit',e=>{if(e.target?.id==='deleteItemForm'){e.preventDefault();submitItemDelete();}if(e.target?.id==='deleteRecipeForm'){e.preventDefault();submitRecipeDelete();}if(e.target?.id==='opcabMinForm'){e.preventDefault();submitOpCabinetMins();}});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target?.id==='opcabNewName'){e.preventDefault();addCustomOpCabinetPerson();return;}if(e.key==='Enter'&&['opcabAddSearch','opcabAddMin','opcabCustomName'].includes(e.target?.id)){e.preventDefault();addOpCabDraftFromInput();return;}if(e.key==='Escape'){if($('.sidebar.open')){$('.sidebar.open').classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}if(!$('#modalRoot')?.hidden)closeModal();}});
+document.addEventListener('change',changeHandler);document.addEventListener('input',inputHandler);document.addEventListener('submit',e=>{if(e.target?.id==='deleteItemForm'){e.preventDefault();submitItemDelete();}if(e.target?.id==='deleteRecipeForm'){e.preventDefault();submitRecipeDelete();}if(e.target?.id==='opcabMinForm'){e.preventDefault();submitOpCabinetMins();}});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['quoteCustName','quoteCustCode','quoteCustQty','quoteCustUnit'].includes(e.target?.id)){e.preventDefault();addCustomQuoteItem();return;}if(e.key==='Enter'&&e.target?.id==='opcabNewName'){e.preventDefault();addCustomOpCabinetPerson();return;}if(e.key==='Enter'&&['opcabAddSearch','opcabAddMin','opcabCustomName'].includes(e.target?.id)){e.preventDefault();addOpCabDraftFromInput();return;}if(e.key==='Escape'){if($('.sidebar.open')){$('.sidebar.open').classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}if(!$('#modalRoot')?.hidden)closeModal();}});
 (function preventPullToRefresh(){
  let startY=0,startX=0,canPull=false;
  function hasScrolledParent(el){
