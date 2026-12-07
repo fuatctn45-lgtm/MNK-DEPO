@@ -2182,12 +2182,25 @@ function dataLists_() {
     const i = colIdx(...names);
     return i < 0 ? [] : [...new Set(body.map(r => clean(r[i])).filter(Boolean))];
   };
-  let macCol = colIdx('MAKİNE ADI','MAKİNE','MAKINE ADI','MAKINE');
-  if (macCol < 0) macCol = h.findIndex(x => x.indexOf('MAKINE') >= 0);
-  if (macCol < 0 && body.some(r => clean(r[8]))) macCol = 8;
-  let mcCol = colIdx('MALİYET MERKEZLERİ','MALIYET MERKEZLERI','MALİYET MERKEZİ','MALIYET MERKEZI','COST CENTER');
-  if (mcCol < 0) mcCol = h.findIndex(x => x.indexOf('MALIYET') >= 0);
-  if (mcCol < 0 && ((v[hdrRow] && v[hdrRow].length > 12) || body.some(r => clean(r[12])))) mcCol = 12;
+  const bestCol = (candidates, fallbackIdx) => {
+    const uniq = [...new Set(candidates.filter(i => i >= 0))];
+    if (!uniq.length) return fallbackIdx >= 0 && body.some(r => clean(r[fallbackIdx])) ? fallbackIdx : -1;
+    let best = uniq[0], bestCnt = -1;
+    uniq.forEach(i => {
+      let cnt = 0;
+      for (let r = 0; r < body.length; r++) { if (clean(body[r][i])) cnt++; }
+      if (cnt > bestCnt) { bestCnt = cnt; best = i; }
+    });
+    return best;
+  };
+  const macCandidates = [];
+  ['MAKİNE ADI','MAKİNE','MAKINE ADI','MAKINE'].forEach(n => { const nk = norm_(n); h.forEach((x, i) => { if (x === nk) macCandidates.push(i); }); });
+  h.forEach((x, i) => { if (x.indexOf('MAKINE') >= 0) macCandidates.push(i); });
+  let macCol = bestCol(macCandidates, 8);
+  const mcCandidates = [];
+  ['MALİYET MERKEZLERİ','MALIYET MERKEZLERI','MALİYET MERKEZİ','MALIYET MERKEZI','COST CENTER'].forEach(n => { const nk = norm_(n); h.forEach((x, i) => { if (x === nk) mcCandidates.push(i); }); });
+  h.forEach((x, i) => { if (x.indexOf('MALIYET') >= 0) mcCandidates.push(i); });
+  let mcCol = bestCol(mcCandidates, ((v[hdrRow] && v[hdrRow].length > 12) || body.some(r => clean(r[12]))) ? 12 : -1);
   const costCenters = mcCol < 0 ? [] : [...new Set(body.map(r => clean(r[mcCol])).filter(Boolean))];
   const machineCostCenters = {};
   if (macCol >= 0 && mcCol >= 0) {
@@ -2196,10 +2209,24 @@ function dataLists_() {
       if (m && cc && !machineCostCenters[m]) machineCostCenters[m] = cc;
     });
   }
+  const machineMap = {};
+  const machineList = [];
+  const skipMac = /^(PERSONEL_KKD|BELIRTILMEDI|BELIRTILMEMIS|GENEL_ORTAK|ORTAK|YOK)$/;
+  const pushMac = raw => {
+    String(raw || '').split('|').forEach(part => {
+      const s = clean(part), k = norm_(s);
+      if (k && !skipMac.test(k) && !machineMap[k]) { machineMap[k] = true; machineList.push(s); }
+    });
+  };
+  if (macCol >= 0) body.forEach(r => pushMac(r[macCol]));
+  if (!machineList.length) {
+    try { stock_().forEach(x => { if (x && x.depot !== 'ISG') pushMac(x.machine); }); } catch (e) {}
+    try { if (sheetOrNull_(CFG.sheets.recipes)) objects_(CFG.sheets.recipes).forEach(o => pushMac(o.MAKINE)); } catch (e) {}
+  }
   const allUsers = users_();
   c.dataLists = {
     types:get('MALZEME TÜR','MALZEME TÜRÜ','KATEGORİ'), companies:get('FİRMA BİLGİLERİ','FİRMA'), units:get('BİRİM'),
-    usage:get('MALZEME DEPO ŞEKLİ'), shelves:get('RAFNO','RAF NO'), machines:macCol >= 0 ? [...new Set(body.map(r => clean(r[macCol])).filter(Boolean))] : [],
+    usage:get('MALZEME DEPO ŞEKLİ'), shelves:get('RAFNO','RAF NO'), machines:machineList,
     costCenters:costCenters, machineCostCenters:machineCostCenters,
     _meta:{headerRow:hdrRow + 1, macCol:macCol + 1, mcCol:mcCol + 1, headers:(v[hdrRow] || []).slice(0, 16)},
     operators:allUsers.filter(x => x.role === 'OP').map(x => x.name),
@@ -4699,7 +4726,7 @@ function loadBootCache(role){
  try{
   const raw=JSON.parse(localStorage.getItem(bootCacheKey(role))||'null');
   if(!raw||raw.url!==(state.directUrl||'')||!raw.data||!Array.isArray(raw.data.stock))return null;
-  if(!hasGasAtLeast(raw.data.apiVersion,'V8.8.2-MALIYET')||!Object.keys(raw.data.lists?.machineCostCenters||{}).length)return null;
+  if(!hasGasAtLeast(raw.data.apiVersion,'V8.8.2-MALIYET')||(!Object.keys(raw.data.lists?.machineCostCenters||{}).length&&!(raw.data.lists?.costCenters||[]).length))return null;
   if(Date.now()-(raw.ts||0)>4*60*60*1000)return null;
   if(Array.isArray(raw.data.orders))raw.data.orders=mergeOrdersWithLocal(raw.data.orders,false);
   if(raw.ts)state.lastRefreshAt=raw.ts;
@@ -5993,14 +6020,30 @@ function syncItemForm(){
   $('#machineRule').textContent=needs?mode+' seçin · '+machines.length+' seçim':'Sadece Sarf/İSG seçildi; makine gerekmez.';
   updateRegistrationTotal();
 }
+function allAvailableMachines(extras=[]){
+  const map=new Map();
+  const skip=/^(PERSONEL_KKD|BELIRTILMEDI|BELIRTILMEMIS|GENEL_ORTAK|ORTAK|YOK)$/;
+  const add=raw=>{
+    String(raw||'').split('|').forEach(part=>{
+      const s=part.replace(/\s+/g,' ').trim(),k=norm(s);
+      if(k&&!skip.test(k)&&!map.has(k))map.set(k,s);
+    });
+  };
+  (state.data?.lists?.machines||[]).forEach(add);
+  (state.data?.stock||[]).forEach(x=>{if(x&&x.depot!=='ISG')add(x.machine);});
+  (state.data?.recipes||[]).forEach(x=>add(x&&x.machine));
+  (state.data?.movements||[]).forEach(x=>{if(x&&x.depot!=='ISG')add(x.machine);});
+  (extras||[]).forEach(add);
+  return [...map.values()];
+}
 function newItemModal(){
   const role=state.user.role,isgOnly=role==='ISG_ADMIN',mekOnly=role==='MEK_ADMIN',usageHtml=REGISTRATION_USAGE_UI.map(x=>`<label><input type="checkbox" name="usageOption" value="${esc(x)}" ${isgOnly&&x==='İSG'?'checked disabled':''} ${mekOnly&&x==='İSG'?'disabled':''}><span>${esc(x)}</span></label>`).join('');
-  const machineHtml=(state.data.lists.machines||[]).map(x=>`<label><input type="checkbox" name="machineOption" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('');
+  const machineHtml=allAvailableMachines().map(x=>`<label><input type="checkbox" name="machineOption" value="${esc(x)}"><span>${esc(x)}</span></label>`).join('');
   modal('Yeni Malzeme Kaydı',`<form id="itemForm" class="form-grid">
     ${field('1. Malzeme Türü',`<select name="category" required><option value="">Seçin</option>${opts(state.data.lists.types)}</select>`)}
     <div class="field form-span-2"><span>2. Kullanım Şekli · Çoklu seçim</span><div class="usage-grid">${usageHtml}</div><small>Kritik Malzeme ve Planlı Bakım birlikte seçilebilir.</small></div>
     <div class="field form-span-2"><span>3. Depo Onayı</span><select name="depotApproval"><option value="Gereksiz" selected>Gereksiz</option><option value="Gerekli">Gerekli</option></select><small>Gerekli seçilirse “Depo Onayı Gerekli” kullanım değerine eklenerek gönderilir.</small></div>
-    <div class="field form-span-2 machine-picker" id="itemMachineBlock" hidden><span>4. Makine / Makineler</span><div class="machine-picker-head"><b>VERİ sayfası · I sütunu</b><small id="machineRule"></small></div><input class="machine-search" id="itemMachineSearch" placeholder="Makine ara..."><div class="machine-options">${machineHtml||'<div class="empty">Makine listesi bulunamadı.</div>'}</div></div>
+    <div class="field form-span-2 machine-picker" id="itemMachineBlock" hidden><span>4. Makine / Makineler</span><div class="machine-picker-head"><b>VERİ / Stok Makine Listesi</b><small id="machineRule"></small></div><input class="machine-search" id="itemMachineSearch" placeholder="Makine ara..."><div class="machine-options">${machineHtml||'<div class="empty">Makine listesi bulunamadı.</div>'}</div></div>
     ${field('5. Parça Kodu','<input name="code" required maxlength="40" autocomplete="off">','Aynı kod varsa yeni kart açılmaz; mevcut karta giriş yapılır.')}
     ${field('6. Malzeme Adı / Parça Açıklaması *','<input name="name" required maxlength="120" placeholder="Malzeme adını yazın">')}
     ${field('7. Raf No',`<input name="shelf" list="shelves" required><datalist id="shelves">${opts(state.data.lists.shelves)}</datalist>`)}
@@ -6023,9 +6066,7 @@ function editItemModal(item){
     else selected.delete(norm('Çoklu Makine'));
   }
   const currentMachineKeys=new Set(currentMachines.map(norm));
-  const machineMap=new Map();
-  [...(state.data?.lists?.machines||[]),...currentMachines].forEach(m=>{const s=String(m||'').trim(),k=norm(s);if(k&&!machineMap.has(k))machineMap.set(k,s);});
-  const allMachines=[...machineMap.values()];
+  const allMachines=allAvailableMachines(currentMachines);
   const depotApproval=needsDepotApprovalUi(item),canDel=canManageDepotUi(item);
   const usageHtml=REGISTRATION_USAGE_UI.map(x=>`<label><input type="checkbox" name="editUsageOption" value="${esc(x)}" ${selected.has(norm(x))?'checked':''}><span>${esc(x)}</span></label>`).join('');
   const machineHtml=allMachines.map(x=>`<label><input type="checkbox" name="editMachineOption" value="${esc(x)}" ${currentMachineKeys.has(norm(x))?'checked':''}><span>${esc(x)}</span></label>`).join('');
@@ -6114,7 +6155,7 @@ function recipeMachineSummaries(){const map=new Map(),stock=state.data.stock||[]
 function recipeMachineTable(selectedMachine,summaries=recipeMachineSummaries()){if(!summaries.length)return'<div class="recipe-machines-empty">Henüz reçete tanımlanmış makine yok.</div>';return`<div class="recipe-machine-scroll"><table class="data-table recipe-machine-table"><thead><tr><th>#</th><th>Makine</th><th class="num-col">Kalem</th><th>Periyotlar</th><th>Durum</th></tr></thead><tbody>${summaries.map((x,i)=>`<tr class="recipe-machine-row ${norm(x.machine)===norm(selectedMachine)?'selected':''}" data-recipe-machine="${esc(x.machine)}" aria-selected="${norm(x.machine)===norm(selectedMachine)?'true':'false'}" title="${esc(x.machine)}"><td class="recipe-machine-order">${String(i+1).padStart(2,'0')}</td><td class="recipe-machine-name">${esc(x.machine)}</td><td class="recipe-machine-count num-col">${x.count}</td><td><span class="recipe-period-tags">${esc(x.periods.join(' · ')||'—')}</span></td><td><span class="recipe-machine-status ${x.missing?'missing':'ready'}">${x.missing?'Eksik: '+x.missing:'Hazır'}</span></td></tr>`).join('')}</tbody></table></div>`;}
 function recipeMachinesPanel(selectedMachine){const summaries=recipeMachineSummaries();return`<section class="recipe-machines-panel"><div class="recipe-machines-head"><div><b>Reçetesi Olan Makineler</b><small>Satıra tıklayarak sağdaki bakım reçetesini açın.</small></div><span class="meta-inline">${summaries.length} makine</span></div>${recipeMachineTable(selectedMachine,summaries)}</section>`;}
 function syncRecipeMachineSelection(machine){$$('.recipe-machine-row').forEach(x=>{const selected=norm(x.dataset.recipeMachine)===norm(machine);x.classList.toggle('selected',selected);x.setAttribute('aria-selected',selected?'true':'false');});}
-function renderMaintenance(preferMachine=''){const listed=state.data.lists.machines||[],recipeMachines=recipeMachineSummaries().map(x=>x.machine),machines=[...new Set([...listed,...recipeMachines])],first=(preferMachine&&machines.find(m=>norm(m)===norm(preferMachine)))||machines[0]||'',period='TÜMÜ',rows=recipeRows(first,period),canEdit=['MEK_ADMIN','YONETICI'].includes(state.user.role);$('#content').innerHTML=`<section class="maintenance-top"><div>${field('Makine',`<select id="recipeMachine">${opts(machines,first)}</select>`)}${field('Periyot',`<select id="recipePeriod">${opts(['TÜMÜ',...RECIPE_PERIODS],period)}</select>`)}</div><div class="maintenance-actions">${canEdit?`<button class="btn ghost" data-action="recipe-edit">${ic('edit','ic-sm')} Reçeteyi Düzenle</button><button class="btn reject" data-action="recipe-delete-modal">${ic('trash','ic-sm')} Sil (Periyot / Makine)</button>`:''}<button class="btn primary" data-action="recipe-bulk">${ic('check','ic-sm')} Seti Toplu Düş</button></div></section><div class="maintenance-grid">${recipeMachinesPanel(first)}<section class="panel" id="recipePanel">${recipeTable(first,period,rows)}</section></div>`;}
+function renderMaintenance(preferMachine=''){const machines=allAvailableMachines(recipeMachineSummaries().map(x=>x.machine)),first=(preferMachine&&machines.find(m=>norm(m)===norm(preferMachine)))||machines[0]||'',period='TÜMÜ',rows=recipeRows(first,period),canEdit=['MEK_ADMIN','YONETICI'].includes(state.user.role);$('#content').innerHTML=`<section class="maintenance-top"><div>${field('Makine',`<select id="recipeMachine">${opts(machines,first)}</select>`)}${field('Periyot',`<select id="recipePeriod">${opts(['TÜMÜ',...RECIPE_PERIODS],period)}</select>`)}</div><div class="maintenance-actions">${canEdit?`<button class="btn ghost" data-action="recipe-edit">${ic('edit','ic-sm')} Reçeteyi Düzenle</button><button class="btn reject" data-action="recipe-delete-modal">${ic('trash','ic-sm')} Sil (Periyot / Makine)</button>`:''}<button class="btn primary" data-action="recipe-bulk">${ic('check','ic-sm')} Seti Toplu Düş</button></div></section><div class="maintenance-grid">${recipeMachinesPanel(first)}<section class="panel" id="recipePanel">${recipeTable(first,period,rows)}</section></div>`;}
 function recipeRowHtml(x,i,showPeriod=false){return`<div><span class="recipe-no">${String(i+1).padStart(2,'0')}</span><div><b>${esc(x.name)}</b><small><span class="mono">${esc(x.code)}</span> · Raf ${esc(x.shelf)}${showPeriod?` · ${esc(x.period)}`:''}</small></div><p><small>Gerekli</small><b>${num(x.qty)} ${esc(x.unit)}</b></p><p><small>Stok</small><b>${num(x.stock)} ${esc(x.unit)}</b></p><span class="badge ${x.ready?'success':'danger'}">${x.ready?'Hazır':'Eksik'}</span></div>`;}
 function recipeListHtml(rows,period){if(!rows.length)return'<div class="empty">Bu makine ve periyot için tanımlı reçete yok.</div>';if(!isAllRecipePeriods(period))return rows.map((x,i)=>recipeRowHtml(x,i)).join('');let index=0;return RECIPE_PERIODS.map(p=>{const group=rows.filter(x=>norm(x.period)===norm(p));if(!group.length)return'';return`<div class="recipe-period-group"><span>${esc(p)}</span><small>${group.length} kalem</small></div>${group.map(x=>recipeRowHtml(x,index++,true)).join('')}`;}).join('');}
 function recipeTable(machine,period,rows){const all=isAllRecipePeriods(period);return`<div class="panel-head"><div><span class="meta-inline">${esc(period)}</span><h2>${esc(machine||'Makine Seçin')}</h2><p>${rows.length} kalem ${all?'tüm periyotlarda gruplanmış':'standart bakım'} reçetesi</p></div><div class="ready-summary"><b>${rows.filter(x=>x.ready).length}/${rows.length}</b><small>kalem hazır</small></div></div><div class="recipe-list">${recipeListHtml(rows,period)}</div>`;}
@@ -7198,7 +7239,8 @@ function openOrderFromMissing(){
 let lastCostMapAutoSync=0;
 function tryRefreshMissingCostMap(){
  if(state.mode==='demo'||!state.session)return;
- if(Object.keys(state.data?.lists?.machineCostCenters||{}).length)return;
+ const verOk=hasGasAtLeast(state.data?.apiVersion,'V8.8.2-MALIYET');
+ if(Object.keys(state.data?.lists?.machineCostCenters||{}).length||(verOk&&(state.data?.lists?.costCenters||[]).length))return;
  if(Date.now()-lastCostMapAutoSync<10000)return;
  lastCostMapAutoSync=Date.now();
  const sess=state.session, role=state.user?.role;
@@ -7219,18 +7261,18 @@ function tryRefreshMissingCostMap(){
 function costMapWarningBanner(isEditor=false){
  if(state.mode==='demo')return '';
  const mapCount=Object.keys(state.data?.lists?.machineCostCenters||{}).length;
+ const ccCount=(state.data?.lists?.costCenters||[]).length;
  const ver=state.data?.apiVersion||'';
  const verOk=hasGasAtLeast(ver,'V8.8.2-MALIYET');
- if(verOk&&mapCount>0)return '';
+ if(verOk&&(mapCount>0||ccCount>0))return '';
  const isOp=state.user?.role==='OP';
- const macCount=(state.data?.lists?.machines||[]).length;
- const ccCount=(state.data?.lists?.costCenters||[]).length;
+ const macCount=allAvailableMachines().length;
  const meta=state.data?.lists?._meta;
  const diag=verOk
-  ?`Bağlı sürüm: <b>${esc(ver)}</b> · Makine: <b>${macCount}</b> · Maliyet merkezi: <b>${ccCount}</b> · Eşleşme: <b>0</b>${meta?.headers?.length?` · VERİ başlıkları: <span class="mono">${esc(meta.headers.filter(Boolean).join(', '))}</span>`:''}`
+  ?`Bağlı sürüm: <b>${esc(ver)}</b> · Makine: <b>${macCount}</b> · Maliyet merkezi: <b>${ccCount}</b>${meta?.headers?.length?` · VERİ başlıkları: <span class="mono">${esc(meta.headers.filter(Boolean).join(', '))}</span>`:''}`
   :`Bağlı canlı <code>Kod.gs</code> sürümü: <b>${esc(ver||'Eski / V8.7')}</b> (beklenen: <b>${LATEST_GAS_VERSION}</b>). Apps Script’te yeni kodu yapıştırıp <b>Ctrl+S (Kaydet)</b> yaptıktan sonra <b>Dağıt → Dağıtımları yönet → Kalem → Yeni sürüm → Dağıt</b> yapın${isOp?'':' veya Bağlantı sekmesindeki <code>/exec</code> adresinin güncel dağıtımla aynı olduğunu kontrol edin'}.`;
  return`<div class="notice" style="margin-bottom:${isEditor?12:14}px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-  <div style="flex:1;min-width:260px"><b>${verOk?'VERİ M Sütunu Eşleşmesi Bulunamadı':'Maliyet Merkezi Eşleşmesi Hazır Değil'}:</b> ${diag}</div>
+  <div style="flex:1;min-width:260px"><b>${verOk?'VERİ Maliyet Merkezi Listesi Boş':'Maliyet Merkezi Eşleşmesi Hazır Değil'}:</b> ${diag}</div>
   <div class="button-row" style="gap:8px;flex:none">
    <button type="button" class="btn primary sm" data-action="refresh">${ic('refresh','ic-sm')} Verileri Şimdi Yenile</button>
    ${!isOp?`<button type="button" class="btn ghost sm" data-page="connection">Bağlantı / Kod.gs</button>`:''}
@@ -7309,9 +7351,23 @@ function renderOrderEditor(){
  const cleanTxt=s=>String(s||'').replace(/\s+/g,' ').trim();
  const dDeptClean=cleanTxt(d.department);
  const resolvedCc=dDeptClean?resolveCostCenterForDepartment(dDeptClean):'';
- if(d.isNew)d.costCenter=resolvedCc;
- else if(resolvedCc)d.costCenter=resolvedCc;
- const depts=[...new Set([...(state.data?.lists?.machines||[]).map(cleanTxt),dDeptClean].filter(Boolean))];
+ if(resolvedCc&&(!cleanTxt(d.costCenter)||flatKey(d.costCenter)===flatKey(dDeptClean)))d.costCenter=resolvedCc;
+ const machineOpts=allAvailableMachines().map(cleanTxt).filter(Boolean);
+ const costCenterOpts=[...new Set((state.data?.lists?.costCenters||[]).map(cleanTxt).filter(Boolean))];
+ const machineKeySet=new Set(machineOpts.map(flatKey));
+ const extraCostDeptOpts=costCenterOpts.filter(c=>!machineKeySet.has(flatKey(c)));
+ const allKnownDeptKeys=new Set([...machineOpts,...extraCostDeptOpts].map(flatKey));
+ const customDeptOpt=dDeptClean&&!allKnownDeptKeys.has(flatKey(dDeptClean))?dDeptClean:'';
+ const renderDeptOption=x=>`<option value="${esc(x)}" ${flatKey(dDeptClean)===flatKey(x)?'selected':''}>${esc(x)}</option>`;
+ const deptOptionsHtml=(customDeptOpt?renderDeptOption(customDeptOpt):'')
+  +(machineOpts.length&&extraCostDeptOpts.length
+   ?`<optgroup label="Makineler">${machineOpts.map(renderDeptOption).join('')}</optgroup><optgroup label="Bölümler / Maliyet Merkezleri">${extraCostDeptOpts.map(renderDeptOption).join('')}</optgroup>`
+   :[...machineOpts,...extraCostDeptOpts].map(renderDeptOption).join(''));
+ const dCcClean=cleanTxt(d.costCenter);
+ const ccSelectOpts=[...new Set([...costCenterOpts,dCcClean].filter(Boolean))];
+ const costCenterFieldHtml=ccSelectOpts.length
+  ?`<select id="poCostCenter" ${disAttr} title="Makineye göre otomatik seçilir veya listeden seçilebilir"><option value="">Maliyet merkezi seçiniz...</option>${ccSelectOpts.map(x=>`<option value="${esc(x)}" ${flatKey(dCcClean)===flatKey(x)?'selected':''}>${esc(x)}</option>`).join('')}</select>`
+  :`<input id="poCostCenter" value="${esc(dCcClean)}" placeholder="Maliyet merkezi yazın..." ${roAttr}>`;
  const suppliers=[...new Set(['ÜNLÜ TEKNİK',...(state.data?.lists?.companies||[]),...(state.data?.stock||[]).map(x=>x.company).filter(Boolean)])];
  const units=[...new Set(['AD','MT','KG','LİTRE','ÇİFT','PK','SET',...(state.data?.lists?.units||[])])];
  const rowsHtml=d.items.map((it,idx)=>`
@@ -7360,13 +7416,13 @@ function renderOrderEditor(){
      <div class="akg-meta-lbl"><span>Talep Tarihi</span><span>Date of Request</span></div>
      <div class="akg-meta-val"><input id="poRequestDate" value="${esc(d.requestDate)}" ${roAttr}></div>
      <div class="akg-meta-lbl"><span>Talep Eden Bölüm</span><span>Department</span></div>
-     <div class="akg-meta-val"><select id="poDepartment" ${disAttr}><option value="">Makine / Bölüm seçiniz...</option>${depts.map(x=>`<option value="${esc(x)}" ${flatKey(dDeptClean)===flatKey(x)?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+     <div class="akg-meta-val"><select id="poDepartment" ${disAttr}><option value="">Makine / Bölüm seçiniz...</option>${deptOptionsHtml}</select></div>
      <div class="akg-meta-lbl"><span>Form Numarası</span><span>Form Number</span></div>
      <div class="akg-meta-val"><input id="poFormNo" value="${esc(d.formNo)}" class="mono" ${!d.isNew||isOp?'readonly':''}></div>
      <div class="akg-meta-lbl"><span>Talep Eden Kişi</span><span>Requested by</span></div>
      <div class="akg-meta-val"><input id="poRequestedBy" value="${esc(d.requestedBy)}" ${isOp||readOnly?'readonly':''}></div>
      <div class="akg-meta-lbl"><span>Maliyet Merkezi</span><span>Cost Center</span></div>
-     <div class="akg-meta-val"><input id="poCostCenter" value="${esc(d.costCenter)}" placeholder="Makine seçilince otomatik gelir" readonly tabindex="-1" title="Makineye göre otomatik belirlenir, değiştirilemez" style="cursor:not-allowed"></div>
+     <div class="akg-meta-val">${costCenterFieldHtml}</div>
      <div class="akg-meta-lbl"><span>Ekli Doküman Adedi</span><span>Attachment Quantity</span></div>
      <div class="akg-meta-val"><input id="poAttachmentQty" value="${esc(d.attachmentQty)}" placeholder="0" ${roAttr}></div>
     </div>
@@ -7450,9 +7506,10 @@ function syncDraftFromDom(){
  d.department=$('#poDepartment')?.value.trim()||'';
  d.formNo=$('#poFormNo')?.value.trim()||d.formNo;
  d.requestedBy=state.user?.role==='OP'?state.user.name:($('#poRequestedBy')?.value.trim()||state.user?.name||'');
+ const domCc=$('#poCostCenter')?.value.trim()||'';
  const resolvedCc=d.department?resolveCostCenterForDepartment(d.department):'';
- d.costCenter=d.isNew?resolvedCc:(resolvedCc||d.costCenter||'');
- if($('#poCostCenter'))$('#poCostCenter').value=d.costCenter;
+ d.costCenter=domCc||resolvedCc||(d.isNew?'':(d.costCenter||''));
+ if($('#poCostCenter')&&!domCc&&d.costCenter)$('#poCostCenter').value=d.costCenter;
  d.attachmentQty=$('#poAttachmentQty')?.value.trim()||'';
  d.paymentTerm=$('#poPaymentTerm')?.value||'Peşin / Cash';
  d.paymentMaturity=$('#poPaymentMaturity')?.value||'';
@@ -9214,7 +9271,7 @@ async function login(e){
  }
  const ai=e.target.closest('[data-analysis-item]');if(ai)return analysisDetail(ai.dataset.analysisItem);const cg=e.target.closest('[data-cost-group]');if(cg){state.costFilter.group=cg.dataset.costGroup;return renderCosts();}const ck=e.target.closest('[data-cost-key]');if(ck)return costDetailModal(ck.dataset.costKind,ck.dataset.costKey);const q=e.target.closest('[data-qty]');if(q){const i=$('[name=qty]');i.value=Math.max(.01,Number(i.value)+Number(q.dataset.qty));}
 }
-async function changeHandler(e){if(e.target.id==='delRecKomple'||e.target.name==='delRecPeriod'){return syncRecipeDeleteModal(e.target);}if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabModalScope'){return openOpCabinetMinModal(e.target.value||'');}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';state.orderDraft.costCenter=cc;if($('#poCostCenter'))$('#poCostCenter').value=cc;return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){if(e.target.checked)state.lastLabelItemId=e.target.value;return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const op=$('#modalRoot')?.dataset.ppeUsageOp;if(op)ppeOperatorReportModal(op,e.target.value==='now'?'sign':'later',true);return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.name==='editUsageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="editUsageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="editUsageOption"][value="Tekli Makine"]').checked=false;return syncEditItemForm();}if(e.target.name==='editMachineOption'){if(selectedEditUsage().includes('Tekli Makine')&&e.target.checked)$$('#editItemForm [name="editMachineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncEditItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;state.stockShowAll=false;$$('[data-filter-depot]').forEach(b=>b.classList.toggle('active',b.dataset.filterDepot===state.stockFilter.depot));return renderStockRowsOnly();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
+async function changeHandler(e){if(e.target.id==='delRecKomple'||e.target.name==='delRecPeriod'){return syncRecipeDeleteModal(e.target);}if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabModalScope'){return openOpCabinetMinModal(e.target.value||'');}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';const ccEl=$('#poCostCenter');if(cc){state.orderDraft.costCenter=cc;if(ccEl){if(ccEl.tagName==='SELECT'&&![...ccEl.options].some(o=>o.value===cc)){const opt=document.createElement('option');opt.value=cc;opt.textContent=cc;ccEl.appendChild(opt);}ccEl.value=cc;}}else if(!dep){state.orderDraft.costCenter='';if(ccEl)ccEl.value='';}return;}if(e.target.id==='poCostCenter'&&state.orderDraft){state.orderDraft.costCenter=e.target.value.trim();return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){if(e.target.checked)state.lastLabelItemId=e.target.value;return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const op=$('#modalRoot')?.dataset.ppeUsageOp;if(op)ppeOperatorReportModal(op,e.target.value==='now'?'sign':'later',true);return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.name==='editUsageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="editUsageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="editUsageOption"][value="Tekli Makine"]').checked=false;return syncEditItemForm();}if(e.target.name==='editMachineOption'){if(selectedEditUsage().includes('Tekli Makine')&&e.target.checked)$$('#editItemForm [name="editMachineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncEditItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;state.stockShowAll=false;$$('[data-filter-depot]').forEach(b=>b.classList.toggle('active',b.dataset.filterDepot===state.stockFilter.depot));return renderStockRowsOnly();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
 async function clickStockOp(e){
  const b=e.target.closest('[data-stock-op]');if(!b)return;
  const form=$('#stockOpForm');if(form&&!form.reportValidity())return;

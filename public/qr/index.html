@@ -3067,12 +3067,37 @@ function renderOrder() {
   d.approvals.requirer = opName;
   const cleanTxt = s => String(s || '').replace(/\s+/g, ' ').trim();
   const dDeptClean = cleanTxt(d.department);
-  d.costCenter = dDeptClean ? resolveCostCenterForDepartment(dDeptClean) : '';
-  const machines = (state.machines?.length ? state.machines : DEMO.machines).map(cleanTxt).filter(Boolean);
-  const deptOptions = [...new Set([...machines, dDeptClean].filter(Boolean))];
+  const resolvedCc = dDeptClean ? resolveCostCenterForDepartment(dDeptClean) : '';
+  if (resolvedCc && (!cleanTxt(d.costCenter) || flatKey(d.costCenter) === flatKey(dDeptClean))) d.costCenter = resolvedCc;
+  const skipMac = /^(PERSONEL_KKD|BELIRTILMEDI|BELIRTILMEMIS|GENEL_ORTAK|ORTAK|YOK)$/;
+  const macMap = new Map();
+  const addMac = raw => {
+    String(raw || '').split('|').forEach(part => {
+      const s = cleanTxt(part), k = flatKey(s);
+      if (k && !skipMac.test(norm(s)) && !macMap.has(k)) macMap.set(k, s);
+    });
+  };
+  (state.machines || []).forEach(addMac);
+  (state.stock || []).forEach(x => { if (x && x.depot !== 'ISG') addMac(x.machine); });
+  if (!macMap.size && state.mode === 'demo') DEMO.machines.forEach(addMac);
+  const machines = [...macMap.values()];
+  const costCenters = [...new Set((state.costCenters || []).map(cleanTxt).filter(Boolean))];
+  const extraCostDepts = costCenters.filter(c => !macMap.has(flatKey(c)));
+  const allKnownDeptKeys = new Set([...machines, ...extraCostDepts].map(flatKey));
+  const customDeptOpt = dDeptClean && !allKnownDeptKeys.has(flatKey(dDeptClean)) ? dDeptClean : '';
+  const renderDeptOpt = x => `<option value="${esc(x)}" ${flatKey(dDeptClean) === flatKey(x) ? 'selected' : ''}>${esc(x)}</option>`;
+  const deptOptionsHtml = (customDeptOpt ? renderDeptOpt(customDeptOpt) : '')
+    + (machines.length && extraCostDepts.length
+      ? `<optgroup label="Makineler">${machines.map(renderDeptOpt).join('')}</optgroup><optgroup label="Bölümler / Maliyet Merkezleri">${extraCostDepts.map(renderDeptOpt).join('')}</optgroup>`
+      : [...machines, ...extraCostDepts].map(renderDeptOpt).join(''));
+  const dCcClean = cleanTxt(d.costCenter);
+  const ccSelectOpts = [...new Set([...costCenters, dCcClean].filter(Boolean))];
+  const costCenterControlHtml = ccSelectOpts.length
+    ? `<select id="poCostCenter"><option value="">Maliyet merkezi seçiniz...</option>${ccSelectOpts.map(x => `<option value="${esc(x)}" ${flatKey(dCcClean) === flatKey(x) ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`
+    : `<input id="poCostCenter" value="${esc(dCcClean)}" placeholder="Maliyet merkezi yazın...">`;
   const suppliers = [...new Set(['ÜNLÜ TEKNİK', ...(state.companies || []), ...(state.stock || []).map(x => x.company).filter(Boolean)])];
   const units = [...new Set(['AD', 'MT', 'KG', 'LİTRE', 'ÇİFT', 'PK', 'SET', ...(state.units || [])])];
-  const missingCostMap = state.mode !== 'demo' && !Object.keys(state.machineCostCenters || {}).length;
+  const missingCostMap = state.mode !== 'demo' && !Object.keys(state.machineCostCenters || {}).length && !costCenters.length;
   const rowsHtml = (d.items || []).map((it, idx) => `
     <tr data-po-row="${idx}">
       <td class="c">${idx + 1}</td>
@@ -3173,11 +3198,11 @@ function renderOrder() {
         </label>
         <label class="mpo-field">
           <span>Talep Eden Bölüm / Makine *</span>
-          <select id="poDepartment"><option value="">Bölüm / Makine seçiniz...</option>${deptOptions.map(x => `<option value="${esc(x)}" ${flatKey(dDeptClean) === flatKey(x) ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+          <select id="poDepartment"><option value="">Bölüm / Makine seçiniz...</option>${deptOptionsHtml}</select>
         </label>
         <label class="mpo-field">
-          <span>Maliyet Merkezi (Makineye Göre · Kilitli)</span>
-          <input id="poCostCenter" value="${esc(d.costCenter || '')}" placeholder="Makine seçilince otomatik gelir" readonly tabindex="-1" style="cursor:not-allowed">
+          <span>Maliyet Merkezi</span>
+          ${costCenterControlHtml}
         </label>
         <div class="mpo-grid-2">
           <label class="mpo-field">
@@ -3297,13 +3322,13 @@ function renderOrder() {
             <div class="akg-meta-lbl"><span>Talep Tarihi</span><span>Date of Request</span></div>
             <div class="akg-meta-val"><input id="poRequestDate" value="${esc(d.requestDate || todayTr())}"></div>
             <div class="akg-meta-lbl"><span>Talep Eden Bölüm</span><span>Department</span></div>
-            <div class="akg-meta-val"><select id="poDepartment"><option value="">Bölüm / Makine seçiniz...</option>${deptOptions.map(x => `<option value="${esc(x)}" ${flatKey(dDeptClean) === flatKey(x) ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+            <div class="akg-meta-val"><select id="poDepartment"><option value="">Bölüm / Makine seçiniz...</option>${deptOptionsHtml}</select></div>
             <div class="akg-meta-lbl"><span>Form Numarası</span><span>Form Number</span></div>
             <div class="akg-meta-val"><input id="poFormNo" value="${esc(d.formNo)}" class="mono" readonly></div>
             <div class="akg-meta-lbl"><span>Talep Eden Kişi</span><span>Requested by</span></div>
             <div class="akg-meta-val"><input id="poRequestedBy" value="${esc(opName)}" readonly></div>
             <div class="akg-meta-lbl"><span>Maliyet Merkezi</span><span>Cost Center</span></div>
-            <div class="akg-meta-val"><input id="poCostCenter" value="${esc(d.costCenter || '')}" placeholder="Makine seçilince otomatik gelir" readonly tabindex="-1" title="Makineye göre otomatik belirlenir, değiştirilemez" style="cursor:not-allowed"></div>
+            <div class="akg-meta-val">${costCenterControlHtml}</div>
             <div class="akg-meta-lbl"><span>Ekli Doküman Adedi</span><span>Attachment Quantity</span></div>
             <div class="akg-meta-val"><input id="poAttachmentQty" value="${esc(d.attachmentQty || '')}" placeholder="0"></div>
           </div>
@@ -3877,8 +3902,10 @@ function syncOrderDraftFromDom() {
   d.department = $('#poDepartment')?.value.trim() || '';
   d.formNo = $('#poFormNo')?.value.trim() || d.formNo;
   d.requestedBy = state.user?.name || $('#poRequestedBy')?.value.trim() || d.requestedBy || '';
-  d.costCenter = d.department ? resolveCostCenterForDepartment(d.department) : '';
-  if ($('#poCostCenter')) $('#poCostCenter').value = d.costCenter;
+  const domCc = $('#poCostCenter')?.value.trim() || '';
+  const resolvedCc = d.department ? resolveCostCenterForDepartment(d.department) : '';
+  d.costCenter = domCc || resolvedCc || '';
+  if ($('#poCostCenter') && !domCc && d.costCenter) $('#poCostCenter').value = d.costCenter;
   d.attachmentQty = $('#poAttachmentQty')?.value.trim() || '';
   d.paymentTerm = $('#poPaymentTerm')?.value || 'Peşin / Cash';
   d.paymentMaturity = $('#poPaymentMaturity')?.value || '';
@@ -4701,8 +4728,26 @@ document.addEventListener('change', e => {
     const dep = e.target.value.trim();
     state.orderDraft.department = dep;
     const cc = dep ? resolveCostCenterForDepartment(dep) : '';
-    state.orderDraft.costCenter = cc;
-    if ($('#poCostCenter')) $('#poCostCenter').value = cc;
+    const ccEl = $('#poCostCenter');
+    if (cc) {
+      state.orderDraft.costCenter = cc;
+      if (ccEl) {
+        if (ccEl.tagName === 'SELECT' && ![...ccEl.options].some(o => o.value === cc)) {
+          const opt = document.createElement('option');
+          opt.value = cc;
+          opt.textContent = cc;
+          ccEl.appendChild(opt);
+        }
+        ccEl.value = cc;
+      }
+    } else if (!dep) {
+      state.orderDraft.costCenter = '';
+      if (ccEl) ccEl.value = '';
+    }
+    return;
+  }
+  if (e.target.id === 'poCostCenter' && state.orderDraft) {
+    state.orderDraft.costCenter = e.target.value.trim();
     return;
   }
   if (e.target.dataset?.poField && state.orderDraft) {
