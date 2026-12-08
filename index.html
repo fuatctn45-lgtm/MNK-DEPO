@@ -4817,7 +4817,18 @@ async function api(action,payload={},sessionOverride=null){
  const reqKey=dedupable?(endpoint+'|'+action+'|'+sess+'|'+JSON.stringify(payload||{})):'';
  if(dedupable&&inFlightReads.has(reqKey))return inFlightReads.get(reqKey);
  const run=(async()=>{
-  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':state.mode==='direct'?'text/plain;charset=utf-8':'application/json'},body:JSON.stringify({action,payload,session:sess})});
+  const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+  const timeoutMs=/Email$/i.test(action)||action==='bootstrap'||action==='authBootstrap'?55000:30000;
+  const tId=ctrl?setTimeout(()=>ctrl.abort(),timeoutMs):null;
+  let r;
+  try{
+   r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':state.mode==='direct'?'text/plain;charset=utf-8':'application/json'},body:JSON.stringify({action,payload,session:sess}),signal:ctrl?.signal});
+  }catch(fe){
+   if(fe?.name==='AbortError')throw Error('Sunucu yanıt vermedi (zaman aşımı). Lütfen tekrar deneyin.');
+   throw fe;
+  }finally{
+   if(tId)clearTimeout(tId);
+  }
   const out=await r.json().catch(()=>({ok:false,error:'Sunucu geçerli JSON döndürmedi.'}));
   if(!r.ok||!out.ok){
    const msg=out.error||`HTTP ${r.status}`;
@@ -5455,7 +5466,21 @@ function buildCostLocal(movements=[],stock=[],p={},role='YONETICI',isFallback=fa
 function allowed(page){if(!state.user||state.user.role==='OP')return false;return NAV.find(x=>x[0]===page)?.[3].includes(state.user?.role);}
 function defaultPage(){return 'dashboard';}
 function setBusy(v){state.busy=v;document.body.classList.toggle('busy',v);}
-let savePending=0,saveHideTimer=null,lastSaveLabel='Kayıt ediliyor...',bgSyncTimer=null;
+let savePending=0,saveHideTimer=null,saveWatchdogTimer=null,saveDismissTimer=null,lastSaveLabel='Kayıt ediliyor...',bgSyncTimer=null;
+function resetSaveBar(){
+ savePending=0;
+ clearTimeout(saveHideTimer);saveHideTimer=null;
+ clearTimeout(saveWatchdogTimer);saveWatchdogTimer=null;
+ clearTimeout(saveDismissTimer);saveDismissTimer=null;
+ const bar=$('#saveBar');
+ if(bar){
+  bar.hidden=true;
+  bar.classList.remove('done','err');
+  bar.dataset.dismissible='0';
+  bar.style.cursor='';
+  bar.title='';
+ }
+}
 function ensureSaveBar(){
  let bar=$('#saveBar');
  if(!bar){
@@ -5466,17 +5491,24 @@ function ensureSaveBar(){
   bar.setAttribute('aria-live','polite');
   bar.hidden=true;
   bar.innerHTML='<div class="save-bar-in"><span class="sb-spin" aria-hidden="true"></span><span id="saveBarIcon" hidden></span><span id="saveBarText">Kayıt ediliyor...</span></div><div class="sb-track"></div>';
-  bar.addEventListener('click',()=>{if(bar.classList.contains('err'))bar.hidden=true;});
+  bar.addEventListener('click',()=>{
+   if(bar.classList.contains('err')||bar.classList.contains('done')||bar.dataset.dismissible==='1')resetSaveBar();
+  });
   document.body.prepend(bar);
  }
  return bar;
 }
 function showSaveBar(mode,text,duration){
  const bar=ensureSaveBar(), txt=$('#saveBarText',bar), icon=$('#saveBarIcon',bar);
- clearTimeout(saveHideTimer);
+ clearTimeout(saveHideTimer);saveHideTimer=null;
+ clearTimeout(saveWatchdogTimer);saveWatchdogTimer=null;
+ clearTimeout(saveDismissTimer);saveDismissTimer=null;
  bar.classList.remove('done','err');
- if(mode==='done')bar.classList.add('done');
- if(mode==='err')bar.classList.add('err');
+ bar.dataset.dismissible='0';
+ bar.style.cursor='';
+ bar.title='';
+ if(mode==='done'){bar.classList.add('done');bar.style.cursor='pointer';}
+ if(mode==='err'){bar.classList.add('err');bar.style.cursor='pointer';bar.title='Kapatmak için tıklayın';}
  if(txt)txt.textContent=text;
  if(icon){
   if(mode==='done'){icon.innerHTML=ic('check','ic-sm');icon.hidden=false;}
@@ -5484,8 +5516,25 @@ function showSaveBar(mode,text,duration){
   else{icon.innerHTML='';icon.hidden=true;}
  }
  bar.hidden=false;
- if(mode==='done')saveHideTimer=setTimeout(()=>{if(savePending===0)bar.hidden=true;},duration||2200);
- if(mode==='err')saveHideTimer=setTimeout(()=>{if(savePending===0)bar.hidden=true;},duration||5500);
+ if(mode==='saving'){
+  saveDismissTimer=setTimeout(()=>{
+   const cur=$('#saveBar');
+   if(cur&&!cur.hidden&&!cur.classList.contains('done')&&!cur.classList.contains('err')){
+    cur.dataset.dismissible='1';
+    cur.style.cursor='pointer';
+    cur.title='Kapatmak için tıklayın';
+   }
+  },8000);
+  saveWatchdogTimer=setTimeout(()=>{
+   savePending=0;
+   const cur=$('#saveBar');
+   if(cur&&!cur.hidden&&!cur.classList.contains('done')&&!cur.classList.contains('err')){
+    showSaveBar('err','İşlem zaman aşımına uğradı — kapatmak için tıklayın',5000);
+   }
+  },65000);
+ }
+ if(mode==='done')saveHideTimer=setTimeout(()=>{const cur=$('#saveBar');if(savePending===0&&cur)cur.hidden=true;},duration||2200);
+ if(mode==='err')saveHideTimer=setTimeout(()=>{const cur=$('#saveBar');if(savePending===0&&cur)cur.hidden=true;},duration||5500);
 }
 function beginSave(label='Kayıt ediliyor...'){
  savePending++;
@@ -10116,7 +10165,7 @@ function loadPanelSession(){
  }catch{return null;}
 }
 function clearSavedPanelSession(){try{sessionStorage.removeItem(PANEL_SESS_KEY);}catch{}}
-function logout(){if(syncQueuePendingCount()>0){toast(`Kaydedilmeyi bekleyen ${syncQueuePendingCount()} işlem var; tamamlanınca çıkış yapabilirsiniz.`,'error');return syncQueueModal();}clearTimeout(bgSyncTimer);syncQueue.length=0;syncDoneFlash=false;state.user=null;state.session='';state.data=null;clearSavedPanelSession();stopCamera();document.body.classList.remove('logged');renderLogin();}
+function logout(){if(syncQueuePendingCount()>0){toast(`Kaydedilmeyi bekleyen ${syncQueuePendingCount()} işlem var; tamamlanınca çıkış yapabilirsiniz.`,'error');return syncQueueModal();}clearTimeout(bgSyncTimer);syncQueue.length=0;syncDoneFlash=false;loginInFlight=false;resetSaveBar();state.user=null;state.session='';state.data=null;clearSavedPanelSession();stopCamera();document.body.classList.remove('logged');renderLogin();}
 function loginSettingsModal(){
  const modeTxt=state.mode==='demo'?'Demo Modu':state.mode==='direct'?'Doğrudan GAS':'/api/gas';
  modal('Kurulum ve Ayarlar',`
@@ -10157,6 +10206,8 @@ function showOpBlockedBanner(msg){
  box.hidden=false;
 }
 function renderLogin(){
+ resetSaveBar();
+ loginInFlight=false;
  syncThemeColor('#edf6fe');
  const akgLogoHtml=`<img src="/assets/aistudio/Resim1_dc78301f.png" alt="AKG" class="akg-login-logo" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./akg-logo.svg'">`;
  const wtOn=isWinTouch();
@@ -10164,11 +10215,19 @@ function renderLogin(){
  document.body.innerHTML=`<div id="offlineBanner" class="offline-banner" ${navigator.onLine?'hidden':''}>İnternet bağlantısı yok — çevrimdışı moddasınız.</div><div id="login" class="login"><section class="login-art"><div class="art-grid"></div><div class="login-brand">${akgLogoHtml}<span class="login-brand-sub">Mekanik &amp; İSG Depo Yönetimi</span></div><div class="login-copy"><span class="login-kicker">Akıllı Stok ve QR Depo Kontrolü</span><h1>Mekanik ve İSG depoları tek merkezde.</h1><p>Yetkili PIN girişi, hızlı QR malzeme çıkışı, planlı bakım reçeteleri, KKD zimmet takibi ve satın alma talepleri tek sistemde.</p></div><div class="login-stats"><div><b>2 Depo</b><span>Mekanik ve İSG</span></div><div><b>QR &amp; Mobil</b><span>Android ve iOS</span></div><div><b>Canlı Takip</b><span>Stok, KKD ve Sipariş</span></div></div></section><div class="login-mobile-hero">${akgLogoHtml}<span>Mekanik &amp; İSG Depo Yönetimi</span></div><section class="login-form"><div class="login-form-wrap"><form id="loginForm"><span class="kicker">Depo Yönetim Girişi</span><h2>Yetkili PIN ile devam edin</h2><p>${state.mode==='demo'?'Şu an <b>Demo</b> modundasınız. Depo sorumlusu veya yönetici PIN’i girin. Operatörler yalnızca <b>QR &amp; Sipariş Terminali</b>’ni kullanabilir.':'Depo sorumlusu ve yönetici girişi. Operatörler (OP) depo sistemine giremez; yalnızca QR ve sipariş terminali kullanılabilir.'}</p><div id="opBlockNotice" class="op-block-notice" hidden></div>${field('4–8 haneli PIN',`<div class="pin-wrap"><input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="8" autocomplete="current-password" placeholder="••••"><button type="button" data-action="toggle-pin" aria-label="PIN göster">${ic('eye')}</button></div>`)}<button class="login-btn-primary" type="submit">Depo Sistemine Giriş →</button><button class="login-btn-qr" type="button" data-action="go-qr-terminal">${ic('qr','ic-sm')} Operatör QR &amp; Sipariş Terminali →</button><button class="login-btn-setup" type="button" data-action="login-settings-modal">${ic('settings','ic-sm')} Kurulum ve Ayarlar</button><div class="theme-seg" role="group" aria-label="Tema seçimi"><button type="button" class="${!night?'active':''}" data-action="set-theme" data-theme="light" aria-pressed="${!night}">${ic('sun','ic-sm')} Ana Tasarım</button><button type="button" class="${night?'active':''}" data-action="set-theme" data-theme="night" aria-pressed="${night}">${ic('moon','ic-sm')} Gece Modu</button></div><button class="login-btn-touch ${wtOn?'on':''}" type="button" data-action="toggle-win-touch" role="switch" aria-checked="${wtOn?'true':'false'}"><span>${ic('touch','ic-sm')} Win Dokunmatik</span><span class="touch-switch"><i></i><em>${wtOn?'ON':'OFF'}</em></span></button><div class="login-mode"><i class="${state.mode}"></i>${state.mode==='demo'?'Demo verisi etkin':state.mode==='direct'?'Canlı bağlantı: Doğrudan GAS':'Canlı bağlantı: Güvenli /api/gas'}</div></form><footer>AKG · Mekanik &amp; İSG Depo Yönetimi</footer></div></section></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>`;
  $('#loginForm').addEventListener('submit',login);ensureSaveBar();applyWinTouch(wtOn,false);warmupGas();
 }
+let loginInFlight=false;
 async function login(e){
  e.preventDefault();
+ if(loginInFlight)return;
+ const form=e.currentTarget;
  const box=$('#opBlockNotice');if(box)box.hidden=true;
- const pin=String(new FormData(e.currentTarget).get('pin')||'').replace(/\s+/g,'').trim();
+ const pin=String(new FormData(form).get('pin')||'').replace(/\s+/g,'').trim();
  if(!pin)return toast('Lütfen PIN girin.','error');
+ loginInFlight=true;
+ const submitBtn=form?.querySelector('button[type="submit"]');
+ const origBtnText=submitBtn?.textContent||'';
+ if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='Giriş yapılıyor...';}
+ resetSaveBar();
  const warm=hasAnyBootCache();
  beginSave(warm?'PIN doğrulanıyor...':'Giriş yapılıyor...');
  try{
@@ -10190,7 +10249,8 @@ async function login(e){
    state.user=null;state.session='';
    const msg='Operatör (OP) hesapları depo sistemine giriş yapamaz. Yalnızca QR Kod Okuyucu ve Sipariş Terminali kullanılabilir.';
    showOpBlockedBanner(msg);
-   endSave(false,'OP girişi engellendi');
+   resetSaveBar();
+   showSaveBar('err','OP girişi engellendi',4000);
    toast(msg,'error');
    return;
   }
@@ -10203,8 +10263,9 @@ async function login(e){
     savePanelSession();
     document.body.classList.add('logged');
     document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
+    resetSaveBar();
     renderShell();
-    endSave(true,'Giriş yapıldı ✓');
+    showSaveBar('done','Giriş yapıldı ✓',1500);
     if(state.pendingQr){const code=state.pendingQr;state.pendingQr='';setTimeout(()=>handleQr(code),120);}
     return;
    }
@@ -10215,10 +10276,12 @@ async function login(e){
     savePanelSession();
     document.body.classList.add('logged');
     document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
+    resetSaveBar();
     renderShell();
-    showSaveBar('saving','Canlı veriler güncelleniyor...');
+    showSaveBar('done','Giriş yapıldı ✓',1400);
     if(state.pendingQr){const code=state.pendingQr;state.pendingQr='';setTimeout(()=>handleQr(code),120);}
     const sess=r.session, role=r.user.role;
+    setRefreshBusy(true);
     api('bootstrap',{},sess).then(fresh=>{
      if(state.session!==sess)return;
      state.data=fresh;state.analysis=null;state.ppe=null;state.cost=null;
@@ -10226,8 +10289,9 @@ async function login(e){
      markDataUpdated();
      renderNav();
      if($('#modalRoot')?.hidden)showPage(state.page,false);
-     endSave(true,'Veriler güncel ✓');
-    }).catch(()=>{endSave(true,'Önbellekten açıldı');});
+    }).catch(()=>{}).finally(()=>{
+     if(state.session===sess)setRefreshBusy(false);
+    });
     return;
    }
    showSaveBar('saving','Depo verileri yükleniyor...');
@@ -10236,15 +10300,24 @@ async function login(e){
    savePanelSession();
    document.body.classList.add('logged');
    document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
+   resetSaveBar();
    renderShell();
-   endSave(true,'Giriş yapıldı ✓');
+   showSaveBar('done','Giriş yapıldı ✓',1500);
    if(state.pendingQr){const code=state.pendingQr;state.pendingQr='';setTimeout(()=>handleQr(code),120);}
   }catch(err){
    state.user=null;state.session='';
    if(/Operatör \(OP\)|OP_PANEL_BLOCKED|depo sistemine giriş yapamaz/i.test(String(err.message||''))){
     showOpBlockedBanner(err.message);
    }
-   endSave(false,err.message);toast(err.message,'error');
+   resetSaveBar();
+   showSaveBar('err',err.message,4500);
+   toast(err.message,'error');
+  }finally{
+   loginInFlight=false;
+   if(submitBtn&&document.contains(submitBtn)){
+    submitBtn.disabled=false;
+    submitBtn.textContent=origBtnText||'Depo Sistemine Giriş →';
+   }
   }
  }
 
@@ -10867,8 +10940,10 @@ async function bootApp(){
   state.data=cached;state.analysis=null;state.ppe=null;state.cost=null;
   document.body.classList.add('logged');
   document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
+  resetSaveBar();
   renderShell();applyWinTouch(isWinTouch(),false);
   const sess=saved.session,role=saved.user.role;
+  setRefreshBusy(true);
   api('bootstrap',{},sess).then(fresh=>{
    if(state.session!==sess)return;
    state.data=fresh;state.analysis=null;state.ppe=null;state.cost=null;
@@ -10881,6 +10956,8 @@ async function bootApp(){
     clearSavedPanelSession();state.user=null;state.session='';state.data=null;
     document.body.classList.remove('logged');renderLogin();
    }
+  }).finally(()=>{
+   if(state.session===sess)setRefreshBusy(false);
   });
   return;
  }

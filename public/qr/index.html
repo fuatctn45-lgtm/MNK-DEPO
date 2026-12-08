@@ -1807,14 +1807,33 @@ function isConsumable(item) {
   return !item.machine || /SARF|ORTAK/.test(norm(item.type + ' ' + item.usage));
 }
 function setBusy(v) { document.body.classList.toggle('busy', v); }
-let savePending = 0, saveHideTimer = null, lastSaveLabel = 'Kayıt ediliyor...';
+let savePending = 0, saveHideTimer = null, saveWatchdogTimer = null, saveDismissTimer = null, lastSaveLabel = 'Kayıt ediliyor...';
+function resetSaveBar() {
+  savePending = 0;
+  clearTimeout(saveHideTimer); saveHideTimer = null;
+  clearTimeout(saveWatchdogTimer); saveWatchdogTimer = null;
+  clearTimeout(saveDismissTimer); saveDismissTimer = null;
+  const bar = $('#saveBar');
+  if (bar) {
+    bar.hidden = true;
+    bar.classList.remove('done', 'err');
+    bar.dataset.dismissible = '0';
+    bar.style.cursor = '';
+    bar.title = '';
+  }
+}
 function showSaveBar(mode, text) {
   const bar = $('#saveBar'), txt = $('#saveBarText'), icon = $('#saveBarIcon');
   if (!bar || !txt) return;
-  clearTimeout(saveHideTimer);
+  clearTimeout(saveHideTimer); saveHideTimer = null;
+  clearTimeout(saveWatchdogTimer); saveWatchdogTimer = null;
+  clearTimeout(saveDismissTimer); saveDismissTimer = null;
   bar.classList.remove('done', 'err');
-  if (mode === 'done') bar.classList.add('done');
-  if (mode === 'err') bar.classList.add('err');
+  bar.dataset.dismissible = '0';
+  bar.style.cursor = '';
+  bar.title = '';
+  if (mode === 'done') { bar.classList.add('done'); bar.style.cursor = 'pointer'; }
+  if (mode === 'err') { bar.classList.add('err'); bar.style.cursor = 'pointer'; bar.title = 'Kapatmak için tıklayın'; }
   txt.textContent = text;
   if (icon) {
     if (mode === 'done') { icon.innerHTML = ic('check', 'ic-sm'); icon.hidden = false; }
@@ -1822,6 +1841,21 @@ function showSaveBar(mode, text) {
     else { icon.innerHTML = ''; icon.hidden = true; }
   }
   bar.hidden = false;
+  if (mode === 'saving') {
+    saveDismissTimer = setTimeout(() => {
+      if (!bar.hidden && !bar.classList.contains('done') && !bar.classList.contains('err')) {
+        bar.dataset.dismissible = '1';
+        bar.style.cursor = 'pointer';
+        bar.title = 'Kapatmak için tıklayın';
+      }
+    }, 8000);
+    saveWatchdogTimer = setTimeout(() => {
+      savePending = 0;
+      if (!bar.hidden && !bar.classList.contains('done') && !bar.classList.contains('err')) {
+        showSaveBar('err', 'İşlem zaman aşımına uğradı — kapatmak için tıklayın');
+      }
+    }, 65000);
+  }
   if (mode === 'done') saveHideTimer = setTimeout(() => { if (savePending === 0) bar.hidden = true; }, 2200);
   if (mode === 'err') saveHideTimer = setTimeout(() => { if (savePending === 0) bar.hidden = true; }, 5500);
 }
@@ -1876,11 +1910,23 @@ async function api(action, payload = {}, sessionOverride = null) {
   const reqKey = dedupable ? (endpoint + '|' + action + '|' + sess + '|' + JSON.stringify(payload || {})) : '';
   if (dedupable && inFlightReads.has(reqKey)) return inFlightReads.get(reqKey);
   const run = (async () => {
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {'Content-Type': state.mode === 'direct' ? 'text/plain;charset=utf-8' : 'application/json'},
-      body: JSON.stringify({action, payload, session: sess})
-    });
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutMs = /Email$/i.test(action) || action === 'bootstrap' || action === 'authBootstrap' ? 55000 : 30000;
+    const tId = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    let res;
+    try {
+      res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {'Content-Type': state.mode === 'direct' ? 'text/plain;charset=utf-8' : 'application/json'},
+        body: JSON.stringify({action, payload, session: sess}),
+        signal: ctrl?.signal
+      });
+    } catch (fe) {
+      if (fe?.name === 'AbortError') throw new Error('Sunucu yanıt vermedi (zaman aşımı). Lütfen tekrar deneyin.');
+      throw fe;
+    } finally {
+      if (tId) clearTimeout(tId);
+    }
     const out = await res.json().catch(() => ({ok:false, error:'Sunucu geçerli JSON döndürmedi.'}));
     if (!res.ok || !out.ok) {
       const msg = out.error || ('HTTP ' + res.status);
@@ -3729,9 +3775,13 @@ function hasQrInStock(list, qr) {
   return list.some(x => norm(x.id) === q || norm(x.code) === q);
 }
 
+let opPinInFlight = false;
 async function submitOpPin(pinRaw) {
+  if (opPinInFlight) return;
   const pin = String(pinRaw || '').replace(/\s+/g, '').trim();
   if (!pin) return toast('Lütfen operatör PIN’inizi tuşlayın.', 'err');
+  opPinInFlight = true;
+  resetSaveBar();
   const cached = loadStockCache();
   const isOrder = state.intent === 'order';
   const isCabinetScan = !isOrder && isIsgCabinetCode(state.scannedQr);
@@ -3886,11 +3936,14 @@ async function submitOpPin(pinRaw) {
       resolveScannedItem();
     }
   } catch (err) {
-    endSave(false, err.message);
+    resetSaveBar();
+    showSaveBar('err', err.message);
     vibrate([40, 40, 40]);
     toast(err.message, 'err');
     const inp = $('#opPinInput');
     if (inp) { inp.value = ''; $('#opPinBox')?.classList.remove('filled'); }
+  } finally {
+    opPinInFlight = false;
   }
 }
 
@@ -4766,7 +4819,8 @@ $('#qrModal').addEventListener('click', e => {
   if (e.target === $('#qrModal')) closeQrModal();
 });
 $('#saveBar').addEventListener('click', () => {
-  if ($('#saveBar').classList.contains('err')) $('#saveBar').hidden = true;
+  const bar = $('#saveBar');
+  if (bar.classList.contains('err') || bar.classList.contains('done') || bar.dataset.dismissible === '1') resetSaveBar();
 });
 
 document.addEventListener('visibilitychange', () => {
