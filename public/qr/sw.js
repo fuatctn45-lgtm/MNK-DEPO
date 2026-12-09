@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'operator-qr-cache-';
-const CACHE_NAME = 'operator-qr-cache-v2';
+const CACHE_NAME = 'operator-qr-cache-v3';
 const CORE_ASSETS = [
   './',
   './index.html',

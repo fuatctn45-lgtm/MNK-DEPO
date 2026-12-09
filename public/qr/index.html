@@ -1609,9 +1609,10 @@ const DEMO = {
 function readInitialQr() {
   const qs = new URLSearchParams(location.search);
   const q = qs.get('qr') || qs.get('code') || qs.get('id') || '';
-  if (q) return q.trim();
+  if (q) return extractCodeFromQr(q);
   if (location.hash && location.hash.startsWith('#qr=')) {
-    return decodeURIComponent(location.hash.slice(4)).trim();
+    try { return extractCodeFromQr(decodeURIComponent(location.hash.slice(4))); }
+    catch { return extractCodeFromQr(location.hash.slice(4)); }
   }
   return '';
 }
@@ -1692,9 +1693,22 @@ let scanRaf = null;
 let scanningBusy = false;
 let nativeDetector = null;
 let lastScanAt = 0;
+let camStartSeq = 0;
+let pinStepAt = 0;
+let authBootstrapUnsupported = false;
 
 if ('BarcodeDetector' in window) {
-  try { nativeDetector = new BarcodeDetector({formats:['qr_code']}); } catch {}
+  try {
+    if (typeof BarcodeDetector.getSupportedFormats === 'function') {
+      BarcodeDetector.getSupportedFormats().then(fmts => {
+        if (Array.isArray(fmts) && fmts.includes('qr_code')) {
+          try { nativeDetector = new BarcodeDetector({formats:['qr_code']}); } catch {}
+        }
+      }).catch(() => {});
+    } else {
+      nativeDetector = new BarcodeDetector({formats:['qr_code']});
+    }
+  } catch {}
 }
 
 async function acquireWakeLock() {
@@ -1901,9 +1915,17 @@ function updateStepper() {
 
 // API Client
 const inFlightReads = new Map();
+function shouldFallbackFromAuthBootstrap(err) {
+  const msg = String(err?.message || '');
+  return /Bilinmeyen işlem|Desteklenmeyen işlem|Oturum gerekli|Oturum imzası|Oturum süresi/i.test(msg);
+}
 async function api(action, payload = {}, sessionOverride = null) {
   if (state.mode === 'demo') return demoApi(action, payload);
-  const endpoint = state.mode === 'direct' ? state.directUrl : '/api/gas';
+  let effectiveMode = state.mode;
+  if (effectiveMode === 'proxy' && /\.github\.io$/i.test(location.hostname) && state.directUrl) {
+    effectiveMode = 'direct';
+  }
+  const endpoint = effectiveMode === 'direct' ? state.directUrl : '/api/gas';
   if (!endpoint) throw new Error('Apps Script /exec adresi tanımlı değil. Ayarlar sekmesinden bağlantıyı kaydedin.');
   const sess = sessionOverride !== null ? sessionOverride : state.session;
   const dedupable = action === 'bootstrap' || action === 'health';
@@ -1917,7 +1939,7 @@ async function api(action, payload = {}, sessionOverride = null) {
     try {
       res = await fetch(endpoint, {
         method: 'POST',
-        headers: {'Content-Type': state.mode === 'direct' ? 'text/plain;charset=utf-8' : 'application/json'},
+        headers: {'Content-Type': effectiveMode === 'direct' ? 'text/plain;charset=utf-8' : 'application/json'},
         body: JSON.stringify({action, payload, session: sess}),
         signal: ctrl?.signal
       });
@@ -1927,7 +1949,12 @@ async function api(action, payload = {}, sessionOverride = null) {
     } finally {
       if (tId) clearTimeout(tId);
     }
-    const out = await res.json().catch(() => ({ok:false, error:'Sunucu geçerli JSON döndürmedi.'}));
+    const out = await res.json().catch(() => ({
+      ok: false,
+      error: effectiveMode === 'proxy' && /\.github\.io$/i.test(location.hostname)
+        ? 'GitHub Pages üzerinde /api/gas sunucusu yok. Ayarlar sekmesinden Doğrudan Google Apps Script (/exec) bağlantısını seçin.'
+        : 'Sunucu geçerli JSON döndürmedi.'
+    }));
     if (!res.ok || !out.ok) {
       const msg = out.error || ('HTTP ' + res.status);
       if (action === 'purchaseOrderEmail' && /Bilinmeyen işlem/i.test(msg)) {
@@ -2102,6 +2129,7 @@ async function demoApi(action, p = {}) {
 
 // Camera & Universal QR Decoder (Android + iPhone Safari + Firefox)
 function stopCamera() {
+  camStartSeq++;
   if (scanRaf) cancelAnimationFrame(scanRaf);
   scanRaf = null;
   scanningBusy = false;
@@ -2116,13 +2144,14 @@ function stopCamera() {
 }
 
 
-function scheduleScanLoop(video) {
+function scheduleScanLoop(video, seq) {
   const canvas = $('#decodeCanvas');
   const ctx = canvas.getContext('2d', {willReadFrequently: true});
 
   let scanFrame = 0;
+  let nativeErrCount = 0;
   const tick = async (ts) => {
-    if (!state.camActive || !cameraStream || state.step !== 'scan') return;
+    if (seq !== camStartSeq || !state.camActive || !cameraStream || state.step !== 'scan' || state.tab !== 'scan') return;
     if (video.readyState >= 2 && video.videoWidth > 0 && !scanningBusy && (ts - lastScanAt > 110)) {
       lastScanAt = ts;
       scanningBusy = true;
@@ -2133,19 +2162,41 @@ function scheduleScanLoop(video) {
         if (nativeDetector) {
           try {
             const codes = await nativeDetector.detect(video);
+            nativeErrCount = 0;
             if (codes && codes[0]?.rawValue) raw = codes[0].rawValue;
-          } catch {}
+          } catch {
+            nativeErrCount++;
+            if (nativeErrCount >= 3) nativeDetector = null;
+          }
+        }
+        if (seq !== camStartSeq || !state.camActive || state.step !== 'scan' || state.tab !== 'scan') {
+          scanningBusy = false;
+          return;
         }
         if (!raw && typeof window.jsQR === 'function') {
-          const maxDim = 520;
-          const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
-          const w = Math.max(1, Math.round(video.videoWidth * scale));
-          const h = Math.max(1, Math.round(video.videoHeight * scale));
-          if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-          ctx.drawImage(video, 0, 0, w, h);
-          const img = ctx.getImageData(0, 0, w, h);
-          const res = window.jsQR(img.data, w, h, {inversionAttempts: scanFrame % 4 === 0 ? 'attemptBoth' : 'dontInvert'});
-          if (res && res.data) raw = res.data;
+          const vw = video.videoWidth, vh = video.videoHeight;
+          const useCenterCrop = scanFrame % 2 === 0;
+          if (useCenterCrop) {
+            const side = Math.max(1, Math.round(Math.min(vw, vh) * 0.72));
+            const sx = Math.max(0, Math.round((vw - side) / 2));
+            const sy = Math.max(0, Math.round((vh - side) / 2));
+            const dim = Math.min(640, side);
+            if (canvas.width !== dim || canvas.height !== dim) { canvas.width = dim; canvas.height = dim; }
+            ctx.drawImage(video, sx, sy, side, side, 0, 0, dim, dim);
+            const img = ctx.getImageData(0, 0, dim, dim);
+            const res = window.jsQR(img.data, dim, dim, {inversionAttempts: scanFrame % 4 === 0 ? 'attemptBoth' : 'dontInvert'});
+            if (res && res.data) raw = res.data;
+          } else {
+            const maxDim = 720;
+            const scale = Math.min(1, maxDim / Math.max(vw, vh));
+            const w = Math.max(1, Math.round(vw * scale));
+            const h = Math.max(1, Math.round(vh * scale));
+            if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+            ctx.drawImage(video, 0, 0, w, h);
+            const img = ctx.getImageData(0, 0, w, h);
+            const res = window.jsQR(img.data, w, h, {inversionAttempts: scanFrame % 4 === 1 ? 'attemptBoth' : 'dontInvert'});
+            if (res && res.data) raw = res.data;
+          }
         }
         if (raw) {
           const code = extractCodeFromQr(raw);
@@ -2159,17 +2210,20 @@ function scheduleScanLoop(video) {
       } catch {}
       scanningBusy = false;
     }
-    scanRaf = requestAnimationFrame(tick);
+    if (seq === camStartSeq && state.camActive && state.step === 'scan' && state.tab === 'scan') {
+      scanRaf = requestAnimationFrame(tick);
+    }
   };
   scanRaf = requestAnimationFrame(tick);
 }
 
 async function startCamera(silent = false) {
   stopCamera();
+  const seq = ++camStartSeq;
   state.camStoppedByUser = false;
   state.camError = '';
   const stage = $('#camStage');
-  if (!stage) return;
+  if (!stage || state.step !== 'scan' || state.tab !== 'scan') return;
 
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     state.camError = 'Canlı kamera bu tarayıcıda desteklenmiyor. Lütfen Android Chrome veya iPhone Safari ile HTTPS üzerinden açın.';
@@ -2177,6 +2231,7 @@ async function startCamera(silent = false) {
     return;
   }
 
+  let acquiredStream = null;
   try {
     const tries = [
       {audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}},
@@ -2185,10 +2240,16 @@ async function startCamera(silent = false) {
     ];
     let lastErr = null;
     for (const c of tries) {
-      try { cameraStream = await navigator.mediaDevices.getUserMedia(c); break; }
+      if (seq !== camStartSeq || state.step !== 'scan' || state.tab !== 'scan') return;
+      try { acquiredStream = await navigator.mediaDevices.getUserMedia(c); break; }
       catch (e) { lastErr = e; }
     }
-    if (!cameraStream) throw lastErr || new Error('Kamera açılamadı');
+    if (seq !== camStartSeq || state.step !== 'scan' || state.tab !== 'scan') {
+      if (acquiredStream) acquiredStream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    if (!acquiredStream) throw lastErr || new Error('Kamera açılamadı');
+    cameraStream = acquiredStream;
 
     const track = cameraStream.getVideoTracks()[0];
     if (track && typeof track.getCapabilities === 'function') {
@@ -2202,7 +2263,10 @@ async function startCamera(silent = false) {
     renderCamStage();
 
     const video = $('#camVideo');
-    if (!video) return;
+    if (!video || seq !== camStartSeq || state.step !== 'scan') {
+      stopCamera();
+      return;
+    }
     video.srcObject = cameraStream;
     video.setAttribute('playsinline', '');
     video.setAttribute('webkit-playsinline', '');
@@ -2216,10 +2280,22 @@ async function startCamera(silent = false) {
       video.addEventListener('loadedmetadata', done, {once: true});
       setTimeout(done, 1200);
     });
+    if (seq !== camStartSeq || state.step !== 'scan' || state.tab !== 'scan') {
+      stopCamera();
+      return;
+    }
     await video.play();
+    if (seq !== camStartSeq || state.step !== 'scan' || state.tab !== 'scan') {
+      stopCamera();
+      return;
+    }
     acquireWakeLock();
-    scheduleScanLoop(video);
+    scheduleScanLoop(video, seq);
   } catch (err) {
+    if (acquiredStream && acquiredStream !== cameraStream) {
+      acquiredStream.getTracks().forEach(t => t.stop());
+    }
+    if (seq !== camStartSeq || state.step !== 'scan' || state.tab !== 'scan') return;
     stopCamera();
     state.camError = err?.name === 'NotAllowedError'
       ? 'Kamera izni verilmedi. Tarayıcı ayarlarından kamera iznini açıp "Kamerayı Başlat" butonuna dokunun.'
@@ -2281,22 +2357,55 @@ async function toggleTorch() {
 
 
 function extractCodeFromQr(raw) {
-  const s = String(raw || '').trim();
+  const s = String(raw || '').replace(/[\u200B-\u200D\uFEFF\r\n]+/g, '').trim();
   if (!s) return '';
   try {
     if (/^https?:\/\//i.test(s)) {
       const u = new URL(s);
-      const q = u.searchParams.get('qr') || u.searchParams.get('code') || u.searchParams.get('id');
+      const q = u.searchParams.get('qr') || u.searchParams.get('code') || u.searchParams.get('id') || u.searchParams.get('kod');
       if (q) return q.trim();
+      if (u.hash) {
+        const hm = u.hash.match(/(?:^|[#&])(?:qr|code|id)=([^&]+)/i);
+        if (hm && hm[1]) {
+          try { return decodeURIComponent(hm[1]).trim(); } catch { return hm[1].trim(); }
+        }
+      }
     }
   } catch {}
   return s;
+}
+
+function legacyQrNorm(s) {
+  return norm(String(s || '').toUpperCase().replace(/[^0-9A-Z $%*+\-./:]/g, '-').slice(0, 25));
+}
+
+function findItemByQr(list, code) {
+  if (!Array.isArray(list) || !code) return null;
+  const clean = extractCodeFromQr(code);
+  const q = norm(clean);
+  if (!q) return null;
+  let found = list.find(x => norm(x.id) === q || norm(x.code) === q);
+  if (found) return found;
+  const fq = flatKey(clean);
+  if (fq) {
+    found = list.find(x => flatKey(x.id) === fq || flatKey(x.code) === fq);
+    if (found) return found;
+  }
+  found = list.find(x => legacyQrNorm(x.id) === q || legacyQrNorm(x.code) === q);
+  if (found) return found;
+  if (clean.length >= 24) {
+    found = list.find(x => norm(x.id).startsWith(q) || norm(x.code).startsWith(q));
+    if (found) return found;
+  }
+  return null;
 }
 
 function selectQrCode(code) {
   const clean = extractCodeFromQr(code);
   if (!clean) return toast('QR kodu okunamadı.', 'err');
   stopCamera();
+  resetSaveBar();
+  pinStepAt = Date.now();
   state.intent = 'scan';
   state.scannedQr = clean;
   state.user = null;
@@ -2422,6 +2531,7 @@ function startOrderFlow(seedItem = null) {
 
 function resetToScan() {
   stopCamera();
+  resetSaveBar();
   state.camStoppedByUser = false;
   state.camError = '';
   state.tab = 'scan';
@@ -2456,7 +2566,7 @@ function resolveScannedItem() {
     render();
     return;
   }
-  const found = state.stock.find(x => norm(x.id) === norm(code) || norm(x.code) === norm(code));
+  const found = findItemByQr(state.stock, code);
   if (!found) {
     toast('Okutulan QR stok kartıyla eşleşmedi: ' + code, 'err');
     state.item = null;
@@ -3770,16 +3880,17 @@ function stockVisibleForRole(list, role) {
 function hasQrInStock(list, qr) {
   if (!qr) return false;
   if (isIsgCabinetCode(qr)) return list.some(x => isIsgItem(x) || isLikelyPpeByName(x));
-  const q = norm(qr);
-  if (!q) return false;
-  return list.some(x => norm(x.id) === q || norm(x.code) === q);
+  return !!findItemByQr(list, qr);
 }
 
 let opPinInFlight = false;
 async function submitOpPin(pinRaw) {
   if (opPinInFlight) return;
   const pin = String(pinRaw || '').replace(/\s+/g, '').trim();
-  if (!pin) return toast('Lütfen operatör PIN’inizi tuşlayın.', 'err');
+  if (!pin) {
+    if (Date.now() - pinStepAt < 400) return;
+    return toast('Lütfen operatör PIN’inizi tuşlayın.', 'err');
+  }
   opPinInFlight = true;
   resetSaveBar();
   const cached = loadStockCache();
@@ -3793,15 +3904,17 @@ async function submitOpPin(pinRaw) {
   beginSave(canTryFastAuth ? 'PIN doğrulanıyor...' : 'Doğrulanıyor ve stok alınıyor...');
   try {
     let auth = null, preloadedBoot = null;
-    if (canTryFastAuth) {
+    if (canTryFastAuth || authBootstrapUnsupported) {
       auth = await api('auth', {pin, client: 'QR_TERMINAL'});
     } else {
       try {
         const ab = await api('authBootstrap', {pin, client: 'QR_TERMINAL', light: true});
+        if (!ab?.user || !ab?.session) throw new Error('Bilinmeyen işlem: authBootstrap');
         auth = {user: ab.user, session: ab.session};
         preloadedBoot = ab.boot || null;
       } catch (abErr) {
-        if (/Bilinmeyen işlem:\s*authBootstrap/i.test(String(abErr?.message || ''))) {
+        if (shouldFallbackFromAuthBootstrap(abErr)) {
+          authBootstrapUnsupported = true;
           auth = await api('auth', {pin, client: 'QR_TERMINAL'});
         } else throw abErr;
       }
@@ -4413,7 +4526,11 @@ document.addEventListener('keydown', e => {
     updatePinInput(inp, inp.value.slice(0, -1));
   } else if (e.key === 'Enter') {
     e.preventDefault();
-    inp.closest('form')?.requestSubmit();
+    if (state.step === 'pin' && Date.now() - pinStepAt < 400 && !inp.value) return;
+    const frm = inp.closest('form');
+    if (frm?.id === 'opPinForm') submitOpPin(inp.value);
+    else if (typeof frm?.requestSubmit === 'function') frm.requestSubmit();
+    else frm?.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
   }
 });
 
@@ -4687,6 +4804,7 @@ document.addEventListener('click', async e => {
     if (mode === 'direct' && !url) return toast('Doğrudan mod için /exec adresi girin.', 'err');
     state.mode = mode;
     state.directUrl = url;
+    authBootstrapUnsupported = false;
     localStorage.setItem('depo.mode', mode);
     localStorage.setItem('depo.directUrl', url);
     updateConnBadge();
