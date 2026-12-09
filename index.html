@@ -1288,6 +1288,108 @@ mark.search-hl{background:#FFE600;color:#0F172A;font-weight:700;padding:0 3px;bo
 .opcab-vis-info{min-width:0;flex:1}
 .opcab-vis-info b{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13.5px;color:var(--ink)}
 .opcab-vis-info small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+/* KKD Interactive Body Diagram (OP Dolap) */
+.kkdmap-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
+.kkdmap-bar-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kkdmap-bar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kkdmap-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--muted)}
+.kkdmap-legend span{display:inline-flex;align-items:center;gap:5px}
+.kkdmap-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.kkdmap-legend i.ok{background:#16a34a}
+.kkdmap-legend i.low{background:#dc2626}
+.kkdmap-legend i.empty{background:#94a3b8}
+.kkdmap-stage{position:relative;display:grid;grid-template-columns:minmax(240px,1fr) minmax(260px,320px) minmax(240px,1fr);gap:24px 56px;align-items:stretch;padding:22px 20px;background:radial-gradient(circle at 50% 44%,rgba(14,165,233,.045),transparent 62%),var(--surface);overflow:hidden}
+.kkdmap-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.kkdmap-arrow-path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .16s,stroke-width .16s,opacity .16s}
+.kkdmap-arrow-path.st-ok{stroke:#16a34a;opacity:.72}
+.kkdmap-arrow-path.st-low{stroke:#dc2626;opacity:.88;stroke-width:2.35}
+.kkdmap-arrow-path.st-empty{stroke:#94a3b8;opacity:.55;stroke-dasharray:4 4}
+.kkdmap-arrow-path.is-active{stroke-width:3.2;opacity:1}
+.kkdmap-arrow-path.is-drop{stroke:var(--orange);stroke-width:3.4;opacity:1;stroke-dasharray:6 4;animation:kkdDash .55s linear infinite}
+@keyframes kkdDash{to{stroke-dashoffset:-20}}
+.kkdmap-arrow-dot{transition:fill .16s,r .16s}
+.kkdmap-arrow-dot.st-ok{fill:#16a34a}
+.kkdmap-arrow-dot.st-low{fill:#dc2626}
+.kkdmap-arrow-dot.st-empty{fill:#94a3b8}
+.kkdmap-arrow-dot.is-drop{fill:var(--orange)}
+.kkdmap-col{display:flex;flex-direction:column;justify-content:space-between;gap:12px;position:relative;z-index:3;min-width:0}
+.kkdmap-center{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:3;min-height:510px}
+.kkdmap-worker-wrap{position:relative;width:100%;max-width:300px;display:flex;flex-direction:column;align-items:center}
+.kkdmap-worker-title{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;text-align:center}
+.kkdmap-worker-svg{width:100%;height:auto;max-height:515px;display:block;user-select:none}
+.kkd-part{cursor:pointer;transition:filter .16s,opacity .16s}
+.kkd-part .kkd-fill{transition:fill .18s,stroke .18s,stroke-width .18s}
+.kkd-part.st-ok .kkd-fill{fill:#22c55e;stroke:#15803d;stroke-width:1.8}
+.kkd-part.st-ok .kkd-fill-soft{fill:#bbf7d0;stroke:#16a34a;stroke-width:1.5}
+.kkd-part.st-low .kkd-fill{fill:#ef4444;stroke:#991b1b;stroke-width:2}
+.kkd-part.st-low .kkd-fill-soft{fill:#fecaca;stroke:#dc2626;stroke-width:1.7}
+.kkd-part.st-empty .kkd-fill{fill:#cbd5e1;stroke:#64748b;stroke-width:1.4}
+.kkd-part.st-empty .kkd-fill-soft{fill:#e2e8f0;stroke:#94a3b8;stroke-width:1.3}
+.kkd-part.is-hover,.kkd-part:hover{filter:drop-shadow(0 0 8px rgba(15,23,42,.22))}
+.kkd-part.is-drop{filter:drop-shadow(0 0 11px rgba(234,88,12,.6))}
+.kkd-part.is-drop .kkd-fill{fill:#fb923c!important;stroke:#c2410c!important;stroke-width:2.4!important}
+.kkd-anchor{transition:r .15s,fill .15s,stroke .15s}
+.kkd-part.st-ok .kkd-anchor{fill:#16a34a;stroke:#fff;stroke-width:2}
+.kkd-part.st-low .kkd-anchor{fill:#dc2626;stroke:#fff;stroke-width:2}
+.kkd-part.st-empty .kkd-anchor{fill:#94a3b8;stroke:#fff;stroke-width:2}
+.kkd-part.is-drop .kkd-anchor{fill:var(--orange);stroke:#fff;stroke-width:2.2}
+.kkdmap-zone{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:10px 11px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s,transform .14s;display:flex;flex-direction:column;gap:8px;min-width:0}
+.kkdmap-zone.st-ok{border-color:rgba(22,163,74,.38);background:linear-gradient(180deg,var(--surface) 0%,rgba(22,163,74,.03) 100%)}
+.kkdmap-zone.st-low{border-color:rgba(220,38,38,.48);background:linear-gradient(180deg,var(--surface) 0%,rgba(220,38,38,.045) 100%)}
+.kkdmap-zone.st-empty{border-style:dashed;border-color:var(--border)}
+.kkdmap-zone.is-hover,.kkdmap-zone:hover{box-shadow:0 6px 18px rgba(15,23,42,.08);transform:translateY(-1px)}
+.kkdmap-zone.st-ok.is-hover,.kkdmap-zone.st-ok:hover{border-color:#16a34a}
+.kkdmap-zone.st-low.is-hover,.kkdmap-zone.st-low:hover{border-color:#dc2626}
+.kkdmap-stage.is-dragging .kkdmap-zone{border-style:dashed}
+.kkdmap-zone.is-drop{border:2px dashed var(--orange)!important;background:rgba(234,88,12,.07)!important;box-shadow:0 0 0 4px rgba(234,88,12,.12);transform:scale(1.015)}
+.kkdmap-zone-head{display:flex;align-items:center;gap:9px;min-width:0}
+.kkdmap-zone-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 34px;background:#1e293b;color:#fff;transition:background .15s}
+.kkdmap-zone.st-ok .kkdmap-zone-ico{background:#15803d}
+.kkdmap-zone.st-low .kkdmap-zone-ico{background:#dc2626}
+.kkdmap-zone.st-empty .kkdmap-zone-ico{background:#64748b}
+.kkdmap-zone-ico svg{width:19px;height:19px}
+.kkdmap-zone-titles{min-width:0;flex:1}
+.kkdmap-zone-titles b{display:block;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:var(--ink);line-height:1.2}
+.kkdmap-zone-titles small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.kkdmap-zone-stat{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.kkdmap-zone-stat strong{display:block;font-size:11.5px;font-weight:800;white-space:nowrap}
+.kkdmap-zone-stat small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap}
+.kkdmap-zone.st-ok .kkdmap-zone-stat strong{color:#15803d}
+.kkdmap-zone.st-low .kkdmap-zone-stat strong{color:#dc2626}
+.kkdmap-zone.st-empty .kkdmap-zone-stat strong{color:var(--muted)}
+.kkdmap-items{display:flex;flex-direction:column;gap:5px}
+.kkdmap-item{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:8px;border:1px solid var(--border);background:var(--surface);font-size:11.5px;cursor:grab;transition:border-color .12s,background .12s,opacity .12s;min-width:0}
+.kkdmap-item:hover{border-color:var(--orange);background:rgba(234,88,12,.04)}
+.kkdmap-item:active{cursor:grabbing}
+.kkdmap-item.is-dragging{opacity:.4}
+.kkdmap-item.is-low{border-color:rgba(220,38,38,.36);background:rgba(220,38,38,.05)}
+.kkdmap-grip{color:var(--muted);font-size:12px;line-height:1;letter-spacing:-1px;flex:none;user-select:none;opacity:.65}
+.kkdmap-item-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:var(--ink)}
+.kkdmap-item-qty{flex:none;font-weight:800;font-variant-numeric:tabular-nums;font-size:11px;color:#15803d;white-space:nowrap}
+.kkdmap-item.is-low .kkdmap-item-qty{color:#dc2626}
+.kkdmap-empty-hint{font-size:11px;color:var(--muted);text-align:center;padding:5px 4px;border-radius:7px;background:rgba(148,163,184,.08)}
+.kkdmap-pool{padding:14px 18px;border-top:1px solid var(--border);background:#f8fafc;transition:background .15s,border-color .15s}
+.kkdmap-pool.is-drop{background:rgba(234,88,12,.08);border-top:2px dashed var(--orange)}
+.kkdmap-pool-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.kkdmap-pool-head b{font-size:12.5px;color:var(--ink)}
+.kkdmap-pool-head small{font-size:11.5px;color:var(--muted)}
+.kkdmap-pool-list{display:flex;flex-wrap:wrap;gap:7px}
+.kkdmap-pool-list .kkdmap-item{max-width:250px;padding:6px 9px}
+.kkdmap-modal-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.kkdmap-modal-row.is-low{border-color:rgba(220,38,38,.4);background:rgba(220,38,38,.035)}
+.kkdmap-modal-list{display:grid;gap:8px;max-height:46vh;overflow:auto;padding-right:2px}
+.kkdmap-modal-select{height:32px;padding:0 8px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:12px;font-weight:600;background:var(--surface);color:var(--ink)}
+@media (max-width:1020px){
+ .kkdmap-stage{grid-template-columns:1fr;gap:14px;padding:16px}
+ .kkdmap-arrows{display:none}
+ .kkdmap-center{order:-1;min-height:auto;padding:4px 0 8px}
+ .kkdmap-worker-wrap{max-width:230px}
+ .kkdmap-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media (max-width:600px){
+ .kkdmap-col{grid-template-columns:1fr}
+ .kkdmap-modal-row{grid-template-columns:1fr;gap:8px}
+}
 .opcab-vis-add{display:flex;gap:8px;margin-bottom:12px}
 .opcab-vis-add input{flex:1;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:13.5px;background:#fff}
 @media (max-width:960px){.opcab-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1679,6 +1781,31 @@ body.win-touch.vk-open .modal-body{padding-bottom:260px}
 :root[data-theme="night"] .opcab-role-tag{background:rgba(99,102,241,.16);color:#c7d2fe;border-color:rgba(129,140,248,.35)}
 :root[data-theme="night"] .opcab-role-tag.isg{background:rgba(34,184,230,.15);color:#7dd3fc;border-color:rgba(34,184,230,.36)}
 :root[data-theme="night"] .opcab-hide-btn:hover{background:rgba(239,68,68,.16);border-color:rgba(248,113,113,.4);color:#fca5a5}
+:root[data-theme="night"] .kkdmap-bar{background:#12161c;border-color:#232c37}
+:root[data-theme="night"] .kkdmap-stage{background:radial-gradient(circle at 50% 44%,rgba(34,184,230,.08),transparent 62%),#0e1218}
+:root[data-theme="night"] .kkdmap-zone{background:#141a22;border-color:#26303d}
+:root[data-theme="night"] .kkdmap-zone.st-ok{border-color:rgba(52,211,153,.36);background:linear-gradient(180deg,#141b22 0%,rgba(16,185,129,.08) 100%)}
+:root[data-theme="night"] .kkdmap-zone.st-low{border-color:rgba(248,113,113,.48);background:linear-gradient(180deg,#18141a 0%,rgba(239,68,68,.12) 100%)}
+:root[data-theme="night"] .kkdmap-zone.st-ok .kkdmap-zone-stat strong,
+:root[data-theme="night"] .kkdmap-item-qty{color:#6ee7b7}
+:root[data-theme="night"] .kkdmap-zone.st-low .kkdmap-zone-stat strong,
+:root[data-theme="night"] .kkdmap-item.is-low .kkdmap-item-qty{color:#fca5a5}
+:root[data-theme="night"] .kkdmap-zone.is-drop{border-color:#22b8e6!important;background:rgba(34,184,230,.14)!important;box-shadow:0 0 0 4px rgba(34,184,230,.18)}
+:root[data-theme="night"] .kkdmap-arrow-path.is-drop{stroke:#22b8e6}
+:root[data-theme="night"] .kkdmap-arrow-dot.is-drop{fill:#22b8e6}
+:root[data-theme="night"] .kkd-part.is-drop .kkd-fill{fill:#38bdf8!important;stroke:#0284c7!important}
+:root[data-theme="night"] .kkd-part.is-drop .kkd-anchor{fill:#22b8e6}
+:root[data-theme="night"] .kkd-part.st-empty .kkd-fill{fill:#334155;stroke:#64748b}
+:root[data-theme="night"] .kkd-part.st-empty .kkd-fill-soft{fill:#1e293b;stroke:#475569}
+:root[data-theme="night"] .kkdmap-item{background:#0f141b;border-color:#26303d;color:#e2e8f0}
+:root[data-theme="night"] .kkdmap-item:hover{border-color:#22b8e6;background:rgba(34,184,230,.1)}
+:root[data-theme="night"] .kkdmap-item.is-low{border-color:rgba(248,113,113,.38);background:rgba(239,68,68,.12)}
+:root[data-theme="night"] .kkdmap-empty-hint{background:rgba(148,163,184,.08);color:#94a3b8}
+:root[data-theme="night"] .kkdmap-pool{background:#0c1015;border-color:#232c37}
+:root[data-theme="night"] .kkdmap-pool.is-drop{background:rgba(34,184,230,.12);border-top-color:#22b8e6}
+:root[data-theme="night"] .kkdmap-modal-row{background:#141a22;border-color:#26303d}
+:root[data-theme="night"] .kkdmap-modal-row.is-low{background:rgba(239,68,68,.12);border-color:rgba(248,113,113,.4)}
+:root[data-theme="night"] .kkdmap-modal-select{background:#0d1218;border-color:#2a3544;color:#f1f5f9}
 :root[data-theme="night"] .quote-toolbar{background:#0e1218;border-color:#222a34}
 :root[data-theme="night"] .quote-filters{border-color:#222a34}
 :root[data-theme="night"] .quote-filters select,
@@ -4902,7 +5029,7 @@ function mergeOpCabinetWithLocal(serverData){
  }
  return loc||serverData||{mins:{},byOperator:{},hiddenOperators:[],customOperators:[],stock:[],history:[]};
 }
-const state={user:null,session:'',page:'dashboard',data:null,mode:localStorage.getItem('depo.mode')||'demo',directUrl:localStorage.getItem('depo.directUrl')||'',busy:false,stockFilter:{depot:'TUMU',query:'',status:'TUMU',category:'',usage:''},opCabinetFilter:{status:'TUMU',query:''},opCabinetSelected:'',orderFilter:{status:'TUMU',query:''},orderView:'list',orderDraft:null,quoteTab:'create',quoteFilter:{mode:'missing',depot:'TUMU',company:'',query:''},quoteSelected:{},quoteCustomItems:[],quoteDraft:null,movQuery:'',analysis:null,analysisTab:'items',anaFilter:{range:'year',depot:'Tümü',sort:'frequency'},opKkdData:null,opKkdFilter:{range:'week',start:'',end:'',source:'ALL',status:'ALL',query:'',sort:'totalDesc',thresholdPct:150},ppe:null,ppeTab:'analysis',ppeRange:'30d',ppeStart:'',ppeEnd:'',ppeUsageQuery:'',ppeFilter:{status:'TUMU',query:'',range:'all',start:'',end:''},cost:null,costFilter:{range:'year',depot:'TUMU',group:'machine',query:'',sort:'cost'},labelCfg:loadLabelCfg(),pendingQr:new URLSearchParams(location.search).get('qr')||''};
+const state={user:null,session:'',page:'dashboard',data:null,mode:localStorage.getItem('depo.mode')||'demo',directUrl:localStorage.getItem('depo.directUrl')||'',busy:false,stockFilter:{depot:'TUMU',query:'',status:'TUMU',category:'',usage:''},opCabinetFilter:{status:'TUMU',query:''},opCabinetSelected:'',opCabinetView:localStorage.getItem('depo.opcab.view')||'diagram',orderFilter:{status:'TUMU',query:''},orderView:'list',orderDraft:null,quoteTab:'create',quoteFilter:{mode:'missing',depot:'TUMU',company:'',query:''},quoteSelected:{},quoteCustomItems:[],quoteDraft:null,movQuery:'',analysis:null,analysisTab:'items',anaFilter:{range:'year',depot:'Tümü',sort:'frequency'},opKkdData:null,opKkdFilter:{range:'week',start:'',end:'',source:'ALL',status:'ALL',query:'',sort:'totalDesc',thresholdPct:150},ppe:null,ppeTab:'analysis',ppeRange:'30d',ppeStart:'',ppeEnd:'',ppeUsageQuery:'',ppeFilter:{status:'TUMU',query:'',range:'all',start:'',end:''},cost:null,costFilter:{range:'year',depot:'TUMU',group:'machine',query:'',sort:'cost'},labelCfg:loadLabelCfg(),pendingQr:new URLSearchParams(location.search).get('qr')||''};
 
 const inFlightReads=new Map();
 async function api(action,payload={},sessionOverride=null){
@@ -10252,6 +10379,430 @@ function renderOpCabinet(){
   return`<article class="opcab-card ${op.belowCount?'low':''}" data-opcab-open="${esc(op.operator)}" tabindex="0" role="button"><div class="opcab-card-top"><div class="opcab-op"><span class="avatar">${esc((op.operator||'O')[0])}</span><div><b>${esc(op.operator)}</b><div class="opcab-role-row">${roleTag}${scopeTag}</div></div></div><span class="badge ${op.belowCount?'danger':'success'}">${op.belowCount?`Min Altında (${op.belowCount})`:'Dolap Tam'}</span></div>${totalsHtml}<div class="opcab-card-foot"><button type="button" class="opcab-hide-btn" data-opcab-hide="${esc(op.operator)}" title="Dolabı olmayan bu personeli gizle">Gizle</button><em>Dolabı Aç →</em></div></article>`;
  }).join('')}</div>`:'<div class="empty">Kriterlere uyan personel dolabı bulunamadı. Üstteki <b>Dolap Ekle / Gizle</b> butonundan dolap ekleyebilirsiniz.</div>'}</section>`;
 }
+const OP_KKD_ZONES_KEY='depo.opcab.zones.v1';
+const OP_KKD_ZONES=[
+ {id:'head',side:'left',title:'BAŞ',sub:'Baret / Şapka',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 0 1 16 0"/><path d="M2 15h20v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2z"/><path d="M12 7v8"/></svg>'},
+ {id:'ear',side:'left',title:'KULAK',sub:'Kulak Koruyucu / Kulaklık',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/></svg>'},
+ {id:'body',side:'left',title:'VÜCUT',sub:'Forma / Yağmurluk / Tulum',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l-5 3 2 5 3-1v9h8v-9l3 1 2-5-5-3-4 2-4-2z"/></svg>'},
+ {id:'harness',side:'left',title:'KEMER & HALAT',sub:'Emniyet Kemeri / Yaşam Halatı',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v18M16 3v18M5 12h14M6 17h12"/><circle cx="12" cy="12" r="2"/></svg>'},
+ {id:'eye',side:'right',title:'GÖZ',sub:'Koruyucu Gözlük',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="9" width="8" height="6" rx="3"/><rect x="14" y="9" width="8" height="6" rx="3"/><path d="M10 12h4"/></svg>'},
+ {id:'respiratory',side:'right',title:'SOLUNUM',sub:'Toz / Gaz Maskesi & Filtre',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10c0-2 2.5-3 6-3s6 1 6 3v4c0 3-2.5 5-6 5s-6-2-6-5v-4z"/><path d="M6 12H3M21 12h-3M9 13h6"/></svg>'},
+ {id:'hand',side:'right',title:'EL',sub:'Kimyasal / Isı / Kaynak Eldiveni',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a1.5 1.5 0 0 0-3 0v4M15 10V4.5a1.5 1.5 0 0 0-3 0V10M12 10V5.5a1.5 1.5 0 0 0-3 0V12M9 12V8.5a1.5 1.5 0 0 0-3 0V15a6 6 0 0 0 12 0v-4z"/></svg>'},
+ {id:'knee',side:'right',title:'DİZ',sub:'Koruyucu Dizlik',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="16" rx="5"/><path d="M6 10h12M6 14h12"/></svg>'},
+ {id:'foot',side:'right',title:'AYAK',sub:'İş Botu / Yağmur Çizmesi',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v10l-2 3v3h15v-3l-5-2-2-11H7z"/></svg>'}
+];
+const OP_KKD_ZONE_MAP_BY_ID=Object.fromEntries(OP_KKD_ZONES.map(z=>[z.id,z]));
+let opKkdDragItemId='';
+let opKkdResizeObs=null;
+function loadOpKkdZoneMap(){try{const o=JSON.parse(localStorage.getItem(OP_KKD_ZONES_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch{return{};}}
+function saveOpKkdZoneMap(map){try{localStorage.setItem(OP_KKD_ZONES_KEY,JSON.stringify(map||{}));}catch{}}
+function opKkdItemKey(item){return norm(item?.code||item?.id||'');}
+function guessKkdZoneForItem(item){
+ const txt=norm([item?.name,item?.code,item?.category,item?.id].join(' '));
+ if(!txt)return 'pool';
+ if(/BARET|SAPKA|KASK|BAS KOR/.test(txt))return 'head';
+ if(/GOZLUK|VIZOR|GOGGLE|YUZ SIPER/.test(txt))return 'eye';
+ if(/MASKE|FILTRE|DRAGER|SOLUNUM|FFP|RESPIRAT/.test(txt))return 'respiratory';
+ if(/KULAK|HELBERG|MANSON|TIKAC/.test(txt))return 'ear';
+ if(/KEMER|HALAT|LANYARD|ANKRAJ|YASAM|EMNIYET KEM/.test(txt))return 'harness';
+ if(/ELDIVEN|JUBA|THERMO|KAYNAK EL|MONTAJ EL|NITRIL|WELDY|PUNTA/.test(txt))return 'hand';
+ if(/DIZLIK|DIZ KOR/.test(txt))return 'knee';
+ if(/CIZME|AYAKKABI|BOT|CELIK BURUN|SAFETY BOOT/.test(txt))return 'foot';
+ if(/YAGMURLUK|YAMURLUK|FORMA|TULUM|YELEK|ONLUK|MONT|KIYAFET|ELBISE|IS ELB/.test(txt))return 'body';
+ return 'pool';
+}
+function getItemKkdZone(item,zoneMap){
+ const map=zoneMap||loadOpKkdZoneMap();
+ const k1=opKkdItemKey(item), k2=norm(item?.id||'');
+ const saved=(k1&&map[k1])||(k2&&map[k2])||'';
+ if(saved==='pool'||OP_KKD_ZONE_MAP_BY_ID[saved])return saved;
+ return guessKkdZoneForItem(item);
+}
+function setItemKkdZone(itemId,targetZone){
+ const summaries=getOpCabinetSummary();
+ const cur=summaries.find(x=>norm(x.operator)===norm(state.opCabinetSelected));
+ const row=cur?.rows.find(r=>norm(r.item.id)===norm(itemId)||norm(r.item.code)===norm(itemId));
+ const item=row?.item||getAllStockUi().find(x=>norm(x.id)===norm(itemId)||norm(x.code)===norm(itemId));
+ const key=item?opKkdItemKey(item):norm(itemId);
+ if(!key)return;
+ const z=(targetZone==='pool'||OP_KKD_ZONE_MAP_BY_ID[targetZone])?targetZone:'pool';
+ const map=loadOpKkdZoneMap();
+ map[key]=z;
+ if(item?.id&&norm(item.id)!==key)map[norm(item.id)]=z;
+ saveOpKkdZoneMap(map);
+ const zLabel=z==='pool'?'Atanmamış Havuz':OP_KKD_ZONE_MAP_BY_ID[z].title;
+ renderOpCabinet();
+ toast(`${item?.name||itemId} → ${zLabel} bölgesine yerleştirildi.`);
+}
+function autoAssignAllKkdZones(){
+ const summaries=getOpCabinetSummary();
+ const cur=summaries.find(x=>norm(x.operator)===norm(state.opCabinetSelected));
+ const map=loadOpKkdZoneMap();
+ let placed=0;
+ (cur?.rows||[]).forEach(r=>{
+  const k=opKkdItemKey(r.item), kId=norm(r.item.id);
+  const g=guessKkdZoneForItem(r.item);
+  if(k)map[k]=g;
+  if(kId&&kId!==k)map[kId]=g;
+  if(g!=='pool')placed++;
+ });
+ saveOpKkdZoneMap(map);
+ renderOpCabinet();
+ toast(`Otomatik yerleşim tamamlandı (${placed} kalem vücut bölgelerine yerleştirildi).`);
+}
+function clearAllKkdZonesToPool(){
+ const summaries=getOpCabinetSummary();
+ const cur=summaries.find(x=>norm(x.operator)===norm(state.opCabinetSelected));
+ const map=loadOpKkdZoneMap();
+ (cur?.rows||[]).forEach(r=>{
+  const k=opKkdItemKey(r.item), kId=norm(r.item.id);
+  if(k)map[k]='pool';
+  if(kId&&kId!==k)map[kId]='pool';
+ });
+ saveOpKkdZoneMap(map);
+ renderOpCabinet();
+ toast('Tüm dolap malzemeleri havuza alındı. Sürükleyip istediğiniz bölgelere bırakabilirsiniz.');
+}
+function buildOpKkdZoneGroups(cur){
+ const zoneMap=loadOpKkdZoneMap();
+ const groups={pool:[]};
+ OP_KKD_ZONES.forEach(z=>{groups[z.id]=[];});
+ (cur?.rows||[]).forEach(r=>{
+  const zId=getItemKkdZone(r.item,zoneMap);
+  (groups[zId]||groups.pool).push(r);
+ });
+ const stats={};
+ OP_KKD_ZONES.forEach(z=>{
+  const list=groups[z.id]||[];
+  const lowRows=list.filter(r=>r.isLow);
+  const deficit=Math.round(lowRows.reduce((s,r)=>s+(Number(r.deficit)||0),0)*100)/100;
+  const totalQty=Math.round(list.reduce((s,r)=>s+(Number(r.cabQty)||0),0)*100)/100;
+  const status=!list.length?'empty':(lowRows.length?'low':'ok');
+  stats[z.id]={zone:z,rows:list,lowCount:lowRows.length,deficit,totalQty,status};
+ });
+ return{groups,stats,pool:groups.pool};
+}
+function renderOpKkdWorkerSvg(stats){
+ const st=id=>stats[id]?.status||'empty';
+ const lbl=id=>{const s=stats[id];if(!s||!s.rows.length)return`${OP_KKD_ZONE_MAP_BY_ID[id]?.title||id} · Boş`;return`${s.zone.title} · ${s.rows.length} kalem (${s.lowCount?`${s.lowCount} eksik`:'Tam'})`;};
+ return`<svg class="kkdmap-worker-svg" viewBox="0 0 320 560" role="img" aria-label="Tam KKD Giydirilmiş İşçi Şeması">
+  <defs>
+   <linearGradient id="kkdSkinGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3d2b3"/><stop offset="100%" stop-color="#e2b48d"/></linearGradient>
+   <linearGradient id="kkdPantsGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#475569"/><stop offset="100%" stop-color="#334155"/></linearGradient>
+  </defs>
+  <!-- Ankraj Direği -->
+  <g opacity=".78">
+   <rect x="20" y="34" width="12" height="492" rx="3" fill="#94a3b8" stroke="#64748b" stroke-width="1.4"/>
+   <rect x="14" y="72" width="24" height="12" rx="3" fill="#64748b"/>
+   <circle cx="38" cy="78" r="5" fill="none" stroke="#475569" stroke-width="2.2"/>
+   <text x="14" y="24" font-size="9.5" font-weight="800" fill="currentColor" opacity=".62">ANKRAJ</text>
+  </g>
+  <!-- Zemin Gölgesi -->
+  <ellipse cx="166" cy="526" rx="74" ry="10" fill="currentColor" opacity=".1"/>
+  <!-- Temel İnsan Silueti (Boyun, Kafa, Pantolon) -->
+  <g>
+   <rect x="155" y="116" width="22" height="22" rx="6" fill="url(#kkdSkinGrad)" stroke="#94a3b8" stroke-width="1"/>
+   <ellipse cx="166" cy="92" rx="25" ry="30" fill="url(#kkdSkinGrad)" stroke="#94a3b8" stroke-width="1.2"/>
+   <path d="M130 272 L202 272 L208 474 L173 474 L166 350 L159 474 L124 474 Z" fill="url(#kkdPantsGrad)" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 1. VÜCUT (Forma / Yağmurluk / İş Kıyafeti) -->
+  <g class="kkd-part st-${st('body')}" data-kkd-zone="body" data-kkd-drop="body" pointer-events="all">
+   <title>${esc(lbl('body'))}</title>
+   <path class="kkd-fill" d="M114 142 Q166 128 218 142 L238 228 L213 234 L202 180 L202 274 L130 274 L130 180 L119 234 L94 228 Z" stroke-linejoin="round"/>
+   <path d="M166 138 L166 272" stroke="rgba(15,23,42,.26)" stroke-width="1.5" fill="none"/>
+   <path d="M150 135 L166 152 L182 135" stroke="rgba(15,23,42,.28)" stroke-width="1.5" fill="none"/>
+   <circle class="kkd-anchor" data-kkd-anchor="body" cx="112" cy="182" r="4.8"/>
+  </g>
+
+  <!-- 2. KEMER & HALAT (Emniyet Kemeri + Ankraj Halatı) -->
+  <g class="kkd-part st-${st('harness')}" data-kkd-zone="harness" data-kkd-drop="harness" pointer-events="all">
+   <title>${esc(lbl('harness'))}</title>
+   <path d="M39 83 C36 168 48 258 128 266" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+   <path d="M39 83 C36 168 48 258 128 266" fill="none" stroke="rgba(15,23,42,.25)" stroke-width="1.2" stroke-dasharray="5 4"/>
+   <rect class="kkd-fill" x="140" y="138" width="10" height="126" rx="3"/>
+   <rect class="kkd-fill" x="182" y="138" width="10" height="126" rx="3"/>
+   <rect class="kkd-fill" x="139" y="180" width="54" height="11" rx="3"/>
+   <rect class="kkd-fill" x="126" y="256" width="80" height="15" rx="4"/>
+   <rect x="159" y="254" width="14" height="19" rx="2" fill="#0f172a" stroke="#fff" stroke-width="1"/>
+   <path class="kkd-fill" d="M130 271 L142 271 L156 320 L144 323 Z"/>
+   <path class="kkd-fill" d="M202 271 L190 271 L176 320 L188 323 Z"/>
+   <circle class="kkd-anchor" data-kkd-anchor="harness" cx="118" cy="264" r="4.8"/>
+  </g>
+
+  <!-- 3. EL (Eldivenler) -->
+  <g class="kkd-part st-${st('hand')}" data-kkd-zone="hand" data-kkd-drop="hand" pointer-events="all">
+   <title>${esc(lbl('hand'))}</title>
+   <path class="kkd-fill" d="M93 227 L118 233 L114 276 Q104 288 92 281 L84 260 Z" stroke-linejoin="round"/>
+   <path class="kkd-fill" d="M214 233 L239 227 L248 260 L240 281 Q228 288 218 276 Z" stroke-linejoin="round"/>
+   <circle class="kkd-anchor" data-kkd-anchor="hand" cx="246" cy="256" r="4.8"/>
+  </g>
+
+  <!-- 4. DİZ (Koruyucu Dizlik) -->
+  <g class="kkd-part st-${st('knee')}" data-kkd-zone="knee" data-kkd-drop="knee" pointer-events="all">
+   <title>${esc(lbl('knee'))}</title>
+   <rect class="kkd-fill" x="125" y="366" width="35" height="40" rx="11"/>
+   <rect class="kkd-fill" x="172" y="366" width="35" height="40" rx="11"/>
+   <line x1="130" y1="386" x2="155" y2="386" stroke="rgba(15,23,42,.26)" stroke-width="2"/>
+   <line x1="177" y1="386" x2="202" y2="386" stroke="rgba(15,23,42,.26)" stroke-width="2"/>
+   <circle class="kkd-anchor" data-kkd-anchor="knee" cx="210" cy="386" r="4.8"/>
+  </g>
+
+  <!-- 5. AYAK (İş Botu / Yağmur Çizmesi) -->
+  <g class="kkd-part st-${st('foot')}" data-kkd-zone="foot" data-kkd-drop="foot" pointer-events="all">
+   <title>${esc(lbl('foot'))}</title>
+   <path class="kkd-fill" d="M123 462 L159 462 L159 518 L111 518 Q105 518 106 509 L115 492 Z" stroke-linejoin="round"/>
+   <path class="kkd-fill" d="M173 462 L209 462 L217 492 L226 509 Q227 518 221 518 L173 518 Z" stroke-linejoin="round"/>
+   <rect x="106" y="514" width="53" height="6" rx="2" fill="#0f172a"/>
+   <rect x="173" y="514" width="53" height="6" rx="2" fill="#0f172a"/>
+   <circle class="kkd-anchor" data-kkd-anchor="foot" cx="226" cy="496" r="4.8"/>
+  </g>
+
+  <!-- 6. KULAK (Kulaklık / Manşon) -->
+  <g class="kkd-part st-${st('ear')}" data-kkd-zone="ear" data-kkd-drop="ear" pointer-events="all">
+   <title>${esc(lbl('ear'))}</title>
+   <rect class="kkd-fill" x="129" y="80" width="12" height="27" rx="6"/>
+   <rect class="kkd-fill" x="191" y="80" width="12" height="27" rx="6"/>
+   <circle class="kkd-anchor" data-kkd-anchor="ear" cx="127" cy="94" r="4.8"/>
+  </g>
+
+  <!-- 7. BAŞ (Baret) -->
+  <g class="kkd-part st-${st('head')}" data-kkd-zone="head" data-kkd-drop="head" pointer-events="all">
+   <title>${esc(lbl('head'))}</title>
+   <path class="kkd-fill" d="M133 74 C133 41 199 41 199 74 Z"/>
+   <rect class="kkd-fill-soft" x="159" y="45" width="14" height="28" rx="4"/>
+   <path class="kkd-fill" d="M123 73 L209 73 Q212 80 203 81 L129 81 Q120 80 123 73 Z"/>
+   <circle class="kkd-anchor" data-kkd-anchor="head" cx="128" cy="58" r="4.8"/>
+  </g>
+
+  <!-- 8. GÖZ (Koruyucu Gözlük) -->
+  <g class="kkd-part st-${st('eye')}" data-kkd-zone="eye" data-kkd-drop="eye" pointer-events="all">
+   <title>${esc(lbl('eye'))}</title>
+   <rect class="kkd-fill" x="142" y="82" width="48" height="16" rx="6"/>
+   <rect class="kkd-fill-soft" x="146" y="85" width="17" height="10" rx="3"/>
+   <rect class="kkd-fill-soft" x="169" y="85" width="17" height="10" rx="3"/>
+   <circle class="kkd-anchor" data-kkd-anchor="eye" cx="195" cy="90" r="4.8"/>
+  </g>
+
+  <!-- 9. SOLUNUM (Maske / Gaz Filtresi) -->
+  <g class="kkd-part st-${st('respiratory')}" data-kkd-zone="respiratory" data-kkd-drop="respiratory" pointer-events="all">
+   <title>${esc(lbl('respiratory'))}</title>
+   <path class="kkd-fill" d="M148 100 Q166 96 184 100 L180 121 Q166 128 152 121 Z" stroke-linejoin="round"/>
+   <circle class="kkd-fill-soft" cx="146" cy="113" r="5.5"/>
+   <circle class="kkd-fill-soft" cx="186" cy="113" r="5.5"/>
+   <line x1="158" y1="112" x2="174" y2="112" stroke="rgba(15,23,42,.3)" stroke-width="1.6"/>
+   <circle class="kkd-anchor" data-kkd-anchor="respiratory" cx="194" cy="113" r="4.8"/>
+  </g>
+ </svg>`;
+}
+function renderOpKkdZoneCardHtml(zStat){
+ const {zone,rows,lowCount,deficit,status}=zStat;
+ const statTop=status==='empty'?'Boş':(status==='low'?`Eksik (−${num(deficit)})`:'Tam');
+ const statSub=rows.length?`${rows.length} kalem`:'Sürükle & bırak';
+ const itemsHtml=rows.length
+  ?`<div class="kkdmap-items">${rows.map(r=>`<div class="kkdmap-item ${r.isLow?'is-low':''}" draggable="true" data-kkd-drag="${esc(r.item.id)}" data-kkd-item-zone="${zone.id}" title="${esc(r.item.name)} · Mevcut: ${num(r.cabQty)} / Min: ${num(r.minQty)} (Taşımak için sürükleyin)">
+     <span class="kkdmap-grip" aria-hidden="true">⋮⋮</span>
+     <span class="kkdmap-item-name">${esc(r.item.name)}</span>
+     <span class="kkdmap-item-qty">${num(r.cabQty)}${r.minQty>0?`/${num(r.minQty)}`:''}</span>
+    </div>`).join('')}</div>`
+  :`<div class="kkdmap-empty-hint">Malzemeyi buraya sürükleyin</div>`;
+ return`<article class="kkdmap-zone st-${status}" data-kkd-zone="${zone.id}" data-kkd-drop="${zone.id}" tabindex="0" role="button" aria-label="${esc(zone.title)} bölgesi">
+  <div class="kkdmap-zone-head">
+   <span class="kkdmap-zone-ico" aria-hidden="true">${zone.icon}</span>
+   <div class="kkdmap-zone-titles"><b>${esc(zone.title)}</b><small>${esc(zone.sub)}</small></div>
+   <div class="kkdmap-zone-stat"><strong>${statTop}</strong><small>${statSub}</small></div>
+  </div>
+  ${itemsHtml}
+ </article>`;
+}
+function renderOpKkdDiagramHtml(cur){
+ const {stats,pool}=buildOpKkdZoneGroups(cur);
+ const leftZones=OP_KKD_ZONES.filter(z=>z.side==='left');
+ const rightZones=OP_KKD_ZONES.filter(z=>z.side==='right');
+ const lowZonesCount=OP_KKD_ZONES.filter(z=>stats[z.id].status==='low').length;
+ const okZonesCount=OP_KKD_ZONES.filter(z=>stats[z.id].status==='ok').length;
+ return`<div class="kkdmap-stage" id="kkdMapStage">
+   <svg class="kkdmap-arrows" id="kkdMapArrows" aria-hidden="true"></svg>
+   <div class="kkdmap-col kkdmap-col-left">
+    ${leftZones.map(z=>renderOpKkdZoneCardHtml(stats[z.id])).join('')}
+   </div>
+   <div class="kkdmap-center">
+    <div class="kkdmap-worker-wrap">
+     <div class="kkdmap-worker-title">Tam KKD Giydirilmiş İşçi · ${okZonesCount} Tam${lowZonesCount?` · ${lowZonesCount} Eksik`:''}</div>
+     ${renderOpKkdWorkerSvg(stats)}
+    </div>
+   </div>
+   <div class="kkdmap-col kkdmap-col-right">
+    ${rightZones.map(z=>renderOpKkdZoneCardHtml(stats[z.id])).join('')}
+   </div>
+  </div>
+  <div class="kkdmap-pool" id="kkdMapPool" data-kkd-drop="pool">
+   <div class="kkdmap-pool-head">
+    <b>Atanmamış / Sürüklenebilir Malzeme Havuzu (${pool.length})</b>
+    <small>Malzemeleri ⋮⋮ tutamacından sürükleyip yukarıdaki bölge kartlarına veya doğrudan işçinin üzerine bırakabilirsiniz; bölgeye tıklayarak hızlı transfer ve sayım yapın.</small>
+   </div>
+   <div class="kkdmap-pool-list">
+    ${pool.length?pool.map(r=>`<div class="kkdmap-item ${r.isLow?'is-low':''}" draggable="true" data-kkd-drag="${esc(r.item.id)}" data-kkd-item-zone="pool" title="${esc(r.item.name)} · Sürükleyip bir vücut bölgesine bırakın">
+     <span class="kkdmap-grip" aria-hidden="true">⋮⋮</span>
+     <span class="kkdmap-item-name">${esc(r.item.name)}</span>
+     <span class="kkdmap-item-qty">${num(r.cabQty)}${r.minQty>0?`/${num(r.minQty)}`:''}</span>
+    </div>`).join(''):'<span style="font-size:12px;color:var(--muted)">Tüm dolap malzemeleri vücut bölgelerine yerleştirilmiş. Herhangi bir malzemeyi çıkarmak için buraya sürükleyip bırakabilirsiniz.</span>'}
+   </div>
+  </div>`;
+}
+function drawOpKkdArrows(){
+ const stage=$('#kkdMapStage'), svg=$('#kkdMapArrows');
+ if(!stage||!svg)return;
+ if(window.innerWidth<=1020){svg.innerHTML='';return;}
+ const sRect=stage.getBoundingClientRect();
+ if(!sRect.width||!sRect.height)return;
+ svg.setAttribute('viewBox',`0 0 ${sRect.width} ${sRect.height}`);
+ const night=isNightTheme();
+ const cOk=night?'#34d399':'#16a34a';
+ const cLow=night?'#f87171':'#dc2626';
+ const cEmpty=night?'#64748b':'#94a3b8';
+ const cDrop=night?'#22b8e6':'#ea580c';
+ const defs=`<defs>
+  <marker id="kkdArr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1.2 L9 5 L0 8.8 z" fill="${cOk}"/></marker>
+  <marker id="kkdArr-low" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1.2 L9 5 L0 8.8 z" fill="${cLow}"/></marker>
+  <marker id="kkdArr-empty" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.2 L9 5 L0 8.8 z" fill="${cEmpty}"/></marker>
+  <marker id="kkdArr-drop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto"><path d="M0 1.2 L9 5 L0 8.8 z" fill="${cDrop}"/></marker>
+ </defs>`;
+ let paths='';
+ let leftIdx=0, rightIdx=0;
+ OP_KKD_ZONES.forEach(z=>{
+  const card=stage.querySelector(`.kkdmap-zone[data-kkd-zone="${z.id}"]`);
+  const anchor=stage.querySelector(`[data-kkd-anchor="${z.id}"]`);
+  if(!card||!anchor)return;
+  const cRect=card.getBoundingClientRect();
+  const aRect=anchor.getBoundingClientRect();
+  const isLeft=z.side==='left';
+  const sx=(isLeft?cRect.right:cRect.left)-sRect.left;
+  const sy=(cRect.top+cRect.height/2)-sRect.top;
+  const ax=(aRect.left+aRect.width/2)-sRect.left;
+  const ay=(aRect.top+aRect.height/2)-sRect.top;
+  const tx=isLeft?(ax-9):(ax+9);
+  const ty=ay;
+  const st=card.classList.contains('st-low')?'low':(card.classList.contains('st-ok')?'ok':'empty');
+  const isDrop=card.classList.contains('is-drop');
+  const isActive=card.classList.contains('is-hover');
+  const markerKey=isDrop?'drop':st;
+  const idx=isLeft?leftIdx++:rightIdx++;
+  const frac=isLeft?(0.36+(idx*0.11)):(0.64-(idx*0.08));
+  const midX=sx+(tx-sx)*Math.min(0.76,Math.max(0.24,frac));
+  const dy=ty-sy;
+  let d='';
+  if(Math.abs(dy)<6){
+   d=`M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+  }else{
+   const r=Math.min(10,Math.abs(dy)/2,Math.abs(midX-sx)/2,Math.abs(tx-midX)/2);
+   const dirX=tx>sx?1:-1;
+   const dirY=dy>0?1:-1;
+   d=`M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${(midX-dirX*r).toFixed(1)} ${sy.toFixed(1)} Q ${midX.toFixed(1)} ${sy.toFixed(1)} ${midX.toFixed(1)} ${(sy+dirY*r).toFixed(1)} L ${midX.toFixed(1)} ${(ty-dirY*r).toFixed(1)} Q ${midX.toFixed(1)} ${ty.toFixed(1)} ${(midX+dirX*r).toFixed(1)} ${ty.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+  }
+  paths+=`<path class="kkdmap-arrow-path st-${st} ${isActive?'is-active':''} ${isDrop?'is-drop':''}" data-kkd-arrow="${z.id}" d="${d}" marker-end="url(#kkdArr-${markerKey})"/>`;
+  paths+=`<circle class="kkdmap-arrow-dot st-${st} ${isDrop?'is-drop':''}" data-kkd-arrow-dot="${z.id}" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.4"/>`;
+ });
+ svg.innerHTML=defs+paths;
+}
+function scheduleOpKkdArrows(){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  drawOpKkdArrows();
+  const stage=$('#kkdMapStage');
+  if(stage&&typeof ResizeObserver!=='undefined'){
+   if(opKkdResizeObs)opKkdResizeObs.disconnect();
+   opKkdResizeObs=new ResizeObserver(()=>drawOpKkdArrows());
+   opKkdResizeObs.observe(stage);
+  }
+ }));
+}
+function setOpKkdHoverZone(zoneId){
+ const stage=$('#kkdMapStage');if(!stage)return;
+ stage.querySelectorAll('.kkdmap-zone.is-hover,.kkd-part.is-hover,.kkdmap-arrow-path.is-active').forEach(el=>el.classList.remove('is-hover','is-active'));
+ if(!zoneId)return;
+ stage.querySelector(`.kkdmap-zone[data-kkd-zone="${zoneId}"]`)?.classList.add('is-hover');
+ stage.querySelector(`.kkd-part[data-kkd-zone="${zoneId}"]`)?.classList.add('is-hover');
+ stage.querySelector(`.kkdmap-arrow-path[data-kkd-arrow="${zoneId}"]`)?.classList.add('is-active');
+}
+let opKkdActiveDropZone='';
+function setOpKkdDropHighlight(zoneId,force=false){
+ const next=zoneId||'';
+ if(!force&&next===opKkdActiveDropZone)return;
+ opKkdActiveDropZone=next;
+ const stage=$('#kkdMapStage');if(!stage)return;
+ stage.querySelectorAll('.is-drop').forEach(el=>el.classList.remove('is-drop'));
+ $('#kkdMapPool')?.classList.remove('is-drop');
+ if(!next){drawOpKkdArrows();return;}
+ if(next==='pool'){$('#kkdMapPool')?.classList.add('is-drop');drawOpKkdArrows();return;}
+ stage.querySelector(`.kkdmap-zone[data-kkd-zone="${next}"]`)?.classList.add('is-drop');
+ stage.querySelector(`.kkd-part[data-kkd-zone="${next}"]`)?.classList.add('is-drop');
+ drawOpKkdArrows();
+}
+function openOpCabZoneModal(zoneId){
+ const z=OP_KKD_ZONE_MAP_BY_ID[zoneId];if(!z)return;
+ const summaries=getOpCabinetSummary();
+ const cur=summaries.find(x=>norm(x.operator)===norm(state.opCabinetSelected));
+ if(!cur)return;
+ const {stats}=buildOpKkdZoneGroups(cur);
+ const st=stats[zoneId];
+ const zoneRows=st?.rows||[];
+ const zoneIds=new Set(zoneRows.map(r=>norm(r.item.id)));
+ const otherRows=(cur.rows||[]).filter(r=>!zoneIds.has(norm(r.item.id)));
+ const zoneOpts=curZ=>OP_KKD_ZONES.map(o=>`<option value="${o.id}" ${o.id===curZ?'selected':''}>${esc(o.title)}</option>`).join('')+`<option value="pool" ${curZ==='pool'?'selected':''}>Atanmamış Havuz</option>`;
+ modal(`${z.title} · ${cur.operator}`,`
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+   <div style="display:flex;align-items:center;gap:10px">
+    <span class="kkdmap-zone-ico" style="background:${st.status==='low'?'#dc2626':st.status==='ok'?'#15803d':'#64748b'}">${z.icon}</span>
+    <div><b style="font-size:15px">${esc(z.title)} (${esc(z.sub)})</b><div style="font-size:12px;color:var(--muted)">${zoneRows.length} kalem · ${st.lowCount?`<strong style="color:#dc2626">${st.lowCount} eksik (−${num(st.deficit)})</strong>`:(zoneRows.length?'<strong style="color:var(--green)">Tüm kalemler yeterli</strong>':'Henüz malzeme yerleştirilmemiş')}</div></div>
+   </div>
+   ${zoneRows.some(r=>r.deficit>0&&r.item.inMainStock&&r.item.stock>0)?`<button type="button" class="btn ghost sm" data-action="opcab-zone-fill-all">${ic('plus','ic-sm')} Eksikleri Doldur</button>`:''}
+  </div>
+  <div class="kkdmap-modal-list">
+   ${zoneRows.length?zoneRows.map(r=>{
+    const mainStock=r.item.inMainStock?Math.max(0,Number(r.item.stock)||0):0;
+    const fillQty=Math.min(mainStock,r.deficit||0);
+    return`<div class="kkdmap-modal-row ${r.isLow?'is-low':''}">
+     <div style="min-width:0">
+      <b style="display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.item.name)}</b>
+      <small style="display:block;font-size:11.5px;color:var(--muted)">Dolap: <strong style="color:${r.isLow?'#dc2626':'var(--green)'}">${num(r.cabQty)}</strong> / Min: ${num(r.minQty)} · Ana Depo: ${r.item.inMainStock?num(mainStock):'Kart Yok'} ${esc(r.item.unit||'AD')}</small>
+     </div>
+     <div class="opcab-tr-cell">
+      <input class="opcab-qty-in" type="number" min="0" max="${mainStock}" step="1" value="" placeholder="+0" data-kkd-zone-tr="${esc(r.item.id)}" data-max="${mainStock}" ${(!r.item.inMainStock||mainStock<=0)?'disabled':''} title="Depodan aktarılacak adet">
+      ${fillQty>0?`<button type="button" class="btn ghost sm" data-kkd-zone-fill="${esc(r.item.id)}" data-fill-qty="${fillQty}">+${num(fillQty)}</button>`:''}
+     </div>
+     <button type="button" class="btn ghost sm" data-opcab-count="${esc(r.item.id)}">Sayım</button>
+     <select class="kkdmap-modal-select" data-kkd-move-item="${esc(r.item.id)}" data-kkd-modal-zone="${zoneId}" title="Bölge değiştir">${zoneOpts(zoneId)}</select>
+    </div>`;
+   }).join(''):'<div class="empty">Bu bölgede henüz KKD malzemesi yok. Şemadan sürükleyip bırakabilir veya aşağıdan dolap malzemesi ekleyebilirsiniz.</div>'}
+  </div>
+  ${otherRows.length?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+   <select id="kkdZonePullSelect" class="kkdmap-modal-select" style="flex:1;min-width:180px;height:36px">
+    <option value="">Dolaptan başka malzeme seçip bu bölgeye ekle...</option>
+    ${otherRows.map(r=>`<option value="${esc(r.item.id)}">${esc(r.item.name)} (${num(r.cabQty)}/${num(r.minQty)})</option>`).join('')}
+   </select>
+   <button type="button" class="btn ghost sm" data-action="opcab-zone-pull" data-zone="${zoneId}">${ic('plus','ic-sm')} Bölgeye Ekle</button>
+  </div>`:''}
+ `,`<button type="button" class="btn ghost" data-close>Kapat</button>${zoneRows.length?`<button type="button" class="btn primary" data-action="opcab-zone-transfer-submit" data-zone="${zoneId}">${ic('arrows','ic-sm')} Depodan Aktar</button>`:''}`);
+}
+async function submitOpCabZoneTransfer(zoneId){
+ const op=state.opCabinetSelected;if(!op)return;
+ const items=[];
+ $$('[data-kkd-zone-tr]').forEach(el=>{const q=Number(el.value)||0;if(q>0)items.push({itemId:el.dataset.kkdZoneTr,qty:q});});
+ if(!items.length)return toast('Aktarım için en az bir malzemeye adet girin.','error');
+ beginSave(`${op} dolabına depo transferi yapılıyor...`);
+ try{
+  const r=await api('opCabinetTransfer',{operator:op,items,note:'Ana Depodan OP Dolabına Transfer (KKD Şema)'});
+  if(r?.opCabinet)state.data.opCabinet=mergeOpCabinetWithLocal(r.opCabinet);
+  if(Array.isArray(r?.stock))state.data.stock=r.stock;
+  if(Array.isArray(r?.isgStock))state.data.isgStock=r.isgStock;
+  saveLocalOpCabinet(state.data.opCabinet);
+  saveBootCache(state.user?.role,state.data);
+  closeModal();renderNav();renderOpCabinet();
+  endSave(true,`Depo transferi tamamlandı (${items.length} kalem) ✓`);
+  toast(`${op} dolabına ${items.length} kalem aktarıldı; ana depodan düşüldü.`);
+  scheduleBgSync(800);
+ }catch(err){endSave(false,err.message);toast(err.message,'error');}
+}
 function renderOpCabinetDetail(gasWarn=''){
  const summaries=getOpCabinetSummary();
  const cur=summaries.find(x=>norm(x.operator)===norm(state.opCabinetSelected));
@@ -10262,12 +10813,25 @@ function renderOpCabinetDetail(gasWarn=''){
  const scopeBadge=cur.isIndividual
   ?`<span class="badge warning" style="margin-left:6px">Bireysel Dolap</span>`
   :`<span class="badge neutral" style="margin-left:6px">Ortak Şablon</span>`;
- $('#content').innerHTML=`${gasWarn}<section class="panel table-panel"><div class="panel-head opcab-unified-head"><div class="opcab-detail-left"><span class="avatar" style="width:42px;height:42px;border-radius:12px;background:${cur.belowCount?'#dc2626':'var(--ink)'};color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:0 0 42px">${esc(cur.operator[0])}</span><div><h2>${esc(cur.operator)} · Dolap${opCabinetRoleBadge(cur.role)}${scopeBadge}</h2><p>Dolapta <b>${num(cur.totalQty)}</b> adet (${cur.rows.length} kalem) · ${cur.belowCount?`<strong style="color:#dc2626">${cur.belowCount} kalem minimumun altında (Eksik: ${num(cur.deficitTotal)})</strong>`:'<strong style="color:var(--green)">Tüm kalemler minimum seviyesinde</strong>'}</p></div></div><div class="opcab-detail-actions"><select id="opcabSwitchOp" aria-label="Personel Değiştir" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-weight:700;background:var(--surface);color:var(--ink)">${otherOps.map(n=>`<option value="${esc(n)}" ${norm(n)===norm(cur.operator)?'selected':''}>${esc(n)}</option>`).join('')}</select>${cur.isIndividual?`<button type="button" class="btn ghost sm" data-action="opcab-reset-shared" title="Bireysel listeyi kaldırıp ortak şablona döndür">Ortak Şablona Dön</button>`:''}<button type="button" class="btn ghost sm" data-action="opcab-fill-all">${ic('plus','ic-sm')} Eksikleri Min’e Tamamla</button></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Dolap Malzemesi</th><th class="num-col">Ana Depo</th><th class="num-col">${cur.isIndividual?'Bireysel Min':'Ortak Min'}</th><th class="num-col">Dolapta Mevcut</th><th>Durum / Eksik</th><th>Depodan Transfer (+Adet)</th><th>İşlem</th></tr></thead><tbody>${cur.rows.length?cur.rows.map(r=>{
+ const view=state.opCabinetView==='table'?'table':'diagram';
+ const viewBar=`<div class="kkdmap-bar">
+  <div class="kkdmap-bar-left">
+   <div class="seg" role="tablist" aria-label="Dolap Görünümü">
+    <button type="button" class="${view==='diagram'?'active':''}" data-opcab-view="diagram">KKD Vücut Şeması</button>
+    <button type="button" class="${view==='table'?'active':''}" data-opcab-view="table">Tablo Görünümü (${cur.rows.length})</button>
+   </div>
+   ${view==='diagram'?`<div class="kkdmap-legend"><span><i class="ok"></i>Tam</span><span><i class="low"></i>Eksik</span><span><i class="empty"></i>Boş</span></div>`:''}
+  </div>
+  ${view==='diagram'?`<div class="kkdmap-bar-right"><button type="button" class="btn ghost sm" data-action="opcab-kkd-auto">Otomatik Yerleştir</button><button type="button" class="btn ghost sm" data-action="opcab-kkd-reset">Havuza Boşalt</button></div>`:''}
+ </div>`;
+ const tableBodyHtml=`<div class="table-scroll"><table class="data-table"><thead><tr><th>Dolap Malzemesi</th><th class="num-col">Ana Depo</th><th class="num-col">${cur.isIndividual?'Bireysel Min':'Ortak Min'}</th><th class="num-col">Dolapta Mevcut</th><th>Durum / Eksik</th><th>Depodan Transfer (+Adet)</th><th>İşlem</th></tr></thead><tbody>${cur.rows.length?cur.rows.map(r=>{
   const mainStock=r.item.inMainStock?Math.max(0,Number(r.item.stock)||0):0;
   const canFill=r.item.inMainStock&&r.deficit>0&&mainStock>0;
   const fillQty=Math.min(mainStock,r.deficit);
   return`<tr class="${r.isLow?'row-eksik':''}"><td><b>${esc(r.item.name)}</b>${r.removedFromList?' <span class="badge neutral">Listeden kaldırıldı</span>':''}<small><span class="mono">${esc(r.item.code||r.item.id)}</span>${r.item.shelf?' · Raf '+esc(r.item.shelf):(!r.item.inMainStock?' · Ana depoda stok kartı yok':'')}</small></td><td class="big num-col">${r.item.inMainStock?`${num(mainStock)} <small>${esc(r.item.unit||'AD')}</small>`:'<span class="badge neutral">Kart Yok</span>'}</td><td class="big num-col">${r.minQty>0?num(r.minQty):'—'}</td><td class="big num-col" style="color:${r.isLow?'#dc2626':'var(--green)'}">${num(r.cabQty)} <small>${esc(r.item.unit||'AD')}</small></td><td>${r.isLow?`<span class="badge danger">Eksik (−${num(r.deficit)})</span>`:r.minQty>0?'<span class="badge success">Tam</span>':'<span class="badge neutral">Min Yok</span>'}</td><td><div class="opcab-tr-cell"><input class="opcab-qty-in" type="number" min="0" max="${mainStock}" step="1" value="" placeholder="0" data-opcab-tr-qty="${esc(r.item.id)}" data-max="${mainStock}" data-unit="${esc(r.item.unit||'AD')}" ${(!r.item.inMainStock||mainStock<=0)?'disabled':''} title="${!r.item.inMainStock?'Önce Stok Yönetimi’nden kart açın veya Sayım ile adet girin':''}">${canFill?`<button type="button" class="btn ghost sm" data-opcab-fill-one="${esc(r.item.id)}" data-fill-qty="${fillQty}" title="Eksik kadar doldur">+${num(fillQty)}</button>`:''}</div></td><td><button type="button" class="btn ghost sm" data-opcab-count="${esc(r.item.id)}">Sayım</button></td></tr>`;
- }).join(''):`<tr><td colspan="7"><div class="empty">${esc(cur.operator)} dolabında tanımlı malzeme yok. Sağ üstteki <b>Bu Dolaba Malzeme Ekle / Sil</b> butonundan bu personele özel malzeme ekleyebilirsiniz.</div></td></tr>`}</tbody></table></div><div class="opcab-tr-bar"><div class="opcab-tr-summary" id="opcabTrSummary">Transfer edilecek miktar girin veya <b>Eksikleri Min’e Tamamla</b>’ya tıklayın.</div><div class="button-row" style="gap:8px"><button type="button" class="btn ghost sm" data-action="opcab-clear-all">Temizle</button><button type="button" class="btn primary" data-action="opcab-transfer-submit">${ic('arrows','ic-sm')} Depodan Dolaba Aktar</button></div></div></section><section class="panel table-panel" style="margin-top:16px"><div class="panel-head"><div><h2>Son Dolap Hareketleri · ${esc(cur.operator)}</h2><p>Depo transferleri (+), QR kullanımları (−) ve dolap sayımları</p></div><span class="meta-inline">${opHistory.length} kayıt</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Tarih</th><th>İşlem</th><th>Malzeme</th><th class="num-col">Değişim</th><th class="num-col">Kalan Dolap</th><th>Yapan</th><th>Not</th></tr></thead><tbody>${opHistory.length?opHistory.map(h=>`<tr><td class="num">${fmt(h.date)}</td><td><span class="badge ${h.type==='TRANSFER'?'success':h.type==='KULLANIM'?'warning':'neutral'}">${esc(h.type)}</span></td><td><b>${esc(h.name)}</b><small class="mono">${esc(h.code||h.itemId)}</small></td><td class="big num-col" style="color:${Number(h.delta)>=0?'var(--green)':'#dc2626'}">${Number(h.delta)>0?'+':''}${num(h.delta)} <small>${esc(h.unit||'AD')}</small></td><td class="big num-col">${num(h.remaining)} <small>${esc(h.unit||'AD')}</small></td><td>${esc(h.by||'—')}</td><td>${esc(h.note||'—')}</td></tr>`).join(''):'<tr><td colspan="7"><div class="empty">Bu personel için henüz dolap hareketi kaydedilmemiş.</div></td></tr>'}</tbody></table></div></section>`;
+ }).join(''):`<tr><td colspan="7"><div class="empty">${esc(cur.operator)} dolabında tanımlı malzeme yok. Sağ üstteki <b>Bu Dolaba Malzeme Ekle / Sil</b> butonundan bu personele özel malzeme ekleyebilirsiniz.</div></td></tr>`}</tbody></table></div><div class="opcab-tr-bar"><div class="opcab-tr-summary" id="opcabTrSummary">Transfer edilecek miktar girin veya <b>Eksikleri Min’e Tamamla</b>’ya tıklayın.</div><div class="button-row" style="gap:8px"><button type="button" class="btn ghost sm" data-action="opcab-clear-all">Temizle</button><button type="button" class="btn primary" data-action="opcab-transfer-submit">${ic('arrows','ic-sm')} Depodan Dolaba Aktar</button></div></div>`;
+ $('#content').innerHTML=`${gasWarn}<section class="panel table-panel"><div class="panel-head opcab-unified-head"><div class="opcab-detail-left"><span class="avatar" style="width:42px;height:42px;border-radius:12px;background:${cur.belowCount?'#dc2626':'var(--ink)'};color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;flex:0 0 42px">${esc(cur.operator[0])}</span><div><h2>${esc(cur.operator)} · Dolap${opCabinetRoleBadge(cur.role)}${scopeBadge}</h2><p>Dolapta <b>${num(cur.totalQty)}</b> adet (${cur.rows.length} kalem) · ${cur.belowCount?`<strong style="color:#dc2626">${cur.belowCount} kalem minimumun altında (Eksik: ${num(cur.deficitTotal)})</strong>`:'<strong style="color:var(--green)">Tüm kalemler minimum seviyesinde</strong>'}</p></div></div><div class="opcab-detail-actions"><select id="opcabSwitchOp" aria-label="Personel Değiştir" style="padding:8px 10px;border:1px solid var(--border);border-radius:10px;font:inherit;font-weight:700;background:var(--surface);color:var(--ink)">${otherOps.map(n=>`<option value="${esc(n)}" ${norm(n)===norm(cur.operator)?'selected':''}>${esc(n)}</option>`).join('')}</select>${cur.isIndividual?`<button type="button" class="btn ghost sm" data-action="opcab-reset-shared" title="Bireysel listeyi kaldırıp ortak şablona döndür">Ortak Şablona Dön</button>`:''}<button type="button" class="btn ghost sm" data-action="opcab-fill-all">${ic('plus','ic-sm')} Eksikleri Min’e Tamamla</button></div></div>${viewBar}${view==='diagram'?renderOpKkdDiagramHtml(cur):tableBodyHtml}</section><section class="panel table-panel" style="margin-top:16px"><div class="panel-head"><div><h2>Son Dolap Hareketleri · ${esc(cur.operator)}</h2><p>Depo transferleri (+), QR kullanımları (−) ve dolap sayımları</p></div><span class="meta-inline">${opHistory.length} kayıt</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Tarih</th><th>İşlem</th><th>Malzeme</th><th class="num-col">Değişim</th><th class="num-col">Kalan Dolap</th><th>Yapan</th><th>Not</th></tr></thead><tbody>${opHistory.length?opHistory.map(h=>`<tr><td class="num">${fmt(h.date)}</td><td><span class="badge ${h.type==='TRANSFER'?'success':h.type==='KULLANIM'?'warning':'neutral'}">${esc(h.type)}</span></td><td><b>${esc(h.name)}</b><small class="mono">${esc(h.code||h.itemId)}</small></td><td class="big num-col" style="color:${Number(h.delta)>=0?'var(--green)':'#dc2626'}">${Number(h.delta)>0?'+':''}${num(h.delta)} <small>${esc(h.unit||'AD')}</small></td><td class="big num-col">${num(h.remaining)} <small>${esc(h.unit||'AD')}</small></td><td>${esc(h.by||'—')}</td><td>${esc(h.note||'—')}</td></tr>`).join(''):'<tr><td colspan="7"><div class="empty">Bu personel için henüz dolap hareketi kaydedilmemiş.</div></td></tr>'}</tbody></table></div></section>`;
+ if(view==='diagram')scheduleOpKkdArrows();
 }
 function updateOpCabTransferSummary(){
  const inputs=$$('[data-opcab-tr-qty]');
@@ -11148,7 +11712,29 @@ async function login(e){
   if(a==='opcab-count-save')return submitOpCabinetCount();
   if(a==='opcab-transfer-submit')return submitOpCabinetTransfer();
   if(a==='opcab-clear-all'){$$('[data-opcab-tr-qty]').forEach(el=>{el.value='';});return updateOpCabTransferSummary();}
+  if(a==='opcab-kkd-auto')return autoAssignAllKkdZones();
+  if(a==='opcab-kkd-reset')return clearAllKkdZonesToPool();
+  if(a==='opcab-zone-fill-all'){
+   let filled=0;
+   $$('[data-kkd-zone-fill]').forEach(btn=>{
+    const inp=$(`[data-kkd-zone-tr="${CSS.escape(btn.dataset.kkdZoneFill)}"]`);
+    if(inp&&!inp.disabled){inp.value=btn.dataset.fillQty;filled++;}
+   });
+   return filled?toast(`${filled} eksik kalem dolduruldu. Depodan Aktar’a basın.`):toast('Tamamlanacak eksik kalem bulunamadı.');
+  }
+  if(a==='opcab-zone-pull'){
+   const zoneId=actEl?.dataset.zone||'';
+   const itemId=$('#kkdZonePullSelect')?.value||'';
+   if(!itemId)return toast('Önce eklenecek malzemeyi seçin.','error');
+   setItemKkdZone(itemId,zoneId);
+   return openOpCabZoneModal(zoneId);
+  }
+  if(a==='opcab-zone-transfer-submit')return submitOpCabZoneTransfer(actEl?.dataset.zone||'');
   if(a==='opcab-fill-all'){
+   if(state.opCabinetView!=='table'){
+    state.opCabinetView='table';try{localStorage.setItem('depo.opcab.view','table');}catch{}
+    renderOpCabinet();
+   }
    let filled=0;
    $$('[data-opcab-fill-one]').forEach(btn=>{
     const inp=$(`[data-opcab-tr-qty="${CSS.escape(btn.dataset.opcabFillOne)}"]`);
@@ -11160,6 +11746,9 @@ async function login(e){
   if(a==='maintenance-pick')return showPage('maintenance');if(a==='stock-print-modal')return stockPrintModal();if(a==='stock-print-run')return printStockList();if(a==='print-ppe'||a==='print-movements'||a==='print-costs')return window.print();if(a==='export-costs-csv')return exportCostsCsv();if(a==='print-cabinet')return printLabels([{code:'ISG-DOLAP',name:'İSG DOLABI',shelf:'Tek Sabit QR'}],'İSG DOLABI QR ETİKETİ',{forceQr:true});if(a==='labels-toggle-all'){const boxes=$$('#mechLabelSelect input[type="checkbox"]');const allChecked=boxes.length&&boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=!allChecked);const btn=e.target.closest('[data-action="labels-toggle-all"]');if(btn)btn.textContent=allChecked?'Tümünü Seç':'Seçimi Temizle';updateLabelPreview();return;}if(a==='print-selected'){const ids=$$('#mechLabelSelect input:checked').map(x=>x.value),items=state.data.stock.filter(x=>ids.includes(x.id));return items.length?printLabels(items):toast('En az bir etiket seçin.','error');}if(a==='isg-labels-toggle-all'){const boxes=$$('#isgLabelSelect input[type="checkbox"]');const allChecked=boxes.length&&boxes.every(x=>x.checked);boxes.forEach(x=>x.checked=!allChecked);const btn=e.target.closest('[data-action="isg-labels-toggle-all"]');if(btn)btn.textContent=allChecked?`Tümünü Seç (${boxes.length})`:'Seçimi Temizle';updateLabelPreview();return;}if(a==='print-isg-nobarcode'){const ids=$$('#isgLabelSelect input:checked').map(x=>x.value),items=state.data.stock.filter(x=>ids.includes(x.id));return items.length?printLabels(items,'KKD DEPO RAF ETİKETLERİ',{forceQr:false}):toast('En az bir KKD seçin veya Tümünü Seç butonuna basın.','error');}if(a==='print-isg-qr'){const ids=$$('#isgLabelSelect input:checked').map(x=>x.value),items=state.data.stock.filter(x=>ids.includes(x.id));return items.length?printLabels(items,'KKD QR ETİKETLERİ',{forceQr:true}):toast('En az bir KKD seçin.','error');}if(a==='label-one'){const item=state.data.stock.find(x=>x.id===e.target.closest('[data-id]').dataset.id);return printLabels([item],item?.depot==='ISG'?'KKD QR ETİKETİ':'MEKANİK DEPO QR ETİKETLERİ',{forceQr:true});}if(a==='label-one-nobarcode'){const item=state.data.stock.find(x=>x.id===e.target.closest('[data-id]').dataset.id);return printLabels([item],'KKD DEPO RAF ETİKETİ',{forceQr:false});}
   if(a==='copy-gas'){navigator.clipboard.writeText($('#gasCode').textContent).then(()=>toast('Kod.gs panoya kopyalandı.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));return;}if(a==='login-settings-modal')return loginSettingsModal();if(a==='install-depot-pwa')return installDepotPwa();if(a==='pwa-install-modal')return installAppModal();if(a==='pwa-install-now'||a==='go-qr-terminal'){location.href=qrAppUrl();return;}if(a==='copy-qr-url'){navigator.clipboard.writeText(qrAppUrl()).then(()=>toast('Operatör QR kurulum linki kopyalandı.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));return;}if(a==='share-qr-url'){const u=qrAppUrl();if(navigator.share){navigator.share({title:'Operatör QR Okuyucu',text:'Operatör QR uygulamasını telefonunuza kurmak için bu bağlantıyı açıp "Kur" butonuna basın:',url:u}).catch(()=>{});}else{navigator.clipboard.writeText(u).then(()=>toast('Link panoya kopyalandı; WhatsApp veya SMS ile operatöre gönderebilirsiniz.')).catch(()=>toast('Kopyalama izni verilmedi.','error'));}return;}if(a==='download-html'){const url=URL.createObjectURL(new Blob([ORIGINAL_HTML],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='Mekanik_Depo_V8.7_Tek_HTML.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return;}if(a==='open-qr-terminal'){const u=qrAppUrl();if(window.innerWidth<=900||window.matchMedia?.('(pointer:coarse)').matches||'ontouchstart' in window){location.href=u;return;}modal('Operatör QR Okuyucu',`<div style="border:1px solid var(--border);border-radius:14px;overflow:hidden;background:#0F172A;max-width:430px;margin:0 auto"><iframe src="${esc(u)}" allow="camera" title="Operatör QR Okuyucu" style="width:100%;height:min(76vh,700px);border:0;display:block"></iframe></div>`,`<button class="btn ghost" data-action="pwa-install-modal">${ic('phone','ic-sm')} Operatör Telefonuna Kur</button><button class="btn ghost" data-action="download-qr-terminal">${ic('download','ic-sm')} HTML İndir</button><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Yeni Sekmede Aç</a><button class="btn primary" data-close>Kapat</button>`);return;}if(a==='download-qr-terminal'){beginSave('QR Terminali indiriliyor...');try{let res=await fetch('./qr/index.html');if(!res.ok)res=await fetch('./public/qr/index.html');if(!res.ok)throw Error('QR Terminal dosyası okunamadı.');const html=(await res.text()).replace(/<script[^>]*src="\/@vite\/client"[^>]*><\/script>\s*/gi,''),url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='Operator_QR_Okuyucu.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);endSave(true,'Operatör QR indirildi ✓');toast('Operatör QR Okuyucu (Operator_QR_Okuyucu.html) indirildi.');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(a==='save-connection'){state.mode=$('[name=mode]:checked').value;state.directUrl=$('#directUrl').value.trim();localStorage.setItem('depo.mode',state.mode);localStorage.setItem('depo.directUrl',state.directUrl);toast('Bağlantı ayarı kaydedildi; yeniden giriş yapın.');return;}if(a==='test-connection'){const old=state.directUrl,oldMode=state.mode;state.mode=$('[name=mode]:checked')?.value||state.mode;state.directUrl=$('#directUrl').value.trim();beginSave('Bağlantı test ediliyor...');try{const h=await api('health');const vTxt=h?.apiVersion?` (${h.apiVersion})`:' (Eski sürüm)';endSave(true,'Bağlantı başarılı'+vTxt+' ✓');toast('Bağlantı yanıt verdi'+vTxt);}catch(x){endSave(false,x.message);toast(x.message,'error');}finally{state.directUrl=old;state.mode=oldMode;}return;}if(a==='login-save-conn'){const mode=$('#loginMode')?.value||'demo',url=($('#loginDirectUrl')?.value||'').trim();if(mode==='direct'&&!url)return toast('Doğrudan mod için Apps Script /exec adresi girin.','error');state.mode=mode;state.directUrl=url;localStorage.setItem('depo.mode',state.mode);localStorage.setItem('depo.directUrl',state.directUrl);closeModal();renderLogin();toast('Bağlantı ayarı kaydedildi ('+(mode==='demo'?'Demo':mode==='direct'?'Doğrudan GAS':'/api/gas')+').');return;}if(a==='login-test-conn'){const oldMode=state.mode,oldUrl=state.directUrl;state.mode=$('#loginMode')?.value||state.mode;state.directUrl=($('#loginDirectUrl')?.value||'').trim();beginSave('Bağlantı test ediliyor...');try{const h=await api('health');const vTxt=h?.apiVersion?` (${h.apiVersion})`:' (Eski sürüm)';endSave(true,'Bağlantı başarılı'+vTxt+' ✓');toast('Bağlantı başarılı'+vTxt);}catch(x){endSave(false,x.message);toast(x.message,'error');}finally{state.mode=oldMode;state.directUrl=oldUrl;}return;}
  }
+  const opcabViewBtn=e.target.closest('[data-opcab-view]');if(opcabViewBtn){const v=opcabViewBtn.dataset.opcabView==='table'?'table':'diagram';state.opCabinetView=v;try{localStorage.setItem('depo.opcab.view',v);}catch{}return renderOpCabinet();}
+  const kkdZoneFill=e.target.closest('[data-kkd-zone-fill]');if(kkdZoneFill){const inp=$(`[data-kkd-zone-tr="${CSS.escape(kkdZoneFill.dataset.kkdZoneFill)}"]`);if(inp&&!inp.disabled)inp.value=kkdZoneFill.dataset.fillQty;return;}
+  const kkdZoneEl=e.target.closest('[data-kkd-zone]');if(kkdZoneEl&&!e.target.closest('button,select,input,[data-opcab-count]')){return openOpCabZoneModal(kkdZoneEl.dataset.kkdZone);}
   const opcabHide=e.target.closest('[data-opcab-hide]');if(opcabHide){e.stopPropagation();return setOpCabinetPersonVisibility(opcabHide.dataset.opcabHide,false);}
   const opcabVisToggle=e.target.closest('[data-opcab-vis-toggle]');if(opcabVisToggle)return setOpCabinetPersonVisibility(opcabVisToggle.dataset.opcabVisToggle,opcabVisToggle.dataset.visNext==='show');
   const opcabVisRem=e.target.closest('[data-opcab-vis-remove]');if(opcabVisRem)return removeCustomOpCabinetPerson(opcabVisRem.dataset.opcabVisRemove);
@@ -11268,7 +11857,7 @@ async function login(e){
  const opKkdDet=e.target.closest('[data-opkkd-detail]');if(opKkdDet){return openOpKkdDetailModal(opKkdDet.dataset.opkkdDetail);}
  const ai=e.target.closest('[data-analysis-item]');if(ai)return analysisDetail(ai.dataset.analysisItem);const cg=e.target.closest('[data-cost-group]');if(cg){state.costFilter.group=cg.dataset.costGroup;return renderCosts();}const ck=e.target.closest('[data-cost-key]');if(ck)return costDetailModal(ck.dataset.costKind,ck.dataset.costKey);const q=e.target.closest('[data-qty]');if(q){const i=$('[name=qty]');i.value=Math.max(.01,Number(i.value)+Number(q.dataset.qty));}
 }
-async function changeHandler(e){if(e.target.id==='opKkdStart'||e.target.id==='opKkdEnd'){const s=$('#opKkdStart')?.value||state.opKkdFilter.start||isoDateInput(startOfWeekTr()),en=$('#opKkdEnd')?.value||state.opKkdFilter.end||isoDateInput(new Date());state.opKkdFilter.range='custom';state.opKkdFilter.start=s<=en?s:en;state.opKkdFilter.end=s<=en?en:s;beginSave('OP KKD tüketimi yükleniyor...');try{await loadOpKkdUsageData(true);await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='opKkdSource'){state.opKkdFilter.source=e.target.value||'ALL';return renderAnalysis();}if(e.target.id==='opKkdThreshold'){state.opKkdFilter.thresholdPct=Number(e.target.value)||150;return renderAnalysis();}if(e.target.id==='opKkdSort'){state.opKkdFilter.sort=e.target.value||'totalDesc';return renderAnalysis();}if(e.target.matches('[data-po-miss-check]')){return togglePoMissingItem(e.target.dataset.poMissCheck,e.target.checked);}if(e.target.id==='poMissCompany'){poMissingState.company=e.target.value;return updatePoMissingModalUi(true);}if(e.target.id==='poMissDepot'){poMissingState.depot=e.target.value;return updatePoMissingModalUi(true);}if(e.target.matches('[data-quote-toggle]')){return toggleQuoteItem(e.target.dataset.quoteToggle,e.target.checked);}if(e.target.id==='quoteCompanyFilter'){state.quoteFilter.company=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='quoteDepotFilter'){state.quoteFilter.depot=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='delRecKomple'||e.target.name==='delRecPeriod'){return syncRecipeDeleteModal(e.target);}if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabModalScope'){return openOpCabinetMinModal(e.target.value||'');}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';const ccEl=$('#poCostCenter');if(cc){state.orderDraft.costCenter=cc;if(ccEl){if(ccEl.tagName==='SELECT'&&![...ccEl.options].some(o=>o.value===cc)){const opt=document.createElement('option');opt.value=cc;opt.textContent=cc;ccEl.appendChild(opt);}ccEl.value=cc;}}else if(!dep){state.orderDraft.costCenter='';if(ccEl)ccEl.value='';}return;}if(e.target.id==='poCostCenter'&&state.orderDraft){state.orderDraft.costCenter=e.target.value.trim();return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){if(e.target.checked)state.lastLabelItemId=e.target.value;return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const op=$('#modalRoot')?.dataset.ppeUsageOp;if(op)ppeOperatorReportModal(op,e.target.value==='now'?'sign':'later',true);return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.name==='editUsageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="editUsageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="editUsageOption"][value="Tekli Makine"]').checked=false;return syncEditItemForm();}if(e.target.name==='editMachineOption'){if(selectedEditUsage().includes('Tekli Makine')&&e.target.checked)$$('#editItemForm [name="editMachineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncEditItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;state.stockShowAll=false;$$('[data-filter-depot]').forEach(b=>b.classList.toggle('active',b.dataset.filterDepot===state.stockFilter.depot));return renderStockRowsOnly();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){state.anaFilter.range=$('#anaRange')?.value||state.anaFilter.range;state.anaFilter.depot=$('#anaDepot')?.value||state.anaFilter.depot;beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:state.anaFilter.range,depot:state.anaFilter.depot});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort'){state.anaFilter.sort=e.target.value;$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);}if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
+async function changeHandler(e){if(e.target.matches('[data-kkd-move-item]')){const itemId=e.target.dataset.kkdMoveItem,nextZ=e.target.value,modalZ=e.target.dataset.kkdModalZone;setItemKkdZone(itemId,nextZ);if(modalZ&&!$('#modalRoot')?.hidden)openOpCabZoneModal(modalZ);return;}if(e.target.id==='opKkdStart'||e.target.id==='opKkdEnd'){const s=$('#opKkdStart')?.value||state.opKkdFilter.start||isoDateInput(startOfWeekTr()),en=$('#opKkdEnd')?.value||state.opKkdFilter.end||isoDateInput(new Date());state.opKkdFilter.range='custom';state.opKkdFilter.start=s<=en?s:en;state.opKkdFilter.end=s<=en?en:s;beginSave('OP KKD tüketimi yükleniyor...');try{await loadOpKkdUsageData(true);await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='opKkdSource'){state.opKkdFilter.source=e.target.value||'ALL';return renderAnalysis();}if(e.target.id==='opKkdThreshold'){state.opKkdFilter.thresholdPct=Number(e.target.value)||150;return renderAnalysis();}if(e.target.id==='opKkdSort'){state.opKkdFilter.sort=e.target.value||'totalDesc';return renderAnalysis();}if(e.target.matches('[data-po-miss-check]')){return togglePoMissingItem(e.target.dataset.poMissCheck,e.target.checked);}if(e.target.id==='poMissCompany'){poMissingState.company=e.target.value;return updatePoMissingModalUi(true);}if(e.target.id==='poMissDepot'){poMissingState.depot=e.target.value;return updatePoMissingModalUi(true);}if(e.target.matches('[data-quote-toggle]')){return toggleQuoteItem(e.target.dataset.quoteToggle,e.target.checked);}if(e.target.id==='quoteCompanyFilter'){state.quoteFilter.company=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='quoteDepotFilter'){state.quoteFilter.depot=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='delRecKomple'||e.target.name==='delRecPeriod'){return syncRecipeDeleteModal(e.target);}if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabModalScope'){return openOpCabinetMinModal(e.target.value||'');}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';const ccEl=$('#poCostCenter');if(cc){state.orderDraft.costCenter=cc;if(ccEl){if(ccEl.tagName==='SELECT'&&![...ccEl.options].some(o=>o.value===cc)){const opt=document.createElement('option');opt.value=cc;opt.textContent=cc;ccEl.appendChild(opt);}ccEl.value=cc;}}else if(!dep){state.orderDraft.costCenter='';if(ccEl)ccEl.value='';}return;}if(e.target.id==='poCostCenter'&&state.orderDraft){state.orderDraft.costCenter=e.target.value.trim();return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){if(e.target.checked)state.lastLabelItemId=e.target.value;return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const op=$('#modalRoot')?.dataset.ppeUsageOp;if(op)ppeOperatorReportModal(op,e.target.value==='now'?'sign':'later',true);return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.name==='editUsageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="editUsageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="editUsageOption"][value="Tekli Makine"]').checked=false;return syncEditItemForm();}if(e.target.name==='editMachineOption'){if(selectedEditUsage().includes('Tekli Makine')&&e.target.checked)$$('#editItemForm [name="editMachineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncEditItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;state.stockShowAll=false;$$('[data-filter-depot]').forEach(b=>b.classList.toggle('active',b.dataset.filterDepot===state.stockFilter.depot));return renderStockRowsOnly();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){state.anaFilter.range=$('#anaRange')?.value||state.anaFilter.range;state.anaFilter.depot=$('#anaDepot')?.value||state.anaFilter.depot;beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:state.anaFilter.range,depot:state.anaFilter.depot});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort'){state.anaFilter.sort=e.target.value;$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);}if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
 async function clickStockOp(e){
  const b=e.target.closest('[data-stock-op]');if(!b)return;
  const form=$('#stockOpForm');if(form&&!form.reportValidity())return;
@@ -11312,7 +11901,49 @@ function keepInputFocus(id,fn){const el=$('#'+id),pos=el?.selectionStart;fn();co
 function inputHandler(e){if(e.target.id==='opKkdSearch'){state.opKkdFilter.query=e.target.value;clearTimeout(inputHandler.okt);inputHandler.okt=setTimeout(()=>keepInputFocus('opKkdSearch',renderOpKkdViewSync),70);return;}if(e.target.id==='poMissSearch'){poMissingState.query=e.target.value;clearTimeout(inputHandler.pmt);inputHandler.pmt=setTimeout(()=>{const list=$('#poMissList');if(list)list.innerHTML=renderPoMissingRowsHtml();},45);return;}if(e.target.matches('[data-po-miss-qty]')){const id=e.target.dataset.poMissQty,val=Math.max(0.01,Number(e.target.value)||1);const prev=poMissingState.selected[id];poMissingState.selected[id]={checked:true,qty:val};if(!prev?.checked){const row=$(`[data-po-miss-row="${CSS.escape(id)}"]`);if(row){row.classList.add('selected');const cb=row.querySelector('[data-po-miss-check]');if(cb)cb.checked=true;}}updatePoMissingModalUi(false);return;}if(e.target.id==='quoteSearch'){state.quoteFilter.query=e.target.value;clearTimeout(inputHandler.qt);inputHandler.qt=setTimeout(()=>{const list=$('#quotePickerList');if(list)list.innerHTML=renderQuotePickerRowsHtml();},50);return;}if(e.target.matches('[data-quote-qty]')){const id=e.target.dataset.quoteQty;const val=Math.max(0.01,Number(e.target.value)||1);if(state.quoteSelected?.[id]){state.quoteSelected[id].qty=val;const selInp=$(`[data-quote-sel-qty="${CSS.escape(id)}"][data-quote-sel-custom="0"]`);if(selInp)selInp.value=String(val);}return;}if(e.target.matches('[data-quote-sel-qty]')){const key=e.target.dataset.quoteSelQty,isCust=e.target.dataset.quoteSelCustom==='1',val=Math.max(0.01,Number(e.target.value)||1);if(isCust){const row=(state.quoteCustomItems||[]).find(x=>x.key===key);if(row)row.qty=val;}else if(state.quoteSelected?.[key]){state.quoteSelected[key].qty=val;const pInp=$(`[data-quote-qty="${CSS.escape(key)}"]`);if(pInp)pInp.value=String(val);}return;}if(['quoteNo','quoteDeadline','quoteSupplier','quoteMailTo','quoteMailCc','quoteMailSubj','quoteMailMsg','quoteNotes'].includes(e.target.id)){const d=syncQuoteDraftFromDom();if(e.target.id==='quoteMailSubj')d.subjectTouched=true;if(e.target.id==='quoteMailMsg')d.messageTouched=true;if(e.target.id==='quoteNotes')d.notesTouched=true;if(e.target.id==='quoteSupplier'||e.target.id==='quoteNo'){refreshQuoteAutoSubject();if(e.target.id==='quoteSupplier'){const hit=d.recipientType==='internal'?getAllInternalContacts().find(c=>norm(c.name)===norm(d.supplier)&&c.email):getAllSupplierContacts().find(c=>norm(c.company)===norm(d.supplier)&&c.email);if(hit&&!d.to&&$('#quoteMailTo')){$('#quoteMailTo').value=hit.email;d.to=hit.email;}}}if(['quoteMailTo','quoteMailCc','quoteSupplier'].includes(e.target.id))syncQuoteMailChipsUi();return;}if(e.target.id==='opcabAddSearch'){const box=$('#opcabAddSuggest');if(box)box.innerHTML=renderOpCabAddSuggest(e.target.value);return;}if(e.target.matches('[data-opcab-draft-min]')){const i=Number(e.target.dataset.opcabDraftMin);if(opcabDraftItems[i])opcabDraftItems[i].min=Math.max(0,Number(e.target.value)||0);return;}if(e.target.id==='opcabSearch'){state.opCabinetFilter.query=e.target.value;clearTimeout(inputHandler.oct);inputHandler.oct=setTimeout(()=>keepInputFocus('opcabSearch',renderOpCabinet),90);return;}if(e.target.matches('[data-opcab-tr-qty]')){return updateOpCabTransferSummary();}if(e.target.id==='cabModalSearch'){const box=$('#cabModalList');if(box)box.innerHTML=renderCabinetModalRows(getMyCabinetItemsUi(),e.target.value);return;}if(e.target.id==='ordMailTo'){syncMailPresetChips();return;}if(e.target.id==='poDetails'){if(state.orderDraft)state.orderDraft.details=e.target.value;updateOrderDetailsCounterUi();return;}if(e.target.id==='poPickSearch'){const rIdx=Number($('#modalRoot')?.dataset.poPickRow||0);const box=$('#poPickList');if(box)box.innerHTML=renderOrderPickerRows(state.data?.stock||[],rIdx,e.target.value);return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['name','code'].includes(f)&&String(e.target.value||'').trim()&&!String(state.orderDraft.items[idx].deliveryDate||'').trim()){const autoDate=state.orderDraft.requestDate||formatTrDate(new Date());state.orderDraft.items[idx].deliveryDate=autoDate;const dtInp=$(`[data-po-field="deliveryDate"][data-idx="${idx}"]`);if(dtInp&&!dtInp.value.trim())dtInp.value=autoDate;}if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poRequestedBy'&&$('#poSigRequirer')){$('#poSigRequirer').value=e.target.value;return;}if(e.target.id==='orderSearch'){state.orderFilter.query=e.target.value;clearTimeout(inputHandler.ot);inputHandler.ot=setTimeout(()=>keepInputFocus('orderSearch',renderOrders),90);return;}if(e.target.id==='lblWidth'||e.target.id==='lblHeight'||e.target.id==='lblCopies'){const w=Number($('#lblWidth')?.value),h=Number($('#lblHeight')?.value),copies=Number($('#lblCopies')?.value);if(w>=25&&h>=15){saveLabelCfg({...state.labelCfg,w,h,copies:copies>=1?copies:state.labelCfg.copies});updateLabelPreview();}return;}if(e.target.id==='lblFontRange'){const fs={...state.labelCfg.fieldStyles,name:{...(state.labelCfg.fieldStyles?.name||{}),pt:0}};saveLabelCfg({...state.labelCfg,fontPt:Number(e.target.value),fieldStyles:fs});updateLabelPreview();return;}if(e.target.id==='lblCustomText'){saveLabelCfg({...state.labelCfg,customText:e.target.value});updateLabelPreview();return;}if(e.target.id==='itemInitial'||e.target.id==='itemUnitPrice')updateRegistrationTotal();if(e.target.id==='itemMachineSearch')filterRegistrationMachines(e.target.value);if(e.target.id==='editItemMachineSearch')filterEditMachines(e.target.value);if(e.target.id==='stockSearch'){state.stockFilter.query=e.target.value;state.stockShowAll=false;clearTimeout(inputHandler.t);inputHandler.t=setTimeout(renderStockRowsOnly,45);}if(e.target.id==='movSearch'){state.movQuery=e.target.value;clearTimeout(inputHandler.mt);inputHandler.mt=setTimeout(renderMovementsRowsOnly,45);}if(e.target.id==='ppeSearch'){state.ppeFilter.query=e.target.value;clearTimeout(inputHandler.pt);inputHandler.pt=setTimeout(()=>keepInputFocus('ppeSearch',renderPpe),90);}if(e.target.id==='ppeUsageSearch'){state.ppeUsageQuery=e.target.value;clearTimeout(inputHandler.put);inputHandler.put=setTimeout(()=>keepInputFocus('ppeUsageSearch',renderPpe),90);}if(e.target.id==='costSearch'){state.costFilter.query=e.target.value;clearTimeout(inputHandler.ct);inputHandler.ct=setTimeout(()=>keepInputFocus('costSearch',renderCosts),90);}}
 
 document.addEventListener('click',e=>{if(!e.target.closest('.sidebar')){$('.sidebar.open')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}if(e.target.closest('#nav [data-action="pwa-install-modal"]')){$('.sidebar.open')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}actionHandler(e);clickStockOp(e);const d=e.target.closest('[data-filter-depot],[data-ppe]');if(d)changeHandler({target:d});if(e.target.closest('[data-action="toggle-pin"]')){const i=$('[name=pin]');i.type=i.type==='password'?'text':'password';}});
-document.addEventListener('change',changeHandler);document.addEventListener('input',inputHandler);document.addEventListener('submit',e=>{if(e.target?.id==='deleteItemForm'){e.preventDefault();submitItemDelete();}if(e.target?.id==='deleteRecipeForm'){e.preventDefault();submitRecipeDelete();}if(e.target?.id==='opcabMinForm'){e.preventDefault();submitOpCabinetMins();}});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['quoteCustName','quoteCustCode','quoteCustQty','quoteCustUnit'].includes(e.target?.id)){e.preventDefault();addCustomQuoteItem();return;}if(e.key==='Enter'&&e.target?.id==='opcabNewName'){e.preventDefault();addCustomOpCabinetPerson();return;}if(e.key==='Enter'&&['opcabAddSearch','opcabAddMin','opcabCustomName'].includes(e.target?.id)){e.preventDefault();addOpCabDraftFromInput();return;}if(e.key==='Escape'){if($('.sidebar.open')){$('.sidebar.open').classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}if(!$('#modalRoot')?.hidden)closeModal();}});
+document.addEventListener('change',changeHandler);document.addEventListener('input',inputHandler);document.addEventListener('submit',e=>{if(e.target?.id==='deleteItemForm'){e.preventDefault();submitItemDelete();}if(e.target?.id==='deleteRecipeForm'){e.preventDefault();submitRecipeDelete();}if(e.target?.id==='opcabMinForm'){e.preventDefault();submitOpCabinetMins();}});document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target?.matches?.('.kkdmap-zone[data-kkd-zone]')){e.preventDefault();openOpCabZoneModal(e.target.dataset.kkdZone);return;}if(e.key==='Enter'&&['quoteCustName','quoteCustCode','quoteCustQty','quoteCustUnit'].includes(e.target?.id)){e.preventDefault();addCustomQuoteItem();return;}if(e.key==='Enter'&&e.target?.id==='opcabNewName'){e.preventDefault();addCustomOpCabinetPerson();return;}if(e.key==='Enter'&&['opcabAddSearch','opcabAddMin','opcabCustomName'].includes(e.target?.id)){e.preventDefault();addOpCabDraftFromInput();return;}if(e.key==='Escape'){if($('.sidebar.open')){$('.sidebar.open').classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}if(!$('#modalRoot')?.hidden)closeModal();}});
+document.addEventListener('dragstart',e=>{
+ const dragEl=e.target.closest?.('[data-kkd-drag]');if(!dragEl)return;
+ opKkdDragItemId=dragEl.dataset.kkdDrag||'';
+ if(!opKkdDragItemId)return;
+ try{e.dataTransfer.setData('text/plain',opKkdDragItemId);e.dataTransfer.effectAllowed='move';}catch{}
+ dragEl.classList.add('is-dragging');
+ $('#kkdMapStage')?.classList.add('is-dragging');
+});
+document.addEventListener('dragover',e=>{
+ if(!opKkdDragItemId)return;
+ const dropEl=e.target.closest?.('[data-kkd-drop]');if(!dropEl)return;
+ e.preventDefault();
+ try{e.dataTransfer.dropEffect='move';}catch{}
+ setOpKkdDropHighlight(dropEl.dataset.kkdDrop||'');
+});
+document.addEventListener('drop',e=>{
+ if(!opKkdDragItemId)return;
+ const dropEl=e.target.closest?.('[data-kkd-drop]');if(!dropEl)return;
+ e.preventDefault();
+ const itemId=opKkdDragItemId, targetZone=dropEl.dataset.kkdDrop||'pool';
+ opKkdDragItemId='';
+ $('#kkdMapStage')?.classList.remove('is-dragging');
+ setOpKkdDropHighlight('');
+ setItemKkdZone(itemId,targetZone);
+});
+document.addEventListener('dragend',()=>{
+ if(!opKkdDragItemId&&!$('#kkdMapStage')?.classList.contains('is-dragging'))return;
+ opKkdDragItemId='';
+ $$('.kkdmap-item.is-dragging').forEach(el=>el.classList.remove('is-dragging'));
+ $('#kkdMapStage')?.classList.remove('is-dragging');
+ setOpKkdDropHighlight('');
+});
+document.addEventListener('mouseover',e=>{
+ const stage=$('#kkdMapStage');if(!stage||!stage.contains(e.target))return;
+ const zEl=e.target.closest?.('[data-kkd-zone]');
+ setOpKkdHoverZone(zEl?.dataset.kkdZone||'');
+});
+document.addEventListener('mouseout',e=>{
+ const stage=$('#kkdMapStage');if(!stage||!stage.contains(e.target))return;
+ if(!e.relatedTarget||!stage.contains(e.relatedTarget))setOpKkdHoverZone('');
+});
+window.addEventListener('resize',()=>{if($('#kkdMapStage'))drawOpKkdArrows();});
 (function preventPullToRefresh(){
  let startY=0,startX=0,canPull=false;
  function hasScrolledParent(el){
@@ -11357,6 +11988,7 @@ function applyTheme(mode,announce=false){
  });
  const navThemeLbl=$('.nav-theme-head span:last-child');
  if(navThemeLbl)navThemeLbl.textContent=night?'Gece Modu':'Ana Tasarım';
+ if(typeof drawOpKkdArrows==='function'&&$('#kkdMapStage'))drawOpKkdArrows();
  if(announce)toast(night?'Gece Modu etkinleştirildi':'Ana Tasarım etkinleştirildi');
 }
 function toggleTheme(){applyTheme(isNightTheme()?'light':'night',true);}
