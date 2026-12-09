@@ -1103,6 +1103,45 @@ mark.search-hl{background:#FFE600;color:#0F172A;font-weight:700;padding:0 3px;bo
  .po-miss-row{grid-template-columns:20px 1fr;gap:8px}
  .po-miss-qty-box{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line)}
 }
+.opkkd-kpi-click{cursor:pointer;transition:transform .12s,border-color .15s,box-shadow .15s}
+.opkkd-kpi-click:hover{transform:translateY(-1px);border-color:var(--orange-border);box-shadow:0 6px 18px rgba(15,23,42,.08)}
+.opkkd-kpi-click.active-filter{border-color:var(--orange);box-shadow:0 0 0 2px rgba(234,88,12,.18)}
+.opkkd-bar-wrap{position:relative;display:flex;flex-direction:column;gap:6px}
+.opkkd-bar-row{border:1px solid transparent;background:transparent;width:100%;display:grid;grid-template-columns:26px 1fr;gap:10px;text-align:left;padding:8px 9px;border-radius:9px;cursor:pointer;transition:background .15s,border-color .15s}
+.opkkd-bar-row:hover{background:var(--surface-alt);border-color:var(--line)}
+.opkkd-bar-row>em{font-style:normal;font-family:var(--font-mono);font-weight:800;font-size:12.5px;color:var(--muted2);padding-top:2px}
+.opkkd-bar-body{min-width:0}
+.opkkd-bar-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.opkkd-bar-top b{font-size:13.5px;color:var(--ink)}
+.opkkd-bar-top small{font-size:11.5px;color:var(--muted);margin-left:6px}
+.opkkd-bar-val{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.opkkd-track{position:relative;height:8px;border-radius:999px;background:var(--surface-alt);border:1px solid var(--line);overflow:visible}
+.opkkd-fill{display:block;height:100%;border-radius:999px;background:var(--orange)}
+.opkkd-fill.high{background:linear-gradient(90deg,#ea580c,#dc2626)}
+.opkkd-fill.normal{background:linear-gradient(90deg,#2563eb,#3b82f6)}
+.opkkd-avg-line{position:absolute;top:-5px;bottom:-5px;width:2px;background:#0f172a;border-radius:2px;pointer-events:none;z-index:2}
+.opkkd-avg-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);padding:0 4px 8px;border-bottom:1px dashed var(--line);margin-bottom:6px;flex-wrap:wrap}
+.opkkd-avg-legend span{display:inline-flex;align-items:center;gap:6px}
+.opkkd-avg-dot{display:inline-block;width:10px;height:3px;background:#0f172a;border-radius:2px}
+.opkkd-zero-list{display:grid;gap:8px;max-height:380px;overflow:auto}
+.opkkd-zero-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--red-border);background:var(--red-soft)}
+.opkkd-zero-item b{display:block;font-size:13.5px;color:var(--ink)}
+.opkkd-zero-item small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.opkkd-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.opkkd-badge.none{background:var(--red-soft);color:var(--red);border:1px solid var(--red-border)}
+.opkkd-badge.high{background:#fff7ed;color:#c2410c;border:1px solid #fdba74}
+.opkkd-badge.normal{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.opkkd-chips{display:flex;flex-wrap:wrap;gap:4px}
+.opkkd-chip{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--surface-alt);border:1px solid var(--line);color:var(--ink2)}
+.opkkd-delta{font-size:11px;font-weight:700;margin-top:2px;display:block}
+.opkkd-delta.high{color:#dc2626}
+.opkkd-delta.none{color:var(--red)}
+.opkkd-delta.normal{color:var(--muted)}
+.opkkd-detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.opkkd-detail-stat{padding:10px 12px;border-radius:9px;background:var(--surface-alt);border:1px solid var(--line)}
+.opkkd-detail-stat small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.opkkd-detail-stat strong{display:block;font-size:16px;font-weight:800;color:var(--ink);margin-top:2px}
+@media(max-width:640px){.opkkd-detail-grid{grid-template-columns:1fr}}
 .mail-preset-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .mail-preset-head span{font-size:11.5px;font-weight:700;color:var(--muted)}
 .mail-preset-head button{border:0;background:transparent;color:var(--orange);font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 4px}
@@ -1668,6 +1707,15 @@ body.win-touch.vk-open .modal-body{padding-bottom:260px}
 :root[data-theme="night"] .po-miss-stock,
 :root[data-theme="night"] .po-miss-stock.zero{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(248,113,113,.38)}
 :root[data-theme="night"] .po-miss-tag.in-form{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(52,211,153,.35)}
+:root[data-theme="night"] .opkkd-kpi-click.active-filter{border-color:#22b8e6;box-shadow:0 0 0 2px rgba(34,184,230,.22)}
+:root[data-theme="night"] .opkkd-track{background:#0b0f14;border-color:#26303c}
+:root[data-theme="night"] .opkkd-avg-line,:root[data-theme="night"] .opkkd-avg-dot{background:#e2e8f0}
+:root[data-theme="night"] .opkkd-zero-item{background:rgba(239,68,68,.12);border-color:rgba(248,113,113,.35)}
+:root[data-theme="night"] .opkkd-badge.none{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(248,113,113,.38)}
+:root[data-theme="night"] .opkkd-badge.high{background:rgba(249,115,22,.16);color:#fdba74;border-color:rgba(251,146,60,.4)}
+:root[data-theme="night"] .opkkd-badge.normal{background:rgba(16,185,129,.15);color:#6ee7b7;border-color:rgba(52,211,153,.34)}
+:root[data-theme="night"] .opkkd-chip,:root[data-theme="night"] .opkkd-detail-stat{background:#141a21;border-color:#252f3b;color:#cbd5e1}
+:root[data-theme="night"] .opkkd-delta.high{color:#fb923c}
 
 @media print{
   :root[data-theme="night"]{
@@ -4854,7 +4902,7 @@ function mergeOpCabinetWithLocal(serverData){
  }
  return loc||serverData||{mins:{},byOperator:{},hiddenOperators:[],customOperators:[],stock:[],history:[]};
 }
-const state={user:null,session:'',page:'dashboard',data:null,mode:localStorage.getItem('depo.mode')||'demo',directUrl:localStorage.getItem('depo.directUrl')||'',busy:false,stockFilter:{depot:'TUMU',query:'',status:'TUMU',category:'',usage:''},opCabinetFilter:{status:'TUMU',query:''},opCabinetSelected:'',orderFilter:{status:'TUMU',query:''},orderView:'list',orderDraft:null,quoteTab:'create',quoteFilter:{mode:'missing',depot:'TUMU',company:'',query:''},quoteSelected:{},quoteCustomItems:[],quoteDraft:null,movQuery:'',analysis:null,ppe:null,ppeTab:'analysis',ppeRange:'30d',ppeStart:'',ppeEnd:'',ppeUsageQuery:'',ppeFilter:{status:'TUMU',query:'',range:'all',start:'',end:''},cost:null,costFilter:{range:'year',depot:'TUMU',group:'machine',query:'',sort:'cost'},labelCfg:loadLabelCfg(),pendingQr:new URLSearchParams(location.search).get('qr')||''};
+const state={user:null,session:'',page:'dashboard',data:null,mode:localStorage.getItem('depo.mode')||'demo',directUrl:localStorage.getItem('depo.directUrl')||'',busy:false,stockFilter:{depot:'TUMU',query:'',status:'TUMU',category:'',usage:''},opCabinetFilter:{status:'TUMU',query:''},opCabinetSelected:'',orderFilter:{status:'TUMU',query:''},orderView:'list',orderDraft:null,quoteTab:'create',quoteFilter:{mode:'missing',depot:'TUMU',company:'',query:''},quoteSelected:{},quoteCustomItems:[],quoteDraft:null,movQuery:'',analysis:null,analysisTab:'items',anaFilter:{range:'year',depot:'Tümü',sort:'frequency'},opKkdData:null,opKkdFilter:{range:'week',start:'',end:'',source:'ALL',status:'ALL',query:'',sort:'totalDesc',thresholdPct:150},ppe:null,ppeTab:'analysis',ppeRange:'30d',ppeStart:'',ppeEnd:'',ppeUsageQuery:'',ppeFilter:{status:'TUMU',query:'',range:'all',start:'',end:''},cost:null,costFilter:{range:'year',depot:'TUMU',group:'machine',query:'',sort:'cost'},labelCfg:loadLabelCfg(),pendingQr:new URLSearchParams(location.search).get('qr')||''};
 
 const inFlightReads=new Map();
 async function api(action,payload={},sessionOverride=null){
@@ -5726,7 +5774,7 @@ function scheduleBgSync(delay=700){
   try{
    const fresh=await api('bootstrap',{},sess);
    if(state.session!==sess||savePending>0||syncQueuePendingCount()>0)return;
-   state.data=fresh;state.analysis=null;state.ppe=null;state.cost=null;
+   state.data=fresh;state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;
    saveBootCache(role,fresh);
    renderNav();
    if($('#modalRoot')?.hidden)await showPage(state.page,false);
@@ -5931,7 +5979,7 @@ function renderNav(){
 }
 function approvalStatus(x){const s=norm(x?.status);return(s==='ONAYLANDI'||s==='ONAY')?'ONAYLANDI':(s==='REDDEDILDI'||s==='REDDET'||s==='IPTAL')?'REDDEDILDI':'BEKLIYOR';}
 function pendingCount(){return state.data?.approvals?.filter(x=>approvalStatus(x)==='BEKLIYOR').length||0;}
-async function bootstrap(){state.data=await api('bootstrap');state.analysis=null;state.ppe=null;state.cost=null;saveBootCache(state.user?.role,state.data);markDataUpdated();}
+async function bootstrap(){state.data=await api('bootstrap');state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;saveBootCache(state.user?.role,state.data);markDataUpdated();}
 function pageActionHtml(p){
  if(p==='dashboard'&&allowed('qr'))return`<button class="btn ghost" data-action="order-new">${ic('fileText','ic-sm')} Sipariş Formu</button><button class="btn primary" data-page="qr">${ic('scan','ic-sm')} Hızlı QR Çıkış</button>`;
  if(p==='stock')return`<button class="btn ghost" data-page="quotes">${ic('mail','ic-sm')} Teklif Al</button><button class="btn ghost" data-action="order-from-missing">${ic('fileText','ic-sm')} Eksiklerden Sipariş</button><button class="btn ghost" data-action="stock-print-modal">${ic('print','ic-sm')} Yazdır</button><button class="btn primary" data-action="new-item">${ic('plus','ic-sm')} Yeni Stok Kartı</button>`;
@@ -6063,7 +6111,7 @@ async function submitCheckout(extra={}){
     }
    }
   }
-  state.analysis=null;state.ppe=null;state.cost=null;
+  state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;
   closeModal();renderNav();showPage(state.page,false);
   beginSave(p.sendApproval?'Onay talebi kaydediliyor...':`${item.name} çıkışı kaydediliyor...`);
   api('checkout',p,reqSession).then(r=>{
@@ -6112,7 +6160,7 @@ async function submitCheckout(extra={}){
     item.outgoing=(Number(item.outgoing)||0)+p.qty;
    }
   }
-  state.analysis=null;state.ppe=null;state.cost=null;
+  state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;
   saveBootCache(state.user?.role,state.data);
   renderNav();await showPage(state.page,false);
   const message=r.depotApproval?(r.message||'Depocu onayına istek gönderildi. Talep No: '+r.id):(r.pending?(r.message||'Talep onay havuzuna gönderildi. Talep No: '+r.id):(r.fromCabinet||p.fromCabinet?`Dolabınızdan düşüldü. Kalan dolap stoğu: ${num(r.remaining)}`:(r.ppeFormNo?`İmzalı KKD teslimi tamamlandı (${r.ppeFormNo}). Kalan: ${num(r.remaining)}`:'Çıkış tamamlandı. Kalan: '+num(r.remaining))));
@@ -7094,7 +7142,311 @@ async function renderPpe(){
   </section>
   <section class="panel"><div class="panel-head"><div><h2>Seçili Dönemde KKD Çekmeyen Personel</h2><p>${esc(rangeLabel)} içinde İSG çıkış kaydı bulunmayan aktif personel</p></div><span class="badge ${p.none.length?'danger':'success'}">${p.none.length} kişi</span></div><div class="alert-cards">${p.none.length?p.none.map(x=>`<article><div class="alert-card-main"><span>${ic('alert','ic-sm')}</span><div><b>${esc(x.name)}</b><p>Seçili dönemde KKD hareketi yok</p></div></div><button class="btn ghost sm" data-ppe-give="${esc(x.name)}">${ic('pen','ic-sm')} KKD Ver</button></article>`).join(''):'<div class="empty good">Tüm aktif personelin seçili dönemde KKD hareketi mevcut.</div>'}</div></section>`;
 }
-async function renderAnalysis(){if(!state.analysis)state.analysis=await api('movementAnalysis',{range:'year',depot:'Tümü'});const rows=state.analysis.rows||[];$('#content').innerHTML=`<section class="toolbar filters"><div class="field-inline"><span>Dönem</span><select id="anaRange"><option value="30d">Son 30 Gün</option><option value="3m">Son 3 Ay</option><option value="year" selected>Bu Yıl</option><option value="all">Tüm Zamanlar</option></select></div><div class="field-inline"><span>Depo</span><select id="anaDepot"><option>Tümü</option><option value="MEKANIK">Mekanik</option><option value="ISG">İSG</option></select></div><div class="field-inline"><span>Sıralama</span><select id="anaSort"><option value="frequency">İşlem Sıklığı</option><option value="total">Toplam Miktar</option></select></div></section><section class="analysis-grid"><article class="panel"><div class="panel-head"><div><h2>En Çok Hareket Görenler</h2><p>Kronik arıza ve yoğun tüketim göstergesi</p></div></div><div id="analysisBars">${analysisBars(rows,'frequency')}</div></article><article class="panel"><div class="panel-head"><div><h2>ABC Tüketim Sınıfları</h2><p>Kümülatif toplam tüketim payına göre</p></div></div><div class="abc-summary">${['A','B','C'].map(c=>`<div class="abc ${c}"><b>${c}</b><span>${rows.filter(x=>x.abc===c).length} ürün</span><small>${c==='A'?'İlk %80':c==='B'?'Sonraki %15':'Son %5'}</small></div>`).join('')}</div><div class="suggestions"><h3>Akıllı stok önerileri</h3>${rows.filter(x=>x.suggestion).slice(0,4).map(x=>`<button data-analysis-item="${x.itemId}"><span>${ic('trend','ic-sm')}</span><div><b>${esc(x.name)}</b><small>Tüketim hızı ${num(x.velocity)} / ay · Min ${num(x.min)}</small></div><em>Min. Stok Artırılmalı</em></button>`).join('')||'<div class="empty">Mevcut dönem için ek stok önerisi yok.</div>'}</div></article></section><section class="panel"><div class="panel-head"><div><h2>Detaylı tüketim tablosu</h2><p>Makine bazlı dağılımı görmek için herhangi bir satıra tıklayın</p></div><span class="meta-inline">${rows.length} kalem</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>ABC</th><th>Malzeme</th><th>Depo</th><th class="num-col">İşlem Sıklığı</th><th class="num-col">Toplam Miktar</th><th class="num-col">Aylık Hız</th><th class="num-col">Stok / Min</th><th>Öneri</th></tr></thead><tbody>${rows.map(x=>`<tr data-analysis-item="${x.itemId}"><td><span class="abc-dot ${x.abc}">${x.abc}</span></td><td><b>${esc(x.name)}</b><small class="mono">${esc(x.code)}</small></td><td><span class="depot ${x.depot.toLowerCase()}">${x.depot==='ISG'?'İSG':'Mekanik'}</span></td><td class="big num-col">${x.frequency}</td><td class="big num-col">${num(x.total)}</td><td class="num num-col">${num(x.velocity)}</td><td class="num num-col">${num(x.stock)} / ${num(x.min)}</td><td>${x.suggestion?'<span class="badge warning">Artır</span>':'—'}</td></tr>`).join('')}</tbody></table></div></section>`;}
+function canSeeOpKkdAnalysis(){return ['ISG_ADMIN','YONETICI'].includes(state.user?.role);}
+async function loadOpKkdUsageData(force=false){
+ const f=state.opKkdFilter;
+ const range=f.range||'week';
+ const startStr=range==='custom'?(f.start||isoDateInput(startOfWeekTr())):'';
+ const endStr=range==='custom'?(f.end||isoDateInput(new Date())):'';
+ const key=`${range}|${startStr}|${endStr}`;
+ if(!force&&state.opKkdData&&state.opKkdData._key===key)return state.opKkdData;
+ const payload=range==='custom'?{range,startDate:startStr,endDate:endStr}:{range};
+ let res=null;
+ try{res=await api('ppeAnalysis',payload);}catch{res=null;}
+ state.opKkdData={...normalizePpeData(res,range,startStr,endStr),_range:range,_key:key};
+ return state.opKkdData;
+}
+function computeOpKkdReport(){
+ const f=state.opKkdFilter;
+ const range=f.range||'week';
+ const startStr=range==='custom'?(f.start||isoDateInput(startOfWeekTr())):'';
+ const endStr=range==='custom'?(f.end||isoDateInput(new Date())):'';
+ const bounds=ppeRangeBounds(range,startStr,endStr);
+ const ppe=state.opKkdData||normalizePpeData(null,range,startStr,endStr);
+ const summaries=getOpCabinetSummary();
+ const cardMap=new Map();
+ (ppe.cards||[]).forEach(c=>{const k=norm(c.name);if(k&&!cardMap.has(k))cardMap.set(k,c);});
+ const src=f.source||'ALL';
+ const thrPct=Math.max(110,Number(f.thresholdPct)||150);
+ const rawRows=summaries.map(cab=>{
+  const card=cardMap.get(norm(cab.operator));
+  const allRecs=Array.isArray(card?.records)?card.records:[];
+  const filteredRecs=allRecs.filter(r=>{
+   const isCab=norm(r.source)==='OP_DOLAP';
+   if(src==='OP_DOLAP')return isCab;
+   if(src==='ANA_DEPO')return !isCab;
+   return true;
+  });
+  let totalQty=0, cabQty=0, depotQty=0, lastDate='';
+  const sumMap={};
+  filteredRecs.forEach(r=>{
+   const q=Number(r.qty)||0;
+   if(q<=0)return;
+   totalQty+=q;
+   if(norm(r.source)==='OP_DOLAP')cabQty+=q;
+   else depotQty+=q;
+   if(r.date&&(!lastDate||+new Date(r.date)>+new Date(lastDate)))lastDate=r.date;
+   const k=norm(r.code||r.name);
+   if(!sumMap[k])sumMap[k]={code:r.code||'',name:r.name||'',qty:0,unit:r.unit||'AD',count:0};
+   sumMap[k].qty+=q;sumMap[k].count++;
+  });
+  /* Eski GAS özet-only yanıtı gelirse ve source==='ALL' ise card.total kullan */
+  if(!allRecs.length&&src==='ALL'&&card&&Number(card.total)>0){
+   totalQty=Number(card.total)||0;
+   lastDate=card.last||'';
+   (card.summary||[]).forEach(s=>{
+    const k=norm(s.code||s.name);
+    sumMap[k]={code:s.code||'',name:s.name||'',qty:Number(s.qty)||0,unit:s.unit||'AD',count:Number(s.count)||1};
+   });
+  }
+  const summary=Object.values(sumMap).sort((a,b)=>b.qty-a.qty);
+  const txCount=filteredRecs.length||((!allRecs.length&&src==='ALL'&&card)?Number(card.count)||0:0);
+  return{
+   operator:cab.operator,role:cab.role,
+   cabinetTotalQty:cab.totalQty,cabinetBelowCount:cab.belowCount,cabinetItemCount:cab.itemCount,
+   totalQty:Math.round(totalQty*100)/100,cabQty:Math.round(cabQty*100)/100,depotQty:Math.round(depotQty*100)/100,
+   txCount,uniqueItems:summary.length,summary,lastDate,records:filteredRecs.slice().sort((a,b)=>+new Date(b.date)-+new Date(a.date))
+  };
+ });
+ const activeRows=rawRows.filter(r=>r.totalQty>0);
+ const grandTotal=Math.round(rawRows.reduce((s,r)=>s+r.totalQty,0)*100)/100;
+ const activeAvg=activeRows.length?Math.round((grandTotal/activeRows.length)*10)/10:0;
+ const allAvg=rawRows.length?Math.round((grandTotal/rawRows.length)*10)/10:0;
+ const highLimit=activeAvg>0?activeAvg*(thrPct/100):0;
+ const rows=rawRows.map(r=>{
+  let status='normal';
+  if(r.totalQty<=0)status='none';
+  else if(activeRows.length>=2&&highLimit>0&&r.totalQty>=highLimit)status='high';
+  const vsAvgPct=activeAvg>0?Math.round(((r.totalQty-activeAvg)/activeAvg)*100):0;
+  const ratio=activeAvg>0?Math.round((r.totalQty/activeAvg)*10)/10:0;
+  return{...r,status,vsAvgPct,ratio};
+ });
+ const zeroRows=rows.filter(r=>r.status==='none').sort((a,b)=>a.operator.localeCompare(b.operator,'tr'));
+ const highRows=rows.filter(r=>r.status==='high').sort((a,b)=>b.totalQty-a.totalQty);
+ const normalRows=rows.filter(r=>r.status==='normal').sort((a,b)=>b.totalQty-a.totalQty);
+ return{
+  range,rangeLabel:ppe.rangeLabel||bounds.label,startDate:bounds.startDate,endDate:bounds.endDate,
+  source:src,thresholdPct:thrPct,highLimit:Math.round(highLimit*10)/10,
+  rows,activeRows,zeroRows,highRows,normalRows,grandTotal,activeAvg,allAvg
+ };
+}
+function opKkdStatusBadge(r){
+ if(r.status==='none')return'<span class="opkkd-badge none">Hiç Kullanmadı</span>';
+ if(r.status==='high')return`<span class="opkkd-badge high">Aşırı Tüketim (${r.ratio}x)</span>`;
+ return'<span class="opkkd-badge normal">Normal</span>';
+}
+function renderOpKkdTabHtml(rep){
+ const f=state.opKkdFilter;
+ const q=norm(f.query||'');
+ const filtered=rep.rows.filter(r=>{
+  if(f.status==='none'&&r.status!=='none')return false;
+  if(f.status==='high'&&r.status!=='high')return false;
+  if(f.status==='normal'&&r.status!=='normal')return false;
+  if(q){
+   const hay=norm([r.operator,r.role,...r.summary.map(s=>s.name+' '+s.code)].join(' '));
+   if(!hay.includes(q))return false;
+  }
+  return true;
+ }).sort((a,b)=>{
+  if(f.sort==='totalAsc')return (a.totalQty-b.totalQty)||a.operator.localeCompare(b.operator,'tr');
+  if(f.sort==='txDesc')return (b.txCount-a.txCount)||(b.totalQty-a.totalQty);
+  if(f.sort==='nameAsc')return a.operator.localeCompare(b.operator,'tr');
+  return (b.totalQty-a.totalQty)||(b.txCount-a.txCount)||a.operator.localeCompare(b.operator,'tr');
+ });
+ const rankedActive=[...rep.rows].filter(r=>r.totalQty>0).sort((a,b)=>b.totalQty-a.totalQty);
+ const maxQty=Math.max(1,...rankedActive.map(x=>x.totalQty),rep.activeAvg||1);
+ const avgLeftPct=rep.activeAvg>0?Math.min(98,Math.max(2,(rep.activeAvg/maxQty)*100)):0;
+ const sVal=f.start||isoDateInput(startOfWeekTr()), eVal=f.end||isoDateInput(new Date());
+ return`
+  <section class="toolbar filters" style="gap:10px">
+   <div class="seg" role="group" aria-label="Dönem">
+    ${[['week','Bu Hafta'],['month','Bu Ay'],['30d','Son 30 Gün'],['custom','2 Tarih Arası']].map(([k,lbl])=>`<button type="button" class="${f.range===k?'active':''}" data-opkkd-range="${k}">${lbl}</button>`).join('')}
+   </div>
+   ${f.range==='custom'?`<div class="ppe-date-range"><label>Başlangıç <input type="date" id="opKkdStart" value="${esc(sVal)}"></label><label>Bitiş <input type="date" id="opKkdEnd" value="${esc(eVal)}"></label><button type="button" class="btn primary sm" data-action="op-kkd-apply-range">Uygula</button></div>`:''}
+   <div class="field-inline"><span>Kaynak</span>
+    <select id="opKkdSource">
+     <option value="ALL" ${f.source==='ALL'?'selected':''}>Dolap + Ana Depo</option>
+     <option value="OP_DOLAP" ${f.source==='OP_DOLAP'?'selected':''}>Sadece OP Dolap</option>
+     <option value="ANA_DEPO" ${f.source==='ANA_DEPO'?'selected':''}>Sadece Ana Depo</option>
+    </select>
+   </div>
+   <div class="field-inline"><span>Aşırı Eşik</span>
+    <select id="opKkdThreshold" title="Aktif ortalamaya göre aşırı tüketim uyarı eşiği">
+     <option value="130" ${Number(f.thresholdPct)===130?'selected':''}>Ort. × 1.3 (+%30)</option>
+     <option value="150" ${Number(f.thresholdPct)===150?'selected':''}>Ort. × 1.5 (+%50)</option>
+     <option value="200" ${Number(f.thresholdPct)===200?'selected':''}>Ort. × 2.0 (+%100)</option>
+    </select>
+   </div>
+   <div class="button-row" style="margin-left:auto;gap:6px">
+    <button type="button" class="btn ghost sm" data-action="op-kkd-export-csv">${ic('download','ic-sm')} CSV / Excel</button>
+    <button type="button" class="btn ghost sm" data-action="op-kkd-print">${ic('print','ic-sm')} Yazdır</button>
+   </div>
+  </section>
+
+  <section class="kpi-grid">
+   <article class="kpi blue opkkd-kpi-click ${f.status==='ALL'?'active-filter':''}" data-opkkd-status="ALL"><div class="kpi-head"><small>Dolabı Olan OP</small><span class="kpi-icon">${ic('users')}</span></div><strong>${rep.rows.length}</strong><p>${esc(rep.rangeLabel)} · Toplam ${num(rep.grandTotal)} adet KKD</p></article>
+   <article class="kpi ${rep.zeroRows.length?'red':'green'} opkkd-kpi-click ${f.status==='none'?'active-filter':''}" data-opkkd-status="none"><div class="kpi-head"><small>Hiç Kullanmayan OP</small><span class="kpi-icon">${ic('alert')}</span></div><strong>${rep.zeroRows.length}</strong><p>${rep.zeroRows.length?'0 KKD tüketimi · İSG takibi önerilir':'Tüm dolap sahipleri KKD kullanmış'}</p></article>
+   <article class="kpi ${rep.highRows.length?'orange':'green'} opkkd-kpi-click ${f.status==='high'?'active-filter':''}" data-opkkd-status="high"><div class="kpi-head"><small>Aşırı Tüketen OP</small><span class="kpi-icon">${ic('trend')}</span></div><strong>${rep.highRows.length}</strong><p>${rep.highLimit>0?`Eşik: ${num(rep.highLimit)}+ adet (Ort. × ${rep.thresholdPct/100})`:'Karşılaştırma için en az 2 aktif OP gerekir'}</p></article>
+   <article class="kpi green opkkd-kpi-click ${f.status==='normal'?'active-filter':''}" data-opkkd-status="normal"><div class="kpi-head"><small>Aktif OP Ortalaması</small><span class="kpi-icon">${ic('shield')}</span></div><strong>${num(rep.activeAvg)} <small style="font-size:13px;font-weight:700">adet</small></strong><p>${rep.activeRows.length} aktif OP · Normal: ${rep.normalRows.length} kişi</p></article>
+  </section>
+
+  <section class="analysis-grid">
+   <article class="panel">
+    <div class="panel-head"><div><h2>En Çok / Aşırı Tüketen OP’lar</h2><p>Dikey çizgi aktif OP ortalamasını (${num(rep.activeAvg)} adet) gösterir; detay için operatöre tıklayın</p></div><span class="meta-inline">${rankedActive.length} aktif OP</span></div>
+    ${rankedActive.length?`
+     <div class="opkkd-avg-legend">
+      <span><i class="opkkd-avg-dot"></i> Aktif Ortalama: <b>${num(rep.activeAvg)} adet</b></span>
+      <span>Aşırı Eşik: <b>${num(rep.highLimit)} adet</b></span>
+     </div>
+     <div class="opkkd-bar-wrap">${rankedActive.slice(0,12).map((r,i)=>`
+      <button type="button" class="opkkd-bar-row" data-opkkd-detail="${esc(r.operator)}">
+       <em>${String(i+1).padStart(2,'0')}</em>
+       <div class="opkkd-bar-body">
+        <div class="opkkd-bar-top">
+         <div><b>${esc(r.operator)}</b><small>${r.txCount} işlem · ${r.uniqueItems} çeşit KKD</small></div>
+         <div class="opkkd-bar-val">${r.status==='high'?`<span class="opkkd-badge high">+%${r.vsAvgPct}</span>`:''}<span>${num(r.totalQty)} adet</span></div>
+        </div>
+        <div class="opkkd-track"><span class="opkkd-fill ${r.status}" style="width:${Math.max(4,Math.min(100,(r.totalQty/maxQty)*100))}%"></span>${avgLeftPct?`<span class="opkkd-avg-line" style="left:${avgLeftPct}%" title="Aktif Ortalama: ${num(rep.activeAvg)} adet"></span>`:''}</div>
+       </div>
+      </button>`).join('')}
+     </div>`:'<div class="empty">Seçili tarih aralığında KKD tüketimi yapan dolap sahibi OP bulunamadı.</div>'}
+   </article>
+
+   <article class="panel">
+    <div class="panel-head"><div><h2>Hiç Kullanmayan OP’lar (0 Tüketim)</h2><p>${esc(rep.rangeLabel)} döneminde hiç KKD tüketim kaydı olmayan dolap sahipleri</p></div><span class="badge ${rep.zeroRows.length?'danger':'success'}">${rep.zeroRows.length} kişi</span></div>
+    ${rep.zeroRows.length?`<div class="opkkd-zero-list">${rep.zeroRows.map(r=>`
+     <div class="opkkd-zero-item">
+      <div>
+       <b>${esc(r.operator)}</b>
+       <small>Dolapta ${num(r.cabinetTotalQty)} adet mevcut${r.cabinetBelowCount?` · ${r.cabinetBelowCount} kritik`:''} · 0 tüketim</small>
+      </div>
+      <div class="button-row" style="gap:5px;flex-wrap:nowrap">
+       <button type="button" class="btn ghost sm" data-opkkd-detail="${esc(r.operator)}">Detay</button>
+       <button type="button" class="btn ghost sm" data-opkkd-go-cab="${esc(r.operator)}">Dolap →</button>
+      </div>
+     </div>`).join('')}</div>`:'<div class="empty good">Harika! Dolabı olan tüm operatörler seçili dönemde KKD kullanmış.</div>'}
+   </article>
+  </section>
+
+  <section class="panel">
+   <div class="panel-head">
+    <div><h2>Dolap Sahibi OP KKD Karşılaştırma Tablosu</h2><p>Hiç kullanmayanları ve ortalamanın üzerinde tüketenleri tek tabloda karşılaştırın (${esc(rep.rangeLabel)})</p></div>
+    <span class="meta-inline">${filtered.length} / ${rep.rows.length} OP</span>
+   </div>
+   <div class="toolbar filters" style="margin-bottom:12px">
+    <div class="seg">
+     <button type="button" class="${f.status==='ALL'?'active':''}" data-opkkd-status="ALL">Tümü (${rep.rows.length})</button>
+     <button type="button" class="${f.status==='none'?'active':''}" data-opkkd-status="none">Hiç Kullanmayan (${rep.zeroRows.length})</button>
+     <button type="button" class="${f.status==='high'?'active':''}" data-opkkd-status="high">Aşırı Tüketen (${rep.highRows.length})</button>
+     <button type="button" class="${f.status==='normal'?'active':''}" data-opkkd-status="normal">Normal (${rep.normalRows.length})</button>
+    </div>
+    <div class="search">${ic('search','ic-sm')}<input id="opKkdSearch" placeholder="Operatör veya KKD adı ara..." value="${esc(f.query||'')}"></div>
+    <div class="field-inline"><span>Sırala</span>
+     <select id="opKkdSort">
+      <option value="totalDesc" ${f.sort==='totalDesc'?'selected':''}>En Çok Tüketen</option>
+      <option value="totalAsc" ${f.sort==='totalAsc'?'selected':''}>Hiç Kullanmayan / En Az</option>
+      <option value="txDesc" ${f.sort==='txDesc'?'selected':''}>İşlem Sayısı</option>
+      <option value="nameAsc" ${f.sort==='nameAsc'?'selected':''}>Ada Göre (A-Z)</option>
+     </select>
+    </div>
+   </div>
+   <div class="table-scroll">
+    <table class="data-table">
+     <thead><tr><th>Operatör</th><th>Durum</th><th class="num-col">Toplam Tüketim</th><th class="num-col">Dolap / Depo</th><th class="num-col">İşlem</th><th>En Çok Tükettiği KKD’ler</th><th>Son Kullanım</th><th class="num-col">İşlem</th></tr></thead>
+     <tbody>
+      ${filtered.length?filtered.map(r=>{
+       const deltaTxt=r.status==='none'?'<span class="opkkd-delta none">Hiç kullanmadı</span>':(rep.activeAvg>0?`<span class="opkkd-delta ${r.status}">${r.vsAvgPct>=0?'+':''}%${r.vsAvgPct} ort. göre</span>`:'');
+       const topChips=r.summary.length?`<div class="opkkd-chips">${r.summary.slice(0,3).map(s=>`<span class="opkkd-chip">${esc(s.name)} (${num(s.qty)})</span>`).join('')}${r.summary.length>3?`<span class="opkkd-chip">+${r.summary.length-3}</span>`:''}</div>`:'<span style="color:var(--muted)">—</span>';
+       return`<tr data-opkkd-detail="${esc(r.operator)}" style="cursor:pointer">
+        <td><b>${esc(r.operator)}</b><small>Dolap stoku: ${num(r.cabinetTotalQty)} adet${r.cabinetBelowCount?` · ${r.cabinetBelowCount} kritik`:''}</small></td>
+        <td>${opKkdStatusBadge(r)}</td>
+        <td class="big num-col"><b>${num(r.totalQty)}</b>${deltaTxt}</td>
+        <td class="num num-col">${num(r.cabQty)} / ${num(r.depotQty)}</td>
+        <td class="num num-col">${r.txCount}</td>
+        <td>${topChips}</td>
+        <td class="num">${r.lastDate?fmt(r.lastDate):'—'}</td>
+        <td class="num-col"><button type="button" class="btn ghost sm" data-opkkd-detail="${esc(r.operator)}">Detay</button></td>
+       </tr>`;
+      }).join(''):'<tr><td colspan="8"><div class="empty">Seçili filtreye uyan dolap sahibi OP bulunamadı.</div></td></tr>'}
+     </tbody>
+    </table>
+   </div>
+  </section>`;
+}
+function openOpKkdDetailModal(operatorName){
+ const rep=computeOpKkdReport();
+ const r=rep.rows.find(x=>norm(x.operator)===norm(operatorName));
+ if(!r)return toast('Operatör kaydı bulunamadı.','error');
+ const maxItem=Math.max(1,...r.summary.map(x=>x.qty));
+ modal(`OP KKD Tüketim Detayı · ${r.operator}`,`
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+   <div><b style="font-size:15px">${esc(r.operator)}</b><div style="font-size:12px;color:var(--muted)">${esc(rep.rangeLabel)} · Dolap stoku: ${num(r.cabinetTotalQty)} adet</div></div>
+   ${opKkdStatusBadge(r)}
+  </div>
+  <div class="opkkd-detail-grid">
+   <div class="opkkd-detail-stat"><small>Toplam KKD Tüketimi</small><strong>${num(r.totalQty)} adet</strong></div>
+   <div class="opkkd-detail-stat"><small>Aktif Ortalama (${num(rep.activeAvg)} ad.)</small><strong>${r.totalQty===0?'0 (Kullanım yok)':`${r.vsAvgPct>=0?'+':''}%${r.vsAvgPct} (${r.ratio}x)`}</strong></div>
+   <div class="opkkd-detail-stat"><small>Kaynak Dağılımı</small><strong>Dolap ${num(r.cabQty)} · Depo ${num(r.depotQty)}</strong></div>
+  </div>
+  ${r.summary.length?`<div style="margin-bottom:14px"><h4 style="font-size:13px;margin:0 0 8px;color:var(--ink)">Malzeme Bazlı Tüketim (${r.summary.length} çeşit)</h4>
+   <div class="machine-dist">${r.summary.map(s=>`<div><span><b>${esc(s.name)}</b><small class="mono">${esc(s.code||'—')} · ${s.count} işlem</small></span><div><i style="width:${(s.qty/maxItem)*100}%"></i></div><strong>${num(s.qty)} ${esc(s.unit||'AD')}</strong></div>`).join('')}</div></div>`:'<div class="empty" style="margin-bottom:12px">Bu operatörün seçili dönemde hiç KKD tüketimi yok.</div>'}
+  ${r.records.length?`<div><h4 style="font-size:13px;margin:0 0 8px;color:var(--ink)">Tarihli Hareket Dökümü (${r.records.length} kayıt)</h4>
+   <div class="table-scroll" style="max-height:240px;overflow:auto"><table class="data-table"><thead><tr><th>Tarih</th><th>Kaynak</th><th>Malzeme</th><th class="num-col">Miktar</th></tr></thead><tbody>${r.records.map(rec=>`<tr><td class="num">${fmt(rec.date)}</td><td><span class="badge ${norm(rec.source)==='OP_DOLAP'?'info':'warning'}">${norm(rec.source)==='OP_DOLAP'?'OP Dolap':'Ana Depo'}</span></td><td><b>${esc(rec.name)}</b><small class="mono">${esc(rec.code||'')}</small></td><td class="num-col"><b>${num(rec.qty)} ${esc(rec.unit||'AD')}</b></td></tr>`).join('')}</tbody></table></div></div>`:''}
+ `,`<button type="button" class="btn ghost" data-opkkd-go-cab="${esc(r.operator)}">OP Dolabını Aç →</button><button type="button" class="btn primary" data-close>Kapat</button>`);
+}
+function exportOpKkdCsv(){
+ const rep=computeOpKkdReport();
+ const escCsv=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ const lines=[['Operatör','Durum','Toplam Tüketim','OP Dolap Tüketimi','Ana Depo Tüketimi','İşlem Sayısı','Aktif Ortalama','Ortalamaya Göre (%)','Dolap Mevcut Stok','Son Kullanım','En Çok Tüketilen KKD'].map(escCsv).join(';')];
+ rep.rows.sort((a,b)=>b.totalQty-a.totalQty).forEach(r=>{
+  const stTxt=r.status==='none'?'Hiç Kullanmadı':r.status==='high'?'Aşırı Tüketim':'Normal';
+  const topTxt=r.summary.slice(0,5).map(s=>`${s.name} (${num(s.qty)} ${s.unit||'AD'})`).join(' | ');
+  lines.push([r.operator,stTxt,r.totalQty,r.cabQty,r.depotQty,r.txCount,rep.activeAvg,r.totalQty===0?'-100%':`${r.vsAvgPct>=0?'+':''}${r.vsAvgPct}%`,r.cabinetTotalQty,r.lastDate?fmt(r.lastDate):'—',topTxt].map(escCsv).join(';'));
+ });
+ const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`OP_Dolap_KKD_Tuketim_${isoDateInput(new Date())}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+ toast('OP Dolap KKD tüketim raporu CSV olarak indirildi.');
+}
+function printOpKkdReport(){
+ const rep=computeOpKkdReport();
+ const sorted=[...rep.rows].sort((a,b)=>b.totalQty-a.totalQty);
+ const html=`<div class="ppe-doc-page"><div class="ppe-doc">
+  <div class="ppe-doc-head"><div><h4>OP DOLAP KKD TÜKETİM VE DENETİM RAPORU</h4><p>Dönem: ${esc(rep.rangeLabel)} · Aktif OP Ortalaması: ${num(rep.activeAvg)} adet · Aşırı Tüketim Eşiği: ${num(rep.highLimit)} adet</p></div><div class="ppe-doc-no"><b>${rep.rows.length} OP</b><small>${fmt(new Date().toISOString())}</small></div></div>
+  <div class="ppe-doc-meta">
+   <div><span>Dolabı Olan OP</span><b>${rep.rows.length} kişi</b></div>
+   <div><span>Hiç Kullanmayan (0)</span><b style="color:#b91c1c">${rep.zeroRows.length} kişi</b></div>
+   <div><span>Aşırı Tüketen</span><b style="color:#c2410c">${rep.highRows.length} kişi</b></div>
+   <div><span>Toplam Tüketim</span><b>${num(rep.grandTotal)} adet</b></div>
+  </div>
+  <table class="ppe-doc-table">
+   <thead><tr><th>#</th><th>Operatör</th><th>Durum</th><th class="num-col">Toplam</th><th class="num-col">Dolap / Depo</th><th class="num-col">Ort. Göre</th><th>Tüketilen KKD Özeti</th></tr></thead>
+   <tbody>${sorted.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.operator)}</b></td><td><b>${r.status==='none'?'HİÇ KULLANMADI':r.status==='high'?'AŞIRI TÜKETİM':'Normal'}</b></td><td class="num-col"><b>${num(r.totalQty)}</b></td><td class="num-col">${num(r.cabQty)} / ${num(r.depotQty)}</td><td class="num-col">${r.totalQty===0?'0':`${r.vsAvgPct>=0?'+':''}%${r.vsAvgPct}`}</td><td>${esc(r.summary.slice(0,4).map(s=>`${s.name} (${num(s.qty)})`).join(', ')||'—')}</td></tr>`).join('')}</tbody>
+  </table>
+ </div></div>`;
+ openPpePrintFrame(html,`OP_KKD_Tuketim_${isoDateInput(new Date())}`);
+}
+function renderOpKkdViewSync(){
+ const showOpTab=canSeeOpKkdAnalysis();
+ const cabCount=showOpTab?getOpCabinetOperators().length:0;
+ const tabBar=showOpTab?`<section class="toolbar filters" style="margin-bottom:14px"><div class="seg" role="tablist"><button type="button" class="" data-ana-tab="items">Malzeme &amp; ABC Analizi</button><button type="button" class="active" data-ana-tab="opKkd">OP Dolap KKD Tüketimi (${cabCount})</button></div></section>`:'';
+ const rep=computeOpKkdReport();
+ $('#content').innerHTML=tabBar+renderOpKkdTabHtml(rep);
+}
+async function renderAnalysis(){
+ const showOpTab=canSeeOpKkdAnalysis();
+ const tab=showOpTab?(state.analysisTab||'items'):'items';
+ const cabCount=showOpTab?getOpCabinetOperators().length:0;
+ const tabBar=showOpTab?`<section class="toolbar filters" style="margin-bottom:14px"><div class="seg" role="tablist"><button type="button" class="${tab==='items'?'active':''}" data-ana-tab="items">Malzeme &amp; ABC Analizi</button><button type="button" class="${tab==='opKkd'?'active':''}" data-ana-tab="opKkd">OP Dolap KKD Tüketimi (${cabCount})</button></div></section>`:'';
+ if(tab==='opKkd'){
+  await loadOpKkdUsageData(false);
+  renderOpKkdViewSync();
+  return;
+ }
+ const af=state.anaFilter||{range:'year',depot:'Tümü',sort:'frequency'};
+ if(!state.analysis)state.analysis=await api('movementAnalysis',{range:af.range||'year',depot:af.depot||'Tümü'});
+ const rows=state.analysis.rows||[];
+ $('#content').innerHTML=`${tabBar}<section class="toolbar filters"><div class="field-inline"><span>Dönem</span><select id="anaRange"><option value="30d" ${af.range==='30d'?'selected':''}>Son 30 Gün</option><option value="3m" ${af.range==='3m'?'selected':''}>Son 3 Ay</option><option value="year" ${af.range==='year'?'selected':''}>Bu Yıl</option><option value="all" ${af.range==='all'?'selected':''}>Tüm Zamanlar</option></select></div><div class="field-inline"><span>Depo</span><select id="anaDepot"><option value="Tümü" ${af.depot==='Tümü'?'selected':''}>Tümü</option><option value="MEKANIK" ${af.depot==='MEKANIK'?'selected':''}>Mekanik</option><option value="ISG" ${af.depot==='ISG'?'selected':''}>İSG</option></select></div><div class="field-inline"><span>Sıralama</span><select id="anaSort"><option value="frequency" ${af.sort==='frequency'?'selected':''}>İşlem Sıklığı</option><option value="total" ${af.sort==='total'?'selected':''}>Toplam Miktar</option></select></div></section><section class="analysis-grid"><article class="panel"><div class="panel-head"><div><h2>En Çok Hareket Görenler</h2><p>Kronik arıza ve yoğun tüketim göstergesi</p></div></div><div id="analysisBars">${analysisBars(rows,af.sort||'frequency')}</div></article><article class="panel"><div class="panel-head"><div><h2>ABC Tüketim Sınıfları</h2><p>Kümülatif toplam tüketim payına göre</p></div></div><div class="abc-summary">${['A','B','C'].map(c=>`<div class="abc ${c}"><b>${c}</b><span>${rows.filter(x=>x.abc===c).length} ürün</span><small>${c==='A'?'İlk %80':c==='B'?'Sonraki %15':'Son %5'}</small></div>`).join('')}</div><div class="suggestions"><h3>Akıllı stok önerileri</h3>${rows.filter(x=>x.suggestion).slice(0,4).map(x=>`<button data-analysis-item="${x.itemId}"><span>${ic('trend','ic-sm')}</span><div><b>${esc(x.name)}</b><small>Tüketim hızı ${num(x.velocity)} / ay · Min ${num(x.min)}</small></div><em>Min. Stok Artırılmalı</em></button>`).join('')||'<div class="empty">Mevcut dönem için ek stok önerisi yok.</div>'}</div></article></section><section class="panel"><div class="panel-head"><div><h2>Detaylı tüketim tablosu</h2><p>Makine bazlı dağılımı görmek için herhangi bir satıra tıklayın</p></div><span class="meta-inline">${rows.length} kalem</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>ABC</th><th>Malzeme</th><th>Depo</th><th class="num-col">İşlem Sıklığı</th><th class="num-col">Toplam Miktar</th><th class="num-col">Aylık Hız</th><th class="num-col">Stok / Min</th><th>Öneri</th></tr></thead><tbody>${rows.map(x=>`<tr data-analysis-item="${x.itemId}"><td><span class="abc-dot ${x.abc}">${x.abc}</span></td><td><b>${esc(x.name)}</b><small class="mono">${esc(x.code)}</small></td><td><span class="depot ${x.depot.toLowerCase()}">${x.depot==='ISG'?'İSG':'Mekanik'}</span></td><td class="big num-col">${x.frequency}</td><td class="big num-col">${num(x.total)}</td><td class="num num-col">${num(x.velocity)}</td><td class="num num-col">${num(x.stock)} / ${num(x.min)}</td><td>${x.suggestion?'<span class="badge warning">Artır</span>':'—'}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
 function analysisBars(rows,sort){rows=[...rows].sort((a,b)=>b[sort]-a[sort]).slice(0,8);const max=Math.max(1,...rows.map(x=>x[sort]));return`<div class="bar-list">${rows.length?rows.map((x,i)=>`<button data-analysis-item="${x.itemId}"><em>${String(i+1).padStart(2,'0')}</em><div><span><b>${esc(x.name)}</b><small class="mono">${esc(x.code)}</small></span><strong>${num(x[sort])}${sort==='frequency'?' işlem':''}</strong><i style="width:${x[sort]/max*100}%"></i></div></button>`).join(''):'<div class="empty">Bu dönemde hareket kaydı bulunamadı.</div>'}</div>`;}
 function analysisDetail(itemId){const x=state.analysis.rows.find(i=>i.itemId===itemId);if(!x)return;const total=Object.values(x.machines).reduce((a,b)=>a+b,0);modal('Makine Tüketim Dağılımı',`<div class="item-summary"><span class="choice-icon">${ic('chart')}</span><div><b>${esc(x.name)}</b><small><span class="mono">${esc(x.code)}</span> · ${x.frequency} farklı işlem</small></div><strong>${num(x.total)}</strong></div><div class="machine-dist">${Object.entries(x.machines).sort((a,b)=>b[1]-a[1]).map(([m,q])=>`<div><span><b>${esc(m)}</b><small>${num(q)} adet / litre</small></span><div><i style="width:${q/total*100}%"></i></div><strong>%${Math.round(q/total*100)}</strong></div>`).join('')}</div>${x.suggestion?'<div class="smart-note"><b>Min. Stok Artırılmalı</b><p>Bu ürünün aylık tüketim hızı mevcut sipariş noktasının üzerinde seyrediyor.</p></div>':''}`,'<button class="btn primary" data-close>Tamam</button>');}
 
@@ -10490,7 +10842,7 @@ async function login(e){
   }
   state.user=r.user;state.session=r.session;
    if(preloadedBoot){
-    state.data=preloadedBoot;state.analysis=null;state.ppe=null;state.cost=null;
+    state.data=preloadedBoot;state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;
     saveBootCache(r.user.role,preloadedBoot);
     markDataUpdated();
     state.page=defaultPage();
@@ -10505,7 +10857,7 @@ async function login(e){
    }
    const cached=loadBootCache(r.user.role);
    if(cached){
-    state.data=cached;state.analysis=null;state.ppe=null;state.cost=null;
+    state.data=cached;state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;
     state.page=defaultPage();
     savePanelSession();
     document.body.classList.add('logged');
@@ -10518,7 +10870,7 @@ async function login(e){
     setRefreshBusy(true);
     api('bootstrap',{},sess).then(fresh=>{
      if(state.session!==sess)return;
-     state.data=fresh;state.analysis=null;state.ppe=null;state.cost=null;
+     state.data=fresh;state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;
      saveBootCache(role,fresh);
      markDataUpdated();
      renderNav();
@@ -10597,7 +10949,7 @@ async function login(e){
     closeModal();state.ppeTab='forms';
     if(r.form){state.data.ppeForms=[r.form,...(state.data.ppeForms||[])];}
     if(signNow){items.forEach(ln=>{const st=state.data.stock.find(x=>x.id===ln.itemId);if(st){st.stock=Math.max(0,(Number(st.stock)||0)-ln.qty);st.outgoing=(Number(st.outgoing)||0)+ln.qty;}});}
-    state.ppe=null;saveBootCache(state.user?.role,state.data);
+    state.ppe=null;state.opKkdData=null;saveBootCache(state.user?.role,state.data);
     renderNav();await showPage(state.page,false);
     endSave(true,`KKD formu kaydedildi (${r.formNo||'OK'}) ✓`);
     toast(signNow?`İmzalı KKD zimmeti tamamlandı (${r.formNo}).`:`KKD zimmet formu oluşturuldu (${r.formNo}); operatör imzası bekleniyor.`);
@@ -10625,7 +10977,7 @@ async function login(e){
      form.status='İMZALANDI';form.signature=p.signature;form.signedAt=new Date().toISOString();
      (form.items||[]).forEach(ln=>{const st=state.data.stock.find(x=>x.id===ln.itemId);if(st){st.stock=Math.max(0,(Number(st.stock)||0)-Number(ln.qty||0));st.outgoing=(Number(st.outgoing)||0)+Number(ln.qty||0);}});
     }
-    state.ppe=null;saveBootCache(state.user?.role,state.data);
+    state.ppe=null;state.opKkdData=null;saveBootCache(state.user?.role,state.data);
     renderNav();await showPage(state.page,false);
     endSave(true,`KKD formu imzalandı (${formNo}) ✓`);
     toast(`KKD zimmet formu (${formNo}) imzalandı ve stoktan düşüldü.`);
@@ -10900,9 +11252,23 @@ async function login(e){
   });
   return;
  }
+ if(a==='op-kkd-export-csv')return exportOpKkdCsv();
+ if(a==='op-kkd-print')return printOpKkdReport();
+ if(a==='op-kkd-apply-range'){
+  const s=$('#opKkdStart')?.value||state.opKkdFilter.start||isoDateInput(startOfWeekTr()), en=$('#opKkdEnd')?.value||state.opKkdFilter.end||isoDateInput(new Date());
+  state.opKkdFilter.range='custom';state.opKkdFilter.start=s<=en?s:en;state.opKkdFilter.end=s<=en?en:s;
+  beginSave('OP KKD tüketimi yükleniyor...');
+  try{await loadOpKkdUsageData(true);await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}
+  return;
+ }
+ const anaTab=e.target.closest('[data-ana-tab]');if(anaTab){state.analysisTab=anaTab.dataset.anaTab;beginSave(state.analysisTab==='opKkd'?'OP KKD analizi yükleniyor...':'Tüketim analizi yükleniyor...');try{await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}
+ const opKkdRng=e.target.closest('[data-opkkd-range]');if(opKkdRng){const next=opKkdRng.dataset.opkkdRange||'week';state.opKkdFilter.range=next;if(next==='custom'){if(!state.opKkdFilter.start)state.opKkdFilter.start=isoDateInput(startOfWeekTr());if(!state.opKkdFilter.end)state.opKkdFilter.end=isoDateInput(new Date());}beginSave('OP KKD tüketimi yükleniyor...');try{await loadOpKkdUsageData(true);await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}
+ const opKkdSt=e.target.closest('[data-opkkd-status]');if(opKkdSt){state.opKkdFilter.status=opKkdSt.dataset.opkkdStatus||'ALL';return renderAnalysis();}
+ const opKkdGoCab=e.target.closest('[data-opkkd-go-cab]');if(opKkdGoCab){closeModal();state.opCabinetSelected=opKkdGoCab.dataset.opkkdGoCab;return showPage('opCabinet');}
+ const opKkdDet=e.target.closest('[data-opkkd-detail]');if(opKkdDet){return openOpKkdDetailModal(opKkdDet.dataset.opkkdDetail);}
  const ai=e.target.closest('[data-analysis-item]');if(ai)return analysisDetail(ai.dataset.analysisItem);const cg=e.target.closest('[data-cost-group]');if(cg){state.costFilter.group=cg.dataset.costGroup;return renderCosts();}const ck=e.target.closest('[data-cost-key]');if(ck)return costDetailModal(ck.dataset.costKind,ck.dataset.costKey);const q=e.target.closest('[data-qty]');if(q){const i=$('[name=qty]');i.value=Math.max(.01,Number(i.value)+Number(q.dataset.qty));}
 }
-async function changeHandler(e){if(e.target.matches('[data-po-miss-check]')){return togglePoMissingItem(e.target.dataset.poMissCheck,e.target.checked);}if(e.target.id==='poMissCompany'){poMissingState.company=e.target.value;return updatePoMissingModalUi(true);}if(e.target.id==='poMissDepot'){poMissingState.depot=e.target.value;return updatePoMissingModalUi(true);}if(e.target.matches('[data-quote-toggle]')){return toggleQuoteItem(e.target.dataset.quoteToggle,e.target.checked);}if(e.target.id==='quoteCompanyFilter'){state.quoteFilter.company=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='quoteDepotFilter'){state.quoteFilter.depot=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='delRecKomple'||e.target.name==='delRecPeriod'){return syncRecipeDeleteModal(e.target);}if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabModalScope'){return openOpCabinetMinModal(e.target.value||'');}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';const ccEl=$('#poCostCenter');if(cc){state.orderDraft.costCenter=cc;if(ccEl){if(ccEl.tagName==='SELECT'&&![...ccEl.options].some(o=>o.value===cc)){const opt=document.createElement('option');opt.value=cc;opt.textContent=cc;ccEl.appendChild(opt);}ccEl.value=cc;}}else if(!dep){state.orderDraft.costCenter='';if(ccEl)ccEl.value='';}return;}if(e.target.id==='poCostCenter'&&state.orderDraft){state.orderDraft.costCenter=e.target.value.trim();return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){if(e.target.checked)state.lastLabelItemId=e.target.value;return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const op=$('#modalRoot')?.dataset.ppeUsageOp;if(op)ppeOperatorReportModal(op,e.target.value==='now'?'sign':'later',true);return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.name==='editUsageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="editUsageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="editUsageOption"][value="Tekli Makine"]').checked=false;return syncEditItemForm();}if(e.target.name==='editMachineOption'){if(selectedEditUsage().includes('Tekli Makine')&&e.target.checked)$$('#editItemForm [name="editMachineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncEditItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;state.stockShowAll=false;$$('[data-filter-depot]').forEach(b=>b.classList.toggle('active',b.dataset.filterDepot===state.stockFilter.depot));return renderStockRowsOnly();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:$('#anaRange').value,depot:$('#anaDepot').value});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort')$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
+async function changeHandler(e){if(e.target.id==='opKkdStart'||e.target.id==='opKkdEnd'){const s=$('#opKkdStart')?.value||state.opKkdFilter.start||isoDateInput(startOfWeekTr()),en=$('#opKkdEnd')?.value||state.opKkdFilter.end||isoDateInput(new Date());state.opKkdFilter.range='custom';state.opKkdFilter.start=s<=en?s:en;state.opKkdFilter.end=s<=en?en:s;beginSave('OP KKD tüketimi yükleniyor...');try{await loadOpKkdUsageData(true);await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='opKkdSource'){state.opKkdFilter.source=e.target.value||'ALL';return renderAnalysis();}if(e.target.id==='opKkdThreshold'){state.opKkdFilter.thresholdPct=Number(e.target.value)||150;return renderAnalysis();}if(e.target.id==='opKkdSort'){state.opKkdFilter.sort=e.target.value||'totalDesc';return renderAnalysis();}if(e.target.matches('[data-po-miss-check]')){return togglePoMissingItem(e.target.dataset.poMissCheck,e.target.checked);}if(e.target.id==='poMissCompany'){poMissingState.company=e.target.value;return updatePoMissingModalUi(true);}if(e.target.id==='poMissDepot'){poMissingState.depot=e.target.value;return updatePoMissingModalUi(true);}if(e.target.matches('[data-quote-toggle]')){return toggleQuoteItem(e.target.dataset.quoteToggle,e.target.checked);}if(e.target.id==='quoteCompanyFilter'){state.quoteFilter.company=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='quoteDepotFilter'){state.quoteFilter.depot=e.target.value;return updateQuoteDomCountsAndPanels(true);}if(e.target.id==='delRecKomple'||e.target.name==='delRecPeriod'){return syncRecipeDeleteModal(e.target);}if(e.target.name==='cabItem'){const m=Math.max(1,Number(e.target.dataset.cabMax)||1),qi=$('#cabQty');if(qi){qi.max=String(m);if(Number(qi.value)>m)qi.value=String(m);}return;}if(e.target.id==='opcabModalScope'){return openOpCabinetMinModal(e.target.value||'');}if(e.target.id==='opcabSwitchOp'){state.opCabinetSelected=e.target.value;return renderOpCabinet();}if(e.target.id==='ppeFormStart'||e.target.id==='ppeFormEnd'){state.ppeFilter.start=$('#ppeFormStart')?.value||state.ppeFilter.start;state.ppeFilter.end=$('#ppeFormEnd')?.value||state.ppeFilter.end;return renderPpe();}if(e.target.id==='ppeStartDate'||e.target.id==='ppeEndDate'){const s=$('#ppeStartDate')?.value||state.ppeStart||isoDateInput(startOfWeekTr()), en=$('#ppeEndDate')?.value||state.ppeEnd||isoDateInput(new Date());state.ppeRange='custom';state.ppeStart=s<=en?s:en;state.ppeEnd=s<=en?en:s;beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis('custom',true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='poDepartment'&&state.orderDraft){const dep=e.target.value.trim();state.orderDraft.department=dep;const cc=dep?resolveCostCenterForDepartment(dep):'';const ccEl=$('#poCostCenter');if(cc){state.orderDraft.costCenter=cc;if(ccEl){if(ccEl.tagName==='SELECT'&&![...ccEl.options].some(o=>o.value===cc)){const opt=document.createElement('option');opt.value=cc;opt.textContent=cc;ccEl.appendChild(opt);}ccEl.value=cc;}}else if(!dep){state.orderDraft.costCenter='';if(ccEl)ccEl.value='';}return;}if(e.target.id==='poCostCenter'&&state.orderDraft){state.orderDraft.costCenter=e.target.value.trim();return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poStatusSelect'&&state.orderDraft){syncDraftFromDom();state.orderDraft.status=e.target.value;if(!state.orderDraft.isNew)updateOrderStatus(state.orderDraft.formNo,e.target.value);return;}if(e.target.name==='spScope'||['spDepot','spCategory','spOnlyMissing'].includes(e.target.id)){return syncStockPrintModal();}if(e.target.id==='lblMode'){saveLabelCfg({...state.labelCfg,mode:e.target.value});return updateLabelPreview();}if(e.target.matches('[data-label-field]')){saveLabelCfg({...state.labelCfg,[e.target.dataset.labelField]:e.target.checked});return updateLabelPreview();}if(e.target.closest('.label-select')){if(e.target.checked)state.lastLabelItemId=e.target.value;return updateLabelPreview();}if(e.target.name==='ppeSignMode'){const now=e.target.value==='now',box=$('#ppeSignNowBox'),btn=$('#ppeCreateSubmitBtn');if(box)box.hidden=!now;if(btn)btn.textContent=now?'İmzala ve Teslim Et':'Onaya Gönder';if(now)setTimeout(()=>{activeSigPad=initSigPad($('#ppeCreateSigCanvas'));},40);else activeSigPad=null;return;}if(e.target.name==='ppeUsageSignMode'){const op=$('#modalRoot')?.dataset.ppeUsageOp;if(op)ppeOperatorReportModal(op,e.target.value==='now'?'sign':'later',true);return;}if(e.target.name==='usageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="usageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="usageOption"][value="Tekli Makine"]').checked=false;return syncItemForm();}if(e.target.name==='machineOption'){if(selectedRegistrationUsage().includes('Tekli Makine')&&e.target.checked)$$('[name="machineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncItemForm();}if(e.target.name==='editUsageOption'){if(e.target.checked&&e.target.value==='Tekli Makine')$('[name="editUsageOption"][value="Çoklu Makine"]').checked=false;if(e.target.checked&&e.target.value==='Çoklu Makine')$('[name="editUsageOption"][value="Tekli Makine"]').checked=false;return syncEditItemForm();}if(e.target.name==='editMachineOption'){if(selectedEditUsage().includes('Tekli Makine')&&e.target.checked)$$('#editItemForm [name="editMachineOption"]').forEach(x=>{if(x!==e.target)x.checked=false;});return syncEditItemForm();}if(e.target.id==='stockStatus'){state.stockFilter.status=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockCategory'){state.stockFilter.category=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.id==='stockUsage'){state.stockFilter.usage=e.target.value;state.stockShowAll=false;return renderStockRowsOnly();}if(e.target.matches('[data-filter-depot]')){state.stockFilter.depot=e.target.dataset.filterDepot;state.stockShowAll=false;$$('[data-filter-depot]').forEach(b=>b.classList.toggle('active',b.dataset.filterDepot===state.stockFilter.depot));return renderStockRowsOnly();}if(e.target.id==='recipeMachine'||e.target.id==='recipePeriod'){const m=$('#recipeMachine').value,p=$('#recipePeriod').value;syncRecipeMachineSelection(m);$('#recipePanel').innerHTML=recipeTable(m,p,recipeRows(m,p));return;}if(e.target.matches('[data-ppe]')){const nextRange=e.target.dataset.ppe||'30d';state.ppeRange=nextRange;if(nextRange==='custom'){if(!state.ppeStart)state.ppeStart=isoDateInput(startOfWeekTr());if(!state.ppeEnd)state.ppeEnd=isoDateInput(new Date());}beginSave('KKD analizi yükleniyor...');try{await loadPpeAnalysis(nextRange,true,state.ppeStart,state.ppeEnd);await renderPpe();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(['anaRange','anaDepot'].includes(e.target.id)){state.anaFilter.range=$('#anaRange')?.value||state.anaFilter.range;state.anaFilter.depot=$('#anaDepot')?.value||state.anaFilter.depot;beginSave('Tüketim analizi yükleniyor...');try{state.analysis=await api('movementAnalysis',{range:state.anaFilter.range,depot:state.anaFilter.depot});await renderAnalysis();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='anaSort'){state.anaFilter.sort=e.target.value;$('#analysisBars').innerHTML=analysisBars(state.analysis.rows,e.target.value);}if(['costRange','costDepot'].includes(e.target.id)){state.costFilter.range=$('#costRange')?.value||state.costFilter.range;if($('#costDepot'))state.costFilter.depot=$('#costDepot').value;beginSave('Maliyet analizi yükleniyor...');try{await loadCostAnalysis(true);await renderCosts();endSave(true,'Güncellendi ✓');}catch(x){endSave(false,x.message);toast(x.message,'error');}return;}if(e.target.id==='costSort'){state.costFilter.sort=e.target.value;return renderCosts();}}
 async function clickStockOp(e){
  const b=e.target.closest('[data-stock-op]');if(!b)return;
  const form=$('#stockOpForm');if(form&&!form.reportValidity())return;
@@ -10943,7 +11309,7 @@ async function clickStockOp(e){
  });
 }
 function keepInputFocus(id,fn){const el=$('#'+id),pos=el?.selectionStart;fn();const next=$('#'+id);if(next){next.focus();if(typeof pos==='number')next.setSelectionRange(pos,pos);}}
-function inputHandler(e){if(e.target.id==='poMissSearch'){poMissingState.query=e.target.value;clearTimeout(inputHandler.pmt);inputHandler.pmt=setTimeout(()=>{const list=$('#poMissList');if(list)list.innerHTML=renderPoMissingRowsHtml();},45);return;}if(e.target.matches('[data-po-miss-qty]')){const id=e.target.dataset.poMissQty,val=Math.max(0.01,Number(e.target.value)||1);const prev=poMissingState.selected[id];poMissingState.selected[id]={checked:true,qty:val};if(!prev?.checked){const row=$(`[data-po-miss-row="${CSS.escape(id)}"]`);if(row){row.classList.add('selected');const cb=row.querySelector('[data-po-miss-check]');if(cb)cb.checked=true;}}updatePoMissingModalUi(false);return;}if(e.target.id==='quoteSearch'){state.quoteFilter.query=e.target.value;clearTimeout(inputHandler.qt);inputHandler.qt=setTimeout(()=>{const list=$('#quotePickerList');if(list)list.innerHTML=renderQuotePickerRowsHtml();},50);return;}if(e.target.matches('[data-quote-qty]')){const id=e.target.dataset.quoteQty;const val=Math.max(0.01,Number(e.target.value)||1);if(state.quoteSelected?.[id]){state.quoteSelected[id].qty=val;const selInp=$(`[data-quote-sel-qty="${CSS.escape(id)}"][data-quote-sel-custom="0"]`);if(selInp)selInp.value=String(val);}return;}if(e.target.matches('[data-quote-sel-qty]')){const key=e.target.dataset.quoteSelQty,isCust=e.target.dataset.quoteSelCustom==='1',val=Math.max(0.01,Number(e.target.value)||1);if(isCust){const row=(state.quoteCustomItems||[]).find(x=>x.key===key);if(row)row.qty=val;}else if(state.quoteSelected?.[key]){state.quoteSelected[key].qty=val;const pInp=$(`[data-quote-qty="${CSS.escape(key)}"]`);if(pInp)pInp.value=String(val);}return;}if(['quoteNo','quoteDeadline','quoteSupplier','quoteMailTo','quoteMailCc','quoteMailSubj','quoteMailMsg','quoteNotes'].includes(e.target.id)){const d=syncQuoteDraftFromDom();if(e.target.id==='quoteMailSubj')d.subjectTouched=true;if(e.target.id==='quoteMailMsg')d.messageTouched=true;if(e.target.id==='quoteNotes')d.notesTouched=true;if(e.target.id==='quoteSupplier'||e.target.id==='quoteNo'){refreshQuoteAutoSubject();if(e.target.id==='quoteSupplier'){const hit=d.recipientType==='internal'?getAllInternalContacts().find(c=>norm(c.name)===norm(d.supplier)&&c.email):getAllSupplierContacts().find(c=>norm(c.company)===norm(d.supplier)&&c.email);if(hit&&!d.to&&$('#quoteMailTo')){$('#quoteMailTo').value=hit.email;d.to=hit.email;}}}if(['quoteMailTo','quoteMailCc','quoteSupplier'].includes(e.target.id))syncQuoteMailChipsUi();return;}if(e.target.id==='opcabAddSearch'){const box=$('#opcabAddSuggest');if(box)box.innerHTML=renderOpCabAddSuggest(e.target.value);return;}if(e.target.matches('[data-opcab-draft-min]')){const i=Number(e.target.dataset.opcabDraftMin);if(opcabDraftItems[i])opcabDraftItems[i].min=Math.max(0,Number(e.target.value)||0);return;}if(e.target.id==='opcabSearch'){state.opCabinetFilter.query=e.target.value;clearTimeout(inputHandler.oct);inputHandler.oct=setTimeout(()=>keepInputFocus('opcabSearch',renderOpCabinet),90);return;}if(e.target.matches('[data-opcab-tr-qty]')){return updateOpCabTransferSummary();}if(e.target.id==='cabModalSearch'){const box=$('#cabModalList');if(box)box.innerHTML=renderCabinetModalRows(getMyCabinetItemsUi(),e.target.value);return;}if(e.target.id==='ordMailTo'){syncMailPresetChips();return;}if(e.target.id==='poDetails'){if(state.orderDraft)state.orderDraft.details=e.target.value;updateOrderDetailsCounterUi();return;}if(e.target.id==='poPickSearch'){const rIdx=Number($('#modalRoot')?.dataset.poPickRow||0);const box=$('#poPickList');if(box)box.innerHTML=renderOrderPickerRows(state.data?.stock||[],rIdx,e.target.value);return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['name','code'].includes(f)&&String(e.target.value||'').trim()&&!String(state.orderDraft.items[idx].deliveryDate||'').trim()){const autoDate=state.orderDraft.requestDate||formatTrDate(new Date());state.orderDraft.items[idx].deliveryDate=autoDate;const dtInp=$(`[data-po-field="deliveryDate"][data-idx="${idx}"]`);if(dtInp&&!dtInp.value.trim())dtInp.value=autoDate;}if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poRequestedBy'&&$('#poSigRequirer')){$('#poSigRequirer').value=e.target.value;return;}if(e.target.id==='orderSearch'){state.orderFilter.query=e.target.value;clearTimeout(inputHandler.ot);inputHandler.ot=setTimeout(()=>keepInputFocus('orderSearch',renderOrders),90);return;}if(e.target.id==='lblWidth'||e.target.id==='lblHeight'||e.target.id==='lblCopies'){const w=Number($('#lblWidth')?.value),h=Number($('#lblHeight')?.value),copies=Number($('#lblCopies')?.value);if(w>=25&&h>=15){saveLabelCfg({...state.labelCfg,w,h,copies:copies>=1?copies:state.labelCfg.copies});updateLabelPreview();}return;}if(e.target.id==='lblFontRange'){const fs={...state.labelCfg.fieldStyles,name:{...(state.labelCfg.fieldStyles?.name||{}),pt:0}};saveLabelCfg({...state.labelCfg,fontPt:Number(e.target.value),fieldStyles:fs});updateLabelPreview();return;}if(e.target.id==='lblCustomText'){saveLabelCfg({...state.labelCfg,customText:e.target.value});updateLabelPreview();return;}if(e.target.id==='itemInitial'||e.target.id==='itemUnitPrice')updateRegistrationTotal();if(e.target.id==='itemMachineSearch')filterRegistrationMachines(e.target.value);if(e.target.id==='editItemMachineSearch')filterEditMachines(e.target.value);if(e.target.id==='stockSearch'){state.stockFilter.query=e.target.value;state.stockShowAll=false;clearTimeout(inputHandler.t);inputHandler.t=setTimeout(renderStockRowsOnly,45);}if(e.target.id==='movSearch'){state.movQuery=e.target.value;clearTimeout(inputHandler.mt);inputHandler.mt=setTimeout(renderMovementsRowsOnly,45);}if(e.target.id==='ppeSearch'){state.ppeFilter.query=e.target.value;clearTimeout(inputHandler.pt);inputHandler.pt=setTimeout(()=>keepInputFocus('ppeSearch',renderPpe),90);}if(e.target.id==='ppeUsageSearch'){state.ppeUsageQuery=e.target.value;clearTimeout(inputHandler.put);inputHandler.put=setTimeout(()=>keepInputFocus('ppeUsageSearch',renderPpe),90);}if(e.target.id==='costSearch'){state.costFilter.query=e.target.value;clearTimeout(inputHandler.ct);inputHandler.ct=setTimeout(()=>keepInputFocus('costSearch',renderCosts),90);}}
+function inputHandler(e){if(e.target.id==='opKkdSearch'){state.opKkdFilter.query=e.target.value;clearTimeout(inputHandler.okt);inputHandler.okt=setTimeout(()=>keepInputFocus('opKkdSearch',renderOpKkdViewSync),70);return;}if(e.target.id==='poMissSearch'){poMissingState.query=e.target.value;clearTimeout(inputHandler.pmt);inputHandler.pmt=setTimeout(()=>{const list=$('#poMissList');if(list)list.innerHTML=renderPoMissingRowsHtml();},45);return;}if(e.target.matches('[data-po-miss-qty]')){const id=e.target.dataset.poMissQty,val=Math.max(0.01,Number(e.target.value)||1);const prev=poMissingState.selected[id];poMissingState.selected[id]={checked:true,qty:val};if(!prev?.checked){const row=$(`[data-po-miss-row="${CSS.escape(id)}"]`);if(row){row.classList.add('selected');const cb=row.querySelector('[data-po-miss-check]');if(cb)cb.checked=true;}}updatePoMissingModalUi(false);return;}if(e.target.id==='quoteSearch'){state.quoteFilter.query=e.target.value;clearTimeout(inputHandler.qt);inputHandler.qt=setTimeout(()=>{const list=$('#quotePickerList');if(list)list.innerHTML=renderQuotePickerRowsHtml();},50);return;}if(e.target.matches('[data-quote-qty]')){const id=e.target.dataset.quoteQty;const val=Math.max(0.01,Number(e.target.value)||1);if(state.quoteSelected?.[id]){state.quoteSelected[id].qty=val;const selInp=$(`[data-quote-sel-qty="${CSS.escape(id)}"][data-quote-sel-custom="0"]`);if(selInp)selInp.value=String(val);}return;}if(e.target.matches('[data-quote-sel-qty]')){const key=e.target.dataset.quoteSelQty,isCust=e.target.dataset.quoteSelCustom==='1',val=Math.max(0.01,Number(e.target.value)||1);if(isCust){const row=(state.quoteCustomItems||[]).find(x=>x.key===key);if(row)row.qty=val;}else if(state.quoteSelected?.[key]){state.quoteSelected[key].qty=val;const pInp=$(`[data-quote-qty="${CSS.escape(key)}"]`);if(pInp)pInp.value=String(val);}return;}if(['quoteNo','quoteDeadline','quoteSupplier','quoteMailTo','quoteMailCc','quoteMailSubj','quoteMailMsg','quoteNotes'].includes(e.target.id)){const d=syncQuoteDraftFromDom();if(e.target.id==='quoteMailSubj')d.subjectTouched=true;if(e.target.id==='quoteMailMsg')d.messageTouched=true;if(e.target.id==='quoteNotes')d.notesTouched=true;if(e.target.id==='quoteSupplier'||e.target.id==='quoteNo'){refreshQuoteAutoSubject();if(e.target.id==='quoteSupplier'){const hit=d.recipientType==='internal'?getAllInternalContacts().find(c=>norm(c.name)===norm(d.supplier)&&c.email):getAllSupplierContacts().find(c=>norm(c.company)===norm(d.supplier)&&c.email);if(hit&&!d.to&&$('#quoteMailTo')){$('#quoteMailTo').value=hit.email;d.to=hit.email;}}}if(['quoteMailTo','quoteMailCc','quoteSupplier'].includes(e.target.id))syncQuoteMailChipsUi();return;}if(e.target.id==='opcabAddSearch'){const box=$('#opcabAddSuggest');if(box)box.innerHTML=renderOpCabAddSuggest(e.target.value);return;}if(e.target.matches('[data-opcab-draft-min]')){const i=Number(e.target.dataset.opcabDraftMin);if(opcabDraftItems[i])opcabDraftItems[i].min=Math.max(0,Number(e.target.value)||0);return;}if(e.target.id==='opcabSearch'){state.opCabinetFilter.query=e.target.value;clearTimeout(inputHandler.oct);inputHandler.oct=setTimeout(()=>keepInputFocus('opcabSearch',renderOpCabinet),90);return;}if(e.target.matches('[data-opcab-tr-qty]')){return updateOpCabTransferSummary();}if(e.target.id==='cabModalSearch'){const box=$('#cabModalList');if(box)box.innerHTML=renderCabinetModalRows(getMyCabinetItemsUi(),e.target.value);return;}if(e.target.id==='ordMailTo'){syncMailPresetChips();return;}if(e.target.id==='poDetails'){if(state.orderDraft)state.orderDraft.details=e.target.value;updateOrderDetailsCounterUi();return;}if(e.target.id==='poPickSearch'){const rIdx=Number($('#modalRoot')?.dataset.poPickRow||0);const box=$('#poPickList');if(box)box.innerHTML=renderOrderPickerRows(state.data?.stock||[],rIdx,e.target.value);return;}if(e.target.dataset?.poField&&state.orderDraft){const idx=Number(e.target.dataset.idx),f=e.target.dataset.poField;if(state.orderDraft.items[idx]){state.orderDraft.items[idx][f]=['qty','unitPrice'].includes(f)?(Number(e.target.value)||0):e.target.value;if(['name','code'].includes(f)&&String(e.target.value||'').trim()&&!String(state.orderDraft.items[idx].deliveryDate||'').trim()){const autoDate=state.orderDraft.requestDate||formatTrDate(new Date());state.orderDraft.items[idx].deliveryDate=autoDate;const dtInp=$(`[data-po-field="deliveryDate"][data-idx="${idx}"]`);if(dtInp&&!dtInp.value.trim())dtInp.value=autoDate;}if(['qty','unitPrice'].includes(f))recalcOrderRow(idx);}return;}if(e.target.id==='poRequestedBy'&&$('#poSigRequirer')){$('#poSigRequirer').value=e.target.value;return;}if(e.target.id==='orderSearch'){state.orderFilter.query=e.target.value;clearTimeout(inputHandler.ot);inputHandler.ot=setTimeout(()=>keepInputFocus('orderSearch',renderOrders),90);return;}if(e.target.id==='lblWidth'||e.target.id==='lblHeight'||e.target.id==='lblCopies'){const w=Number($('#lblWidth')?.value),h=Number($('#lblHeight')?.value),copies=Number($('#lblCopies')?.value);if(w>=25&&h>=15){saveLabelCfg({...state.labelCfg,w,h,copies:copies>=1?copies:state.labelCfg.copies});updateLabelPreview();}return;}if(e.target.id==='lblFontRange'){const fs={...state.labelCfg.fieldStyles,name:{...(state.labelCfg.fieldStyles?.name||{}),pt:0}};saveLabelCfg({...state.labelCfg,fontPt:Number(e.target.value),fieldStyles:fs});updateLabelPreview();return;}if(e.target.id==='lblCustomText'){saveLabelCfg({...state.labelCfg,customText:e.target.value});updateLabelPreview();return;}if(e.target.id==='itemInitial'||e.target.id==='itemUnitPrice')updateRegistrationTotal();if(e.target.id==='itemMachineSearch')filterRegistrationMachines(e.target.value);if(e.target.id==='editItemMachineSearch')filterEditMachines(e.target.value);if(e.target.id==='stockSearch'){state.stockFilter.query=e.target.value;state.stockShowAll=false;clearTimeout(inputHandler.t);inputHandler.t=setTimeout(renderStockRowsOnly,45);}if(e.target.id==='movSearch'){state.movQuery=e.target.value;clearTimeout(inputHandler.mt);inputHandler.mt=setTimeout(renderMovementsRowsOnly,45);}if(e.target.id==='ppeSearch'){state.ppeFilter.query=e.target.value;clearTimeout(inputHandler.pt);inputHandler.pt=setTimeout(()=>keepInputFocus('ppeSearch',renderPpe),90);}if(e.target.id==='ppeUsageSearch'){state.ppeUsageQuery=e.target.value;clearTimeout(inputHandler.put);inputHandler.put=setTimeout(()=>keepInputFocus('ppeUsageSearch',renderPpe),90);}if(e.target.id==='costSearch'){state.costFilter.query=e.target.value;clearTimeout(inputHandler.ct);inputHandler.ct=setTimeout(()=>keepInputFocus('costSearch',renderCosts),90);}}
 
 document.addEventListener('click',e=>{if(!e.target.closest('.sidebar')){$('.sidebar.open')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}if(e.target.closest('#nav [data-action="pwa-install-modal"]')){$('.sidebar.open')?.classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}actionHandler(e);clickStockOp(e);const d=e.target.closest('[data-filter-depot],[data-ppe]');if(d)changeHandler({target:d});if(e.target.closest('[data-action="toggle-pin"]')){const i=$('[name=pin]');i.type=i.type==='password'?'text':'password';}});
 document.addEventListener('change',changeHandler);document.addEventListener('input',inputHandler);document.addEventListener('submit',e=>{if(e.target?.id==='deleteItemForm'){e.preventDefault();submitItemDelete();}if(e.target?.id==='deleteRecipeForm'){e.preventDefault();submitRecipeDelete();}if(e.target?.id==='opcabMinForm'){e.preventDefault();submitOpCabinetMins();}});document.addEventListener('keydown',e=>{if(e.key==='Enter'&&['quoteCustName','quoteCustCode','quoteCustQty','quoteCustUnit'].includes(e.target?.id)){e.preventDefault();addCustomQuoteItem();return;}if(e.key==='Enter'&&e.target?.id==='opcabNewName'){e.preventDefault();addCustomOpCabinetPerson();return;}if(e.key==='Enter'&&['opcabAddSearch','opcabAddMin','opcabCustomName'].includes(e.target?.id)){e.preventDefault();addOpCabDraftFromInput();return;}if(e.key==='Escape'){if($('.sidebar.open')){$('.sidebar.open').classList.remove('open');$('#navMenuBtn')?.setAttribute('aria-expanded','false');}if(!$('#modalRoot')?.hidden)closeModal();}});
@@ -11175,7 +11541,7 @@ async function bootApp(){
  state.page=saved.page&&allowed(saved.page)?saved.page:defaultPage();
  const cached=loadBootCache(saved.user.role);
  if(cached){
-  state.data=cached;state.analysis=null;state.ppe=null;state.cost=null;
+  state.data=cached;state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;
   document.body.classList.add('logged');
   document.body.innerHTML='<div id="app"></div><div id="toasts"></div><div id="modalRoot" hidden></div><div id="ppePrintRoot"></div><div class="loader"><span></span></div>';
   resetSaveBar();
@@ -11184,7 +11550,7 @@ async function bootApp(){
   setRefreshBusy(true);
   api('bootstrap',{},sess).then(fresh=>{
    if(state.session!==sess)return;
-   state.data=fresh;state.analysis=null;state.ppe=null;state.cost=null;
+   state.data=fresh;state.analysis=null;state.ppe=null;state.opKkdData=null;state.cost=null;
    saveBootCache(role,fresh);
    markDataUpdated();
    renderNav();
