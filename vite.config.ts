@@ -16,11 +16,21 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'manifest.json'],
         manifest: false,
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json}'],
-          globIgnores: ['**/qr/**', 'qr/**', 'qr-terminal.html', 'qr-sw.js', 'qr-manifest.json'],
-          navigateFallback: 'index.html',
-          navigateFallbackDenylist: [/\/qr(\/|$)/i, /qr-terminal\.html/i, /\/api\//i],
+          globPatterns: ['**/*.{js,css,ico,png,svg,woff,woff2,json}'],
+          globIgnores: ['**/qr/**', 'qr/**', '**/aistudio/**', 'assets/aistudio/**', 'qr-terminal.html', 'qr-sw.js', 'qr-manifest.json'],
+          navigateFallback: null,
+          cleanupOutdatedCaches: true,
           runtimeCaching: [
+            {
+              urlPattern: ({request, url}) => request.mode === 'navigate' && !/\/qr(\/|$)|qr-terminal\.html/i.test(url.pathname),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'app-pages-network-first',
+                networkTimeoutSeconds: 4,
+                expiration: {maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 7},
+                cacheableResponse: {statuses: [0, 200]},
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
@@ -92,6 +102,14 @@ export default defineConfig(() => {
             const fixed = html.replace(/href="\.\/assets\/manifest-[^"]+\.json"/g, 'href="./manifest.json"');
             if (fixed !== html) {
               fs.writeFileSync(distIndex, fixed, 'utf8');
+            }
+          }
+          const distRegSw = path.resolve(distDir, 'registerSW.js');
+          if (fs.existsSync(distRegSw)) {
+            const reg = fs.readFileSync(distRegSw, 'utf8');
+            const patched = reg.replace("{ scope: './' }", "{ scope: './', updateViaCache: 'none' }");
+            if (patched !== reg) {
+              fs.writeFileSync(distRegSw, patched, 'utf8');
             }
           }
           const srcAssets = path.resolve(__dirname, 'src/assets');

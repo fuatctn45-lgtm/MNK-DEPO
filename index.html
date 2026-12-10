@@ -6072,7 +6072,18 @@ function syncPwaUi(){
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPwaPrompt=e;syncPwaUi();});
 window.addEventListener('appinstalled',()=>{deferredPwaPrompt=null;syncPwaUi();toast('Mekanik Depo uygulaması ana ekrana kuruldu.');});
 if('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)){
- navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>{const s=r.active?.scriptURL||r.waiting?.scriptURL||r.installing?.scriptURL||'';if(/dev-sw\.js|\/qr-sw\.js/i.test(s))r.unregister();})).catch(()=>{});
+ const hadSwController=!!navigator.serviceWorker.controller;
+ let swReloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!hadSwController||swReloading)return;
+  swReloading=true;
+  location.reload();
+ });
+ navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>{
+  const s=r.active?.scriptURL||r.waiting?.scriptURL||r.installing?.scriptURL||'';
+  if(/dev-sw\.js|\/qr-sw\.js/i.test(s)){r.unregister();return;}
+  try{r.update();}catch{}
+ })).catch(()=>{});
 }
 window.addEventListener('online',syncPwaUi);
 window.addEventListener('offline',()=>{syncPwaUi();toast('İnternet bağlantısı kesildi. Çevrimdışı moddasınız.','error');});
