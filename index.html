@@ -826,10 +826,15 @@ mark.lbl-hl{background:#FFE600!important;color:#0F172A!important;font-weight:800
 .ppe-doc-sigbox .sig-clear{padding:3px 8px;font-size:11px}
 .ppe-live-confirm{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-alt);display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ppe-live-confirm .field{flex:1;min-width:210px;margin:0}
+.ppe-live-err{flex-basis:100%;padding:9px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12.5px;font-weight:700;display:none}
+.ppe-live-err.show{display:block}
+.legal-check.err{border-color:#dc2626!important;background:#fef2f2!important;box-shadow:0 0 0 3px rgba(220,38,38,.16)}
 @media(max-width:680px){.ppe-doc-sigs{grid-template-columns:1fr}.ppe-mode-toggle{grid-template-columns:1fr}}
 .ppe-sig-preview{height:84px;display:flex;align-items:center;justify-content:center;border-bottom:1px dashed #cbd5e1;margin:8px 0}
 .ppe-sig-preview.wet-space{align-items:flex-end;padding-bottom:6px;border-bottom:1px solid #94a3b8;color:#94a3b8;font-size:11px;letter-spacing:.03em}
 .ppe-sig-preview svg{width:100%;max-width:240px;height:78px;display:block}
+.ppe-row-sig{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.ppe-row-sig svg{width:84px;height:28px;display:block}
 .ppe-sig-pending-txt{font-size:12px;color:#b45309;font-weight:600}
 .ppe-doc-sigmeta{font-size:11px;color:#64748b;font-variant-numeric:tabular-nums}
 .ppe-doc-page{page-break-after:always;break-after:page}
@@ -929,8 +934,10 @@ mark.lbl-hl{background:#FFE600!important;color:#0F172A!important;font-weight:800
   #content{padding:0}
   .data-table th,.data-table td{padding:7px}
   body.print-ppe-form #app,body.print-ppe-form #modalRoot,body.print-ppe-form #toasts,body.print-ppe-form .loader{display:none!important}
-  body.print-ppe-form #ppePrintRoot{display:block!important;padding:0}
+  body.print-ppe-form #ppePrintRoot{display:block!important;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   body.print-ppe-form .ppe-doc{border:0;padding:0;box-shadow:none;border-radius:0}
+  body.print-ppe-form .ppe-sig-preview svg{width:220px!important;height:74px!important;display:block!important}
+  body.print-ppe-form .ppe-row-sig svg{width:80px!important;height:26px!important;display:block!important}
   body.print-ppe-form .ppe-doc-table tr,body.print-ppe-form .ppe-doc-sigs,body.print-ppe-form .ppe-doc-legal,body.print-ppe-form .ppe-doc-summary{break-inside:avoid;page-break-inside:avoid}
 }
 .offline-banner{background:#991b1b;color:#fff;font-size:13px;font-weight:600;text-align:center;padding:calc(8px + var(--safe-top)) 14px 8px;display:flex;align-items:center;justify-content:center;gap:8px;position:sticky;top:0;z-index:120}
@@ -1928,7 +1935,7 @@ const CFG = Object.freeze({
     log: 'LOG', faults: 'Açık Arizalar'
   },
   spreadsheetId: '1AtCrVmav8bIQno5aeP-sFtS3L90KwdipMpZtFeP1KT4',
-  apiVersion: 'V8.9.8-TEKLIF',
+  apiVersion: 'V8.9.9-YETKI',
   sessionHours: 8,
   roles: ['OP', 'MEK_ADMIN', 'ISG_ADMIN', 'YONETICI'],
   periods: ['AYLIK', '3 AYLIK', '6 AYLIK', 'YILLIK']
@@ -2276,11 +2283,15 @@ function iso_(v) {
 /* ===================== KULLANICI / OTURUM ===================== */
 function role_(v) {
   const x = norm_(v);
-  if (x === 'OP' || x.indexOf('OPERAT') >= 0 || x.indexOf('OPARAT') >= 0) return 'OP';
+  if (!x) return '';
+  if (x === 'YONETICI' || x === 'ADMIN' || x.indexOf('YONETIC') >= 0 || x.indexOf('SEF') >= 0 || x.indexOf('AMIR') >= 0 || x.indexOf('MUDUR') >= 0) return 'YONETICI';
+  if (x === 'ISG_ADMIN' || x.indexOf('ISG') >= 0 || x.indexOf('KKD') >= 0) return 'ISG_ADMIN';
   if (x === 'MEK_ADMIN' || x.indexOf('MEKANIK') >= 0) return 'MEK_ADMIN';
-  if (x === 'ISG_ADMIN' || x.indexOf('ISG') >= 0) return 'ISG_ADMIN';
-  if (x === 'YONETICI' || x === 'ADMIN' || x.indexOf('YONETIC') >= 0 || x.indexOf('SEF') >= 0) return 'YONETICI';
+  if (x === 'OP' || x.indexOf('OPERAT') >= 0 || x.indexOf('OPARAT') >= 0) return 'OP';
   return '';
+}
+function roleRank_(r) {
+  return r === 'YONETICI' ? 4 : (r === 'ISG_ADMIN' || r === 'MEK_ADMIN') ? 3 : r === 'OP' ? 1 : 0;
 }
 function users_() {
   const c = execCache_();
@@ -2295,6 +2306,7 @@ function users_() {
   if (nameI < 0) nameI = 9; if (pinI < 0) pinI = nameI + 1; if (roleI < 0) roleI = nameI + 2;
   c.users = v.slice(1).map((r,i) => ({
     row:i + 2, name:String(r[nameI] || '').trim(), pin:String(r[pinI] || '').replace(/\s+/g,'').trim(), role:role_(r[roleI]),
+    rawRole:String(r[roleI] || '').trim(),
     active:activeI < 0 ? true : !/(PASIF|HAYIR)/.test(norm_(r[activeI]))
   })).filter(x => x.name && x.pin && x.role && x.active);
   return c.users;
@@ -2302,12 +2314,13 @@ function users_() {
 function authenticate_(pin, client) {
   pin = String(pin || '').replace(/\s+/g,'').trim();
   if (!/^\d{4,8}$/.test(pin)) throw new Error('PIN 4-8 rakam olmalıdır.');
-  const u = users_().find(x => constantTime_(x.pin, pin));
+  const matches = users_().filter(x => constantTime_(x.pin, pin));
+  const u = matches.sort((a, b) => roleRank_(b.role) - roleRank_(a.role))[0];
   if (!u) throw new Error('PIN geçersiz veya kullanıcı pasif.');
   const clientType = norm_(client);
   if (u.role === 'OP' && clientType === 'PANEL') {
-    log_({name:u.name, role:u.role}, 'ERISIM_REDDEDILDI', 'PANEL', {reason:'OP_PANEL_BLOCKED'});
-    throw new Error('Operatör (OP) hesapları depo sistemine giriş yapamaz. Sadece QR Kod Okuyucu ve Sipariş Terminali kullanılabilir.');
+    log_({name:u.name, role:u.role}, 'ERISIM_REDDEDILDI', 'PANEL', {reason:'OP_PANEL_BLOCKED', rawRole:u.rawRole || ''});
+    throw new Error('Operatör (OP) hesapları depo sistemine giriş yapamaz (' + u.name + ' · VERİ YETKİ: ' + (u.rawRole || 'OP') + '). Sadece QR Kod Okuyucu ve Sipariş Terminali kullanılabilir.');
   }
   const safe = {name:u.name, role:u.role};
   log_(safe, 'OTURUM_ACILDI', clientType || 'QR_TERMINAL', {});
@@ -5110,6 +5123,9 @@ async function api(action,payload={},sessionOverride=null){
    if(/Bilinmeyen işlem:\s*itemDelete/i.test(msg))throw Error('Canlı Kod.gs henüz Stok Kartı Silme sürümüne (V8.8.7-STOK-SIL) güncellenmemiş. Bağlantı sekmesinden güncel Kod.gs’yi Apps Script’e dağıtın.');
    if(/Bilinmeyen işlem:\s*ppeEmail/i.test(msg))throw Error('Canlı Kod.gs henüz KKD PDF Mail sürümüne (V8.8.8-KKD-MAIL) güncellenmemiş. Bağlantı sekmesinden güncel Kod.gs’yi Apps Script’e dağıtın.');
    if(/Bilinmeyen işlem:\s*quoteRequestEmail/i.test(msg))throw Error('Canlı Kod.gs henüz Teklif Maili sürümüne (V8.9.8-TEKLIF) güncellenmemiş. Bağlantı sekmesinden güncel Kod.gs’yi Apps Script’e dağıtın veya "Mail Uygulaması (mailto)" seçeneğini kullanın.');
+   if(/Bilinmeyen işlem:\s*ppeUsageSign/i.test(msg)){
+    return localPpeUsageSignFallback(payload);
+   }
    if(/Bilinmeyen işlem:\s*purchaseOrder/i.test(msg)){
     return localOrderFallback(action,payload);
    }
@@ -5246,7 +5262,7 @@ function warmupGas(){
  if(!endpoint)return;
  fetch(endpoint,{method:'POST',headers:{'Content-Type':state.mode==='direct'?'text/plain;charset=utf-8':'application/json'},body:JSON.stringify({action:'health',payload:{},session:''})}).catch(()=>{});
 }
-const LATEST_GAS_VERSION='V8.9.8-TEKLIF';
+const LATEST_GAS_VERSION='V8.9.9-YETKI';
 function gasVerScore(v){const m=String(v||'').match(/^V(\d+)\.(\d+)(?:\.(\d+))?/i);return m?(Number(m[1])*10000+Number(m[2])*100+Number(m[3]||0)):0;}
 function hasGasAtLeast(ver,minVer){
  if(state.mode==='demo')return true;
@@ -6035,10 +6051,11 @@ function splitSigPair(raw){
  const parts=String(raw||'').trim().split('||');
  return{opSig:(parts[0]||'').trim(),issuerSig:(parts[1]||'').trim()};
 }
-function renderSigSvg(sigData){
+function renderSigSvg(sigData,mini=false){
  const s=splitSigPair(sigData).opSig;
  if(!/^SIG1:[ML0-9.,\s-]+$/.test(s))return'<span class="ppe-sig-pending-txt">İmza kaydı yok</span>';
- return`<svg viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg" aria-label="Dijital İmza"><path d="${s.slice(5)}" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const w=mini?84:240,h=mini?28:78,sw=mini?'3.2':'2.6';
+ return`<svg width="${w}" height="${h}" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="Dijital İmza"><path d="${s.slice(5)}" fill="none" stroke="#0f172a" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function sigToPngDataUrl(sigData){
  const s=splitSigPair(sigData).opSig;
@@ -7067,20 +7084,33 @@ async function localPpeUsageSignFallback(p={}){
  const note=`Dönem Kullanım Tutanağı · ${rangeLabel}${rangeKey?` [${rangeKey}]`:''}`;
  return{formNo,operator:op,issuer:state.user?.name||'',status:'İMZALANDI',signature:sig,issuerSignature:issuerSig,signedAt:t,rangeKey,rangeLabel,note,_localOnly:true};
 }
+function getLiveModalPpeUsageSig(operatorName){
+ const root=$('#modalRoot');
+ if(!root||root.hidden||norm(root.dataset.ppeUsageOp)!==norm(operatorName))return null;
+ const opPad=sigPads.get('ppeUsageSigCanvas')||($('#ppeUsageSigCanvas')?activeSigPad:null);
+ const issuerPad=sigPads.get('ppeUsageIssuerSigCanvas');
+ const opSig=(opPad&&!opPad.isEmpty())?opPad.exportSvgPath():'';
+ const issuerSig=(issuerPad&&!issuerPad.isEmpty())?issuerPad.exportSvgPath():'';
+ if(!opSig&&!issuerSig)return null;
+ return{formNo:'',operator:operatorName,issuer:state.user?.name||'',rangeKey:currentPpeRangeKey(),rangeLabel:currentPpeRangeLabel(),signature:opSig,issuerSignature:issuerSig,signedAt:new Date().toISOString(),_liveCanvas:true};
+}
 function ppeUsageDocHtml(card,rangeLabel='Son 30 Gün',sigRec=null,opts={}){
  const todayStr=fmt(new Date().toISOString());
  const records=card.records||[];
  const summary=card.summary||[];
  const sig=sigRec||getPpeUsageSig(card.name,currentPpeRangeKey(),rangeLabel);
- const signed=!!(sig&&sig.signature);
+ const hasOpSig=!!(sig&&sig.signature);
+ const hasIssuerSig=!!(sig&&sig.issuerSignature);
+ const signed=hasOpSig;
  const interactive=!!opts.interactive;
  const liveMode=!!(interactive&&opts.liveSign);
  const isOp=state.user?.role==='OP';
- const issuerName=(signed&&!liveMode&&sig.issuer)?sig.issuer:(isOp?'İSG / Depo Yetkilisi':(state.user?.name||'İSG / Depo Yetkilisi'));
+ const issuerName=(sig&&!liveMode&&sig.issuer)?sig.issuer:(isOp?'İSG / Depo Yetkilisi':(state.user?.name||'İSG / Depo Yetkilisi'));
+ const rowSigHtml=(hasOpSig&&!liveMode)?`<span class="ppe-row-sig">${renderSigSvg(sig.signature,true)}</span>`:'';
  const rowsHtml=records.length
-  ? records.map((r,i)=>`<tr><td>${i+1}</td><td class="num">${fmt(r.date)}</td><td class="mono">${esc(r.code||'—')}</td><td><b>${esc(r.name)}</b></td><td class="num-col"><b>${num(r.qty)} ${esc(r.unit||'AD')}</b></td><td class="wet-cell" ${signed&&!liveMode?'style="text-align:center;color:#15803d;font-size:11px;font-weight:700"':''}>${signed&&!liveMode?'✓ Dijital İmzalı':''}</td></tr>`).join('')
+  ? records.map((r,i)=>`<tr><td>${i+1}</td><td class="num">${fmt(r.date)}</td><td class="mono">${esc(r.code||'—')}</td><td><b>${esc(r.name)}</b></td><td class="num-col"><b>${num(r.qty)} ${esc(r.unit||'AD')}</b></td><td class="wet-cell" ${hasOpSig&&!liveMode?'style="text-align:center;padding:3px 6px"':''}>${rowSigHtml}</td></tr>`).join('')
   : (card.items?.length
-    ? card.items.map((name,i)=>`<tr><td>${i+1}</td><td class="num">${card.last?fmt(card.last):'—'}</td><td class="mono">—</td><td><b>${esc(name)}</b></td><td class="num-col">—</td><td class="wet-cell" ${signed&&!liveMode?'style="text-align:center;color:#15803d;font-size:11px;font-weight:700"':''}>${signed&&!liveMode?'✓ Dijital İmzalı':''}</td></tr>`).join('')
+    ? card.items.map((name,i)=>`<tr><td>${i+1}</td><td class="num">${card.last?fmt(card.last):'—'}</td><td class="mono">—</td><td><b>${esc(name)}</b></td><td class="num-col">—</td><td class="wet-cell" ${hasOpSig&&!liveMode?'style="text-align:center;padding:3px 6px"':''}>${rowSigHtml}</td></tr>`).join('')
     : `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px">Seçili dönemde kayıtlı KKD teslim hareketi bulunmamaktadır.</td></tr>`);
  const bottomSwitchHtml=!interactive?''
   : (signed&&!liveMode
@@ -7093,20 +7123,23 @@ function ppeUsageDocHtml(card,rangeLabel='Son 30 Gün',sigRec=null,opts={}){
         <label><input type="radio" name="ppeUsageSignMode" value="now" ${liveMode?'checked':''}><div><b>Canlı İmza Al (Teslim Eden + Teslim Alan)</b><small>Aşağıdaki 6331 onayı ve her iki imza alanını doğrudan canlı imzalayın.</small></div></label>
        </div>`);
  const legalBlockHtml=liveMode
-  ? `<label class="legal-check" style="margin:0 0 14px"><input type="checkbox" id="ppeUsageAccept"><span><strong>6331 SAYILI İSG KANUNU · YASAL BEYAN VE KULLANIM TAAHHÜTNAMESİ</strong>${esc(KKD_LEGAL_TEXT)}</span></label>`
+  ? `<label class="legal-check" id="ppeUsageAcceptWrap" style="margin:0 0 14px"><input type="checkbox" id="ppeUsageAccept"><span><strong>6331 SAYILI İSG KANUNU · YASAL BEYAN VE KULLANIM TAAHHÜTNAMESİ</strong>${esc(KKD_LEGAL_TEXT)}</span></label>`
   : `<div class="ppe-doc-legal"><b>6331 SAYILI İSG KANUNU · YASAL BEYAN VE KULLANIM TAAHHÜTNAMESİ</b>${esc(KKD_LEGAL_TEXT)}</div>`;
  const issuerSigContent=liveMode
   ? `${sigPadHtml('ppeUsageIssuerSigCanvas',true,'Teslim Eden İmzası')}<div class="ppe-doc-sigmeta" style="margin-top:6px">Tarih: ${todayStr}</div>`
-  : (signed
-    ? `<div class="ppe-sig-preview">${sig.issuerSignature?renderSigSvg(sig.issuerSignature):'<span style="font-size:12px;color:#475569">Sistem üzerinden düzenlendi</span>'}</div><div class="ppe-doc-sigmeta">${sig.issuerSignature?`Dijital İmza · ${fmt(sig.signedAt)}`:`Tarih: ${fmt(sig.signedAt)}`}</div>`
-    : `<div class="ppe-sig-preview wet-space">Islak İmza</div><div class="ppe-doc-sigmeta">Tarih: ...... / ...... / 20......</div>`);
+  : (hasIssuerSig
+    ? `<div class="ppe-sig-preview">${renderSigSvg(sig.issuerSignature)}</div><div class="ppe-doc-sigmeta">Dijital İmza · ${fmt(sig.signedAt)}</div>`
+    : (signed
+      ? `<div class="ppe-sig-preview"><span style="font-size:12px;color:#475569">Sistem üzerinden düzenlendi</span></div><div class="ppe-doc-sigmeta">Tarih: ${fmt(sig.signedAt)}</div>`
+      : `<div class="ppe-sig-preview wet-space">Islak İmza</div><div class="ppe-doc-sigmeta">Tarih: ...... / ...... / 20......</div>`));
  const opSigContent=liveMode
   ? `${sigPadHtml('ppeUsageSigCanvas',true,'Teslim Alan İmzası')}<div class="ppe-doc-sigmeta" style="margin-top:6px">Tarih: ${todayStr}</div>`
-  : (signed
-    ? `<div class="ppe-sig-preview">${renderSigSvg(sig.signature)}</div><div class="ppe-doc-sigmeta">Dijital İmza &amp; PIN Doğrulandı · ${fmt(sig.signedAt)}</div>`
+  : (hasOpSig
+    ? `<div class="ppe-sig-preview">${renderSigSvg(sig.signature)}</div><div class="ppe-doc-sigmeta">${sig._liveCanvas?'Dijital İmza':'Dijital İmza &amp; PIN Doğrulandı'} · ${fmt(sig.signedAt)}</div>`
     : `<div class="ppe-sig-preview wet-space">Ad Soyad &amp; Islak İmza</div><div class="ppe-doc-sigmeta">Tarih: ...... / ...... / 20......</div>`);
  const confirmBarHtml=liveMode
   ? `<div class="ppe-live-confirm">
+      <div id="ppeUsageSignErr" class="ppe-live-err" role="alert"></div>
       ${isOp?'<div style="font-size:12.5px;color:var(--muted)">Her iki imzayı çizip 6331 beyanını onayladıktan sonra tutanağı kaydedin.</div>':field(`Teslim Alan Onay PIN’i (${esc(card.name)})`,'<input id="ppeUsageOpPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••">',state.mode==='demo'?'Demo PIN’ler: 1111, 1155, 1166, 1177, 2222, 3333, 4444':'Operatör imzasını doğrulamak için kendi PIN şifresi zorunludur.')}
       <button type="button" class="btn primary" id="ppeUsageSignBtn" data-action="ppe-usage-sign-submit" data-operator="${esc(card.name)}">${ic('pen','ic-sm')} İmzala ve Tutanağı Onayla</button>
      </div>`
@@ -7166,14 +7199,23 @@ function ppeOperatorReportModal(operatorName,initialMode='',scrollToBottom=false
 }
 async function submitPpeUsageSign(operatorName){
  const op=String(operatorName||'').trim();if(!op)return;
- if(!$('#ppeUsageAccept')?.checked)return toast('Lütfen 6331 sayılı İSG Kanunu teslim ve kullanım beyanını onaylayın.','error');
+ const errBox=$('#ppeUsageSignErr'), accWrap=$('#ppeUsageAcceptWrap');
+ const showErr=(msg,focusAccept=false)=>{
+  if(errBox){errBox.textContent=msg;errBox.classList.add('show');}
+  if(accWrap)accWrap.classList.toggle('err',!!focusAccept);
+  if(focusAccept&&accWrap)accWrap.scrollIntoView({behavior:'smooth',block:'center'});
+  toast(msg,'error');
+ };
+ if(errBox){errBox.textContent='';errBox.classList.remove('show');}
+ if(accWrap)accWrap.classList.remove('err');
+ if(!$('#ppeUsageAccept')?.checked)return showErr('Yukarıdaki "6331 Sayılı İSG Kanunu · Yasal Beyan" onay kutusunu işaretleyin.',true);
  const issuerPad=sigPads.get('ppeUsageIssuerSigCanvas');
  const opPad=sigPads.get('ppeUsageSigCanvas')||activeSigPad;
- if(!issuerPad||issuerPad.isEmpty())return toast('Lütfen Teslim Eden imza alanına imzanızı çizin.','error');
- if(!opPad||opPad.isEmpty())return toast('Lütfen Teslim Alan (Operatör) imza alanına imzanızı çizin.','error');
+ if(!issuerPad||issuerPad.isEmpty())return showErr('Lütfen Teslim Eden imza alanına imzanızı çizin.');
+ if(!opPad||opPad.isEmpty())return showErr('Lütfen Teslim Alan (Operatör) imza alanına imzanızı çizin.');
  const isOp=state.user?.role==='OP';
  const opPin=isOp?'':String($('#ppeUsageOpPin')?.value||'').replace(/\s+/g,'').trim();
- if(!isOp&&!opPin){$('#ppeUsageOpPin')?.focus();return toast(`${op} personelinin onay PIN şifresini girin.`,'error');}
+ if(!isOp&&!opPin){$('#ppeUsageOpPin')?.focus();return showErr(`${op} personelinin onay PIN şifresini girin.`);}
  const card=resolveOperatorUsageCard(op);
  const rangeLabel=currentPpeRangeLabel(), rangeKey=currentPpeRangeKey();
  const items=(card.records&&card.records.length)
@@ -7203,15 +7245,19 @@ async function submitPpeUsageSign(operatorName){
   endSave(false,err.message);
   if(btn){btn.disabled=false;btn.innerHTML=`${ic('pen','ic-sm')} İmzala ve Tutanağı Onayla`;}
   const pinEl=$('#ppeUsageOpPin');if(pinEl){pinEl.value='';pinEl.focus();}
-  toast(err.message,'error');
+  showErr(err.message);
  }
 }
 function printPpeUsagePdf(operatorNames=[]){
  const names=Array.isArray(operatorNames)?operatorNames:[operatorNames];
  const cards=names.filter(Boolean).map(n=>resolveOperatorUsageCard(n));
  if(!cards.length)return toast('Yazdırılacak KKD kullanım kaydı bulunamadı.','error');
- const rangeLabel=currentPpeRangeLabel();
- const html=cards.map(c=>ppeUsageDocHtml(c,rangeLabel)).join('');
+ const rangeLabel=currentPpeRangeLabel(), rangeKey=currentPpeRangeKey();
+ const html=cards.map(c=>{
+  const liveSig=getLiveModalPpeUsageSig(c.name);
+  const savedSig=getPpeUsageSig(c.name,rangeKey,rangeLabel);
+  return ppeUsageDocHtml(c,rangeLabel,liveSig||savedSig);
+ }).join('');
  const safeDate=new Date().toISOString().slice(0,10);
  const title=cards.length===1?`KKD_Kullanim_Tutanagi_${cards[0].name.replace(/\s+/g,'_')}_${safeDate}`:`KKD_Tum_Operatorler_Tutanak_${safeDate}`;
  openPpePrintFrame(html,title);
@@ -10127,7 +10173,7 @@ function openPpeUsageEmailModal(operatorNames){
  const rangeLabel=currentPpeRangeLabel(), rangeKey=currentPpeRangeKey();
  const cards=names.map(n=>{
   const c=resolveOperatorUsageCard(n);
-  const sig=getPpeUsageSig(c.name,rangeKey,rangeLabel);
+  const sig=getLiveModalPpeUsageSig(c.name)||getPpeUsageSig(c.name,rangeKey,rangeLabel);
   return sig?{...c,formNo:sig.formNo||'',issuer:sig.issuer||'',signedAt:sig.signedAt||'',signature:sig.signature||'',issuerSignature:sig.issuerSignature||''}:c;
  });
  if(!cards.length)return toast('Mail gönderilecek KKD kullanım kaydı bulunamadı.','error');
