@@ -1808,7 +1808,7 @@ async function triggerInstallPwa() {
 }
 
 function needsDepotApproval(item) {
-  return norm(item?.usage || '').includes('DEPO_ONAYI_GEREKLI');
+  return !!item?.depotApproval || /DEPO_ONAYI/.test(norm(item?.usage || ''));
 }
 function isUserDepotApprover(user, depot) {
   if (!user) return false;
@@ -4001,7 +4001,11 @@ async function submitOpPin(pinRaw) {
           state.apiVersion = freshVer;
           if (state.step === 'part' && state.item) {
             const fresh = freshStock.find(x => x.id === state.item.id);
-            if (fresh && fresh.stock !== state.item.stock) {
+            if (fresh && (
+              fresh.stock !== state.item.stock ||
+              fresh.usage !== state.item.usage ||
+              !!fresh.depotApproval !== !!state.item.depotApproval
+            )) {
               state.item = fresh;
               render();
             }
@@ -4386,8 +4390,24 @@ async function executeCheckout({item, qty, machine, extra = {}}) {
           else patchCachedStock(item.id, prevStock, true);
         }
         removeHistoryEntry(localId);
+        if (r.depotApprovalRequired) item.depotApproval = true;
+        state.receipt = null;
+        state.user = opUser;
+        state.session = reqSession;
+        state.pendingCheckout = {
+          item,
+          qty,
+          machine,
+          requiresManagerFallback: !r.depotApprovalRequired && !!r.approvalRequired,
+          message: r.message || 'Bu parça için Depo Onayı Gerekli.'
+        };
+        state.approvalTab = 'pin';
+        state.showPin = false;
+        state.tab = 'scan';
+        state.step = 'approval';
         endSave(false, r.message || 'Ek onay gerekli.');
         toast(r.message || 'Ek onay gerekli.', 'warn');
+        render();
         return;
       }
       const finalRemaining = r.remaining !== undefined ? r.remaining : estRemaining;
