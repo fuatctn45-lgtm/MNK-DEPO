@@ -1935,7 +1935,7 @@ const CFG = Object.freeze({
     log: 'LOG', faults: 'Açık Arizalar'
   },
   spreadsheetId: '1AtCrVmav8bIQno5aeP-sFtS3L90KwdipMpZtFeP1KT4',
-  apiVersion: 'V8.9.9-YETKI',
+  apiVersion: 'V8.9.10-SATIR-IMZA',
   sessionHours: 8,
   roles: ['OP', 'MEK_ADMIN', 'ISG_ADMIN', 'YONETICI'],
   periods: ['AYLIK', '3 AYLIK', '6 AYLIK', 'YILLIK']
@@ -4171,11 +4171,15 @@ function buildPpeUsagePdfHtml_(cards, rangeLabel, issuerName) {
     const hasIssuerPng = typeof card.issuerSignaturePngDataUrl === 'string' && card.issuerSignaturePngDataUrl.length < 200000 && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(card.issuerSignaturePngDataUrl);
     const signed = !!(card.signedAt || hasPng);
     const sigBoxHtml = hasPng
-      ? '<img src="' + card.signaturePngDataUrl + '" style="max-width:210px;max-height:58px;display:block;margin:0 auto" />'
+      ? '<img src="' + card.signaturePngDataUrl + '" width="196" height="71" style="max-width:210px;max-height:58px;display:block;margin:0 auto" />'
       : (signed ? '<span style="font-size:11px;font-weight:700;color:#15803d">Dijital İmza &amp; PIN Doğrulandı</span>' : 'Ad Soyad &amp; Islak İmza');
     const issuerBoxHtml = hasIssuerPng
-      ? '<img src="' + card.issuerSignaturePngDataUrl + '" style="max-width:210px;max-height:58px;display:block;margin:0 auto" />'
+      ? '<img src="' + card.issuerSignaturePngDataUrl + '" width="196" height="71" style="max-width:210px;max-height:58px;display:block;margin:0 auto" />'
       : (signed ? 'Sistem üzerinden düzenlendi' : 'Islak İmza');
+    const rowSigHtml = hasPng
+      ? '<img src="' + card.signaturePngDataUrl + '" width="78" height="28" style="width:78px;height:28px;max-width:82px;max-height:28px;display:block;margin:0 auto" />'
+      : (signed ? '<span style="font-size:9.5px;color:#15803d;font-weight:700">Dijital İmzalı</span>' : '');
+    const rowSigTdStyle = 'width:92px;' + (hasPng ? 'padding:3px 5px;' : '');
     const rowsHtml = records.length
       ? records.map((r, i) => '<tr>' +
           '<td class="c">' + (i + 1) + '</td>' +
@@ -4183,10 +4187,20 @@ function buildPpeUsagePdfHtml_(cards, rangeLabel, issuerName) {
           '<td class="mono">' + escHtml_(r.code || '—') + '</td>' +
           '<td><b>' + escHtml_(r.name || '') + '</b></td>' +
           '<td class="r"><b>' + fmtTrNum_(r.qty, (n_(r.qty) % 1) ? 2 : 0) + ' ' + escHtml_(r.unit || 'AD') + '</b></td>' +
-          '<td class="c" style="width:92px">' + (signed ? '<span style="font-size:9.5px;color:#15803d;font-weight:700">Dijital İmzalı</span>' : '') + '</td>' +
+          '<td class="c" style="' + rowSigTdStyle + '">' + rowSigHtml + '</td>' +
         '</tr>').join('')
-      : '<tr><td colspan="6" class="c" style="color:#64748b;padding:14px">Seçili dönemde kayıtlı KKD teslim hareketi bulunmamaktadır.</td></tr>';
+      : (Array.isArray(card.items) && card.items.length
+        ? card.items.map((name, i) => '<tr>' +
+            '<td class="c">' + (i + 1) + '</td>' +
+            '<td>' + escHtml_(card.last ? fmtTrDateTime_(card.last) : '—') + '</td>' +
+            '<td class="mono">—</td>' +
+            '<td><b>' + escHtml_(name || '') + '</b></td>' +
+            '<td class="r">—</td>' +
+            '<td class="c" style="' + rowSigTdStyle + '">' + rowSigHtml + '</td>' +
+          '</tr>').join('')
+        : '<tr><td colspan="6" class="c" style="color:#64748b;padding:14px">Seçili dönemde kayıtlı KKD teslim hareketi bulunmamaktadır.</td></tr>');
     const pb = idx < cards.length - 1 ? 'page-break-after:always;' : '';
+    const issuerDateTxt = card.signedAt ? fmtTrDateTime_(card.signedAt) : todayStr;
     return '<div class="doc" style="' + pb + '">' +
       '<table class="hdr"><tr>' +
         '<td><h1>KİŞİSEL KORUYUCU DONANIM (KKD) KULLANIM VE TESLİM TUTANAĞI</h1><p>6331 Sayılı İş Sağlığı ve Güvenliği Kanunu · Kişisel Koruyucu Donanım Yönetmeliği</p></td>' +
@@ -4201,8 +4215,8 @@ function buildPpeUsagePdfHtml_(cards, rangeLabel, issuerName) {
       '<table class="itbl"><thead><tr><th style="width:30px" class="c">#</th><th style="width:112px">Teslim Tarihi</th><th style="width:96px">Parça Kodu</th><th>KKD / Ekipman Adı</th><th style="width:76px" class="r">Miktar</th><th style="width:92px" class="c">Operatör İmza</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<div class="legal"><b>6331 SAYILI İSG KANUNU · YASAL BEYAN VE KULLANIM TAAHHÜTNAMESİ</b>' + escHtml_(KKD_LEGAL_TEXT) + '</div>' +
       '<table class="sigs"><tr>' +
-        '<td><div class="sig-role">TESLİM EDEN (İSG / DEPO YETKİLİSİ)</div><div class="sig-name">' + escHtml_(card.issuer || issuerName || 'İSG / Depo Yetkilisi') + '</div><div class="sig-box"' + (hasIssuerPng ? ' style="padding-top:4px"' : (signed ? ' style="padding-top:24px;color:#475569;font-size:10.5px"' : '')) + '>' + issuerBoxHtml + '</div><div class="sig-meta">' + (signed ? ((hasIssuerPng ? 'Dijital İmza · ' : 'Tarih: ') + escHtml_(fmtTrDateTime_(card.signedAt))) : 'Tarih: ...... / ...... / 20......') + '</div></td>' +
-        '<td><div class="sig-role">TESLİM ALAN (OPERATÖR)</div><div class="sig-name">' + escHtml_(card.name || '') + '</div><div class="sig-box"' + (signed ? ' style="padding-top:4px"' : '') + '>' + sigBoxHtml + '</div><div class="sig-meta">' + (signed ? ('Dijital İmza &amp; PIN Doğrulandı · ' + escHtml_(fmtTrDateTime_(card.signedAt))) : 'Tarih: ...... / ...... / 20......') + '</div></td>' +
+        '<td><div class="sig-role">TESLİM EDEN (İSG / DEPO YETKİLİSİ)</div><div class="sig-name">' + escHtml_(card.issuer || issuerName || 'İSG / Depo Yetkilisi') + '</div><div class="sig-box"' + (hasIssuerPng ? ' style="padding-top:4px"' : (signed ? ' style="padding-top:24px;color:#475569;font-size:10.5px"' : '')) + '>' + issuerBoxHtml + '</div><div class="sig-meta">' + (hasIssuerPng ? ('Dijital İmza · ' + escHtml_(issuerDateTxt)) : (signed ? ('Tarih: ' + escHtml_(issuerDateTxt)) : 'Tarih: ...... / ...... / 20......')) + '</div></td>' +
+        '<td><div class="sig-role">TESLİM ALAN (OPERATÖR)</div><div class="sig-name">' + escHtml_(card.name || '') + '</div><div class="sig-box"' + (signed ? ' style="padding-top:4px"' : '') + '>' + sigBoxHtml + '</div><div class="sig-meta">' + (signed ? ('Dijital İmza &amp; PIN Doğrulandı · ' + escHtml_(issuerDateTxt)) : 'Tarih: ...... / ...... / 20......') + '</div></td>' +
       '</tr></table>' +
     '</div>';
   }).join('');
@@ -5262,7 +5276,7 @@ function warmupGas(){
  if(!endpoint)return;
  fetch(endpoint,{method:'POST',headers:{'Content-Type':state.mode==='direct'?'text/plain;charset=utf-8':'application/json'},body:JSON.stringify({action:'health',payload:{},session:''})}).catch(()=>{});
 }
-const LATEST_GAS_VERSION='V8.9.9-YETKI';
+const LATEST_GAS_VERSION='V8.9.10-SATIR-IMZA';
 function gasVerScore(v){const m=String(v||'').match(/^V(\d+)\.(\d+)(?:\.(\d+))?/i);return m?(Number(m[1])*10000+Number(m[2])*100+Number(m[3]||0)):0;}
 function hasGasAtLeast(ver,minVer){
  if(state.mode==='demo')return true;
@@ -6063,7 +6077,7 @@ function sigToPngDataUrl(sigData){
  try{
   const c=document.createElement('canvas');c.width=360;c.height=130;
   const ctx=c.getContext('2d');if(!ctx)return'';
-  ctx.strokeStyle='#0f172a';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='#0f172a';ctx.lineWidth=3.0;ctx.lineCap='round';ctx.lineJoin='round';
   const tokens=s.slice(5).match(/[ML]-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?/g)||[];
   ctx.beginPath();
   for(const tk of tokens){
@@ -7249,17 +7263,24 @@ async function submitPpeUsageSign(operatorName){
  }
 }
 function printPpeUsagePdf(operatorNames=[]){
- const names=Array.isArray(operatorNames)?operatorNames:[operatorNames];
- const cards=names.filter(Boolean).map(n=>resolveOperatorUsageCard(n));
- if(!cards.length)return toast('Yazdırılacak KKD kullanım kaydı bulunamadı.','error');
+ const items=Array.isArray(operatorNames)?operatorNames:[operatorNames];
  const rangeLabel=currentPpeRangeLabel(), rangeKey=currentPpeRangeKey();
- const html=cards.map(c=>{
-  const liveSig=getLiveModalPpeUsageSig(c.name);
-  const savedSig=getPpeUsageSig(c.name,rangeKey,rangeLabel);
-  return ppeUsageDocHtml(c,rangeLabel,liveSig||savedSig);
+ const entries=items.filter(Boolean).map(item=>{
+  if(item&&typeof item==='object'&&item.name){
+   const card=resolveOperatorUsageCard(item.name);
+   const sig=(item.signature||item.issuerSignature)?{formNo:item.formNo||'',operator:item.name,issuer:item.issuer||state.user?.name||'',rangeKey,rangeLabel,signature:item.signature||'',issuerSignature:item.issuerSignature||'',signedAt:item.signedAt||new Date().toISOString()}:null;
+   return{card,presetSig:sig};
+  }
+  return{card:resolveOperatorUsageCard(item),presetSig:null};
+ });
+ if(!entries.length)return toast('Yazdırılacak KKD kullanım kaydı bulunamadı.','error');
+ const html=entries.map(({card,presetSig})=>{
+  const liveSig=getLiveModalPpeUsageSig(card.name);
+  const savedSig=getPpeUsageSig(card.name,rangeKey,rangeLabel);
+  return ppeUsageDocHtml(card,rangeLabel,liveSig||presetSig||savedSig);
  }).join('');
  const safeDate=new Date().toISOString().slice(0,10);
- const title=cards.length===1?`KKD_Kullanim_Tutanagi_${cards[0].name.replace(/\s+/g,'_')}_${safeDate}`:`KKD_Tum_Operatorler_Tutanak_${safeDate}`;
+ const title=entries.length===1?`KKD_Kullanim_Tutanagi_${entries[0].card.name.replace(/\s+/g,'_')}_${safeDate}`:`KKD_Tum_Operatorler_Tutanak_${safeDate}`;
  openPpePrintFrame(html,title);
 }
 async function renderPpe(){
@@ -10199,8 +10220,9 @@ function openPpeEmailModal(ctx){
  const initList=parseMailAddresses(defs.to).map(x=>x.toLowerCase());
  const allOn=PRESET_ORDER_EMAILS.every(em=>initList.includes(em.toLowerCase()));
  const oldGas=!hasGasAtLeast(state.data?.apiVersion,'V8.8.8-KKD-MAIL');
+ const hasOpSig=ctx.kind==='usage'?(ctx.cards||[]).some(c=>!!c.signature):!!splitSigPair(ctx.form?.signature).opSig;
  const hasIssuerSig=ctx.kind==='usage'?(ctx.cards||[]).some(c=>!!c.issuerSignature):!!splitSigPair(ctx.form?.signature).issuerSig;
- const oldDualSigGas=!oldGas&&hasIssuerSig&&!hasGasAtLeast(state.data?.apiVersion,'V8.9.2-CIFT-IMZA');
+ const oldRowSigGas=!oldGas&&(hasOpSig||hasIssuerSig)&&!hasGasAtLeast(state.data?.apiVersion,'V8.9.10-SATIR-IMZA');
  modal('KKD Tutanağını PDF Olarak Mail Gönder',`
   <div class="item-summary" style="margin-bottom:12px">
    <span class="choice-icon blue">${ic('shield')}</span>
@@ -10224,8 +10246,8 @@ function openPpeEmailModal(ctx){
    <div class="form-span-2">${field('Konu *',`<input id="ordMailSubj" type="text" value="${esc(ctx.defaultSubj)}" required>`)}</div>
    <div class="form-span-2">${field('Mesaj',`<textarea id="ordMailMsg" rows="4" style="width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font:inherit">${esc(ctx.defaultMsg)}</textarea>`)}</div>
   </form>
-  ${oldGas?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı KKD PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.6-DOLAP-GIZLE-FIX)</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
-  ${oldDualSigGas?`<div class="notice" style="margin-top:10px"><b>Önemli:</b> Mail PDF’inde <b>Teslim Eden canlı imzasının</b> görünmesi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (V8.9.6-DOLAP-GIZLE-FIX)</b> sürümünü kopyalayıp Apps Script’te <b>Yeni sürüm</b> olarak dağıtmanız gerekir (bağlı sürüm: ${esc(state.data?.apiVersion||'eski')}).</div>`:''}
+  ${oldGas?`<div class="notice" style="margin-top:10px"><b>Not:</b> Canlı KKD PDF mail gönderimi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (${LATEST_GAS_VERSION})</b> sürümünü Apps Script’e dağıtmanız gerekir.</div>`:''}
+  ${oldRowSigGas?`<div class="notice" style="margin-top:10px"><b>Önemli:</b> Mail PDF’inde <b>parça satırlarındaki Operatör İmza çizimlerinin</b> ve <b>Teslim Eden imzasının</b> görünmesi için <b>Bağlantı</b> sekmesinden güncel <b>Kod.gs (${LATEST_GAS_VERSION})</b> sürümünü kopyalayıp Apps Script’te <b>Yeni sürüm</b> olarak dağıtmanız gerekir (bağlı sürüm: ${esc(state.data?.apiVersion||'eski')}).</div>`:''}
  `,`
   <button type="button" class="btn ghost" data-close>Vazgeç</button>
   <button type="button" class="btn ghost" data-action="ppe-email-preview">${ic('print','ic-sm')} PDF Önizle</button>
@@ -11931,7 +11953,7 @@ async function login(e){
   if(a==='ppe-email-preview'){
    if(!activePpeEmailCtx)return;
    if(activePpeEmailCtx.kind==='form')return printPpeDocument(activePpeEmailCtx.formNo);
-   return printPpeUsagePdf((activePpeEmailCtx.cards||[]).map(c=>c.name));
+   return printPpeUsagePdf(activePpeEmailCtx.cards||[]);
   }
   if(a==='ppe-email-send')return submitPpeEmail();
   if(a==='ppe-email-all-usage'){
