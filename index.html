@@ -1935,7 +1935,7 @@ const CFG = Object.freeze({
     log: 'LOG', faults: 'Açık Arizalar'
   },
   spreadsheetId: '1AtCrVmav8bIQno5aeP-sFtS3L90KwdipMpZtFeP1KT4',
-  apiVersion: 'V8.9.11-ONAY-FIX',
+  apiVersion: 'V8.9.12-QR-CROSS-DEPOT',
   sessionHours: 8,
   roles: ['OP', 'MEK_ADMIN', 'ISG_ADMIN', 'YONETICI'],
   periods: ['AYLIK', '3 AYLIK', '6 AYLIK', 'YILLIK']
@@ -2478,16 +2478,16 @@ function bootstrap_(u, p) {
   const isOp = u.role === 'OP';
   const isLight = !!(p.light || norm_(p.client) === 'QR_TERMINAL');
   const allStock = stock_();
-  const stock = allStock.filter(x => canDepot_(u, x.depot));
   const isgStock = allStock.filter(x => x.depot === 'ISG');
   if (isLight) {
     return {
-      user:u, stock:stock, isgStock:isgStock,
+      user:u, stock:allStock, isgStock:isgStock,
       opCabinet:opCabinetData_(u, {light:true}),
       approvals:[], recipes:[], ppeForms:[], orders:[], movements:[],
       lists:dataLists_(), serverTime:now_(), apiVersion:CFG.apiVersion, capabilities:capabilities_(u), light:true
     };
   }
+  const stock = allStock.filter(x => canDepot_(u, x.depot));
   const canRecipes = u.role === 'MEK_ADMIN' || u.role === 'YONETICI';
   const canPpe = u.role === 'ISG_ADMIN' || u.role === 'YONETICI';
   return {
@@ -2618,7 +2618,7 @@ function checkout_(u, p) {
   }
   const qty = n_(p.qty);
   if (qty <= 0) throw new Error('Miktar 0’dan büyük olmalıdır.');
-  if (!p.fromCabinet && item.depot !== 'ISG' && !canDepot_(u, item.depot)) throw new Error('Bu depoya erişim yetkiniz yok.');
+  if (!p.fromCabinet && !p.qrTerminal && item.depot !== 'ISG' && !canDepot_(u, item.depot)) throw new Error('Bu depoya erişim yetkiniz yok.');
   const isIsg = item.depot === 'ISG', isConsumable = !item.machine || /(SARF|ORTAK)/.test(norm_(item.type + ' ' + item.usage));
   /* V8.8.9 + V8.9.11: Depo Onayı akışında (sendApproval / depotApproverPin / ana depodan Depo Onayı Gerekli çıkış) OP dolap bloğu atlanır */
   const skipCabinetForDepotApproval = !!p.sendApproval || !!p.depotApproverPin || (!p.fromCabinet && needsDepotApproval_(item) && !isDepotApproverRole_(u.role, item.depot));
@@ -5302,7 +5302,7 @@ function warmupGas(){
  if(!endpoint)return;
  fetch(endpoint,{method:'POST',headers:{'Content-Type':state.mode==='direct'?'text/plain;charset=utf-8':'application/json'},body:JSON.stringify({action:'health',payload:{},session:''})}).catch(()=>{});
 }
-const LATEST_GAS_VERSION='V8.9.11-ONAY-FIX';
+const LATEST_GAS_VERSION='V8.9.12-QR-CROSS-DEPOT';
 function gasVerScore(v){const m=String(v||'').match(/^V(\d+)\.(\d+)(?:\.(\d+))?/i);return m?(Number(m[1])*10000+Number(m[2])*100+Number(m[3]||0)):0;}
 function hasGasAtLeast(ver,minVer){
  if(state.mode==='demo')return true;

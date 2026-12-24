@@ -3874,7 +3874,6 @@ function renderNotFound() {
 // Actions
 function stockVisibleForRole(list, role) {
   if (!Array.isArray(list)) return [];
-  if (role === 'ISG_ADMIN') return list.filter(x => isIsgItem(x) || isLikelyPpeByName(x));
   return list;
 }
 function hasQrInStock(list, qr) {
